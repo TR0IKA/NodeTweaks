@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "Nodevin AFK",
   "description": "Клиентский мод автоматизации: автоатака, авточат, автоеда и дополнительные модули с собственным интерфейсом.",
-  "authors": [ "Nodevin" ],
+  "authors": [ "Troika, Claude Sonnet 5.5" ],
   "contact": { "homepage": "https://github.com/TR0IKA/NodevinAFK" },
   "license": "MIT",
   "icon": "assets/nodevinafk/icon.png",
