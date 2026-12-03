@@ -16,4 +16,12 @@ public final class Notify {
                 .append(Text.literal(name + ": ").formatted(Formatting.WHITE))
                 .append(Text.literal(on ? "ВКЛ" : "ВЫКЛ").formatted(on ? Formatting.GREEN : Formatting.GRAY)), true);
     }
+
+    public static void info(String msg) {
+        Stats.log(msg);
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (mc.player == null) return;
+        mc.player.sendMessage(Text.literal("[Nodevin AFK] ").formatted(Formatting.RED)
+                .append(Text.literal(msg).formatted(Formatting.WHITE)), true);
+    }
 }

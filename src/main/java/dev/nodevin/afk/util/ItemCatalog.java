@@ -19,12 +19,17 @@ public final class ItemCatalog {
         if (foods == null) {
             List<Item> l = new ArrayList<>();
             for (Item i : Registries.ITEM) {
-                if (i.getDefaultStack().contains(DataComponentTypes.FOOD)) l.add(i);
+                if (i.getDefaultStack().contains(DataComponentTypes.FOOD) && !isBucket(id(i))) l.add(i);
             }
             l.sort(Comparator.comparing(i -> i.getName().getString()));
             foods = l;
         }
         return foods;
+    }
+
+    /** Вёдра (с рыбой и т. п.) не считаются едой. */
+    public static boolean isBucket(String id) {
+        return id.contains("bucket");
     }
 
     public static String id(Item i) {

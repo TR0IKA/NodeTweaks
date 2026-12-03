@@ -19,7 +19,8 @@ GitHub Actions (`.github/workflows/build.yml`) собирает jar автома
 | Auto Chat | J |
 | Auto Food | H |
 | Anti Idle | P |
-| Auto Jump / Auto Turn / Auto Recovery | не назначены |
+| Аварийная остановка всех модулей | End |
+| Остальные модули (Shield, Totem, Armor, Safety, Mine, Click, Fish, Reply, Sprint, Jump, Turn, Recovery) | не назначены |
 | Открыть меню | Right Shift |
 
 Настройки: `config/nodevinafk/profiles/<профиль>.json`, активный профиль — `config/nodevinafk/meta.json`.

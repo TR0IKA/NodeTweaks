@@ -29,6 +29,24 @@ public class NodevinAFK implements ClientModInitializer {
                 LOG.error("Ошибка в тике Nodevin AFK", t);
             }
         });
+        dev.nodevin.afk.util.Hud.register();
+        // автоответ: входящие сообщения чата и системные сообщения
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register(
+                (message, signed, sender, params, ts) -> dev.nodevin.afk.modules.AutoReply.onMessage(message.getString()));
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register(
+                (message, overlay) -> {
+                    if (!overlay) dev.nodevin.afk.modules.AutoReply.onMessage(message.getString());
+                });
+        // профиль, привязанный к серверу, включается при входе
+        net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
+            var entry = client.getCurrentServerEntry();
+            if (entry == null) return;
+            String bound = ConfigManager.serverProfile(entry.address);
+            if (bound != null && dev.nodevin.afk.profile.ProfileManager.list().contains(bound)) {
+                dev.nodevin.afk.profile.ProfileManager.switchTo(bound);
+                dev.nodevin.afk.util.Stats.log("Профиль «" + bound + "» для сервера " + entry.address);
+            }
+        });
         LOG.info("Nodevin AFK {} загружен", VERSION);
     }
 }

@@ -15,13 +15,22 @@ public final class ModuleManager {
     public static void init() {
         MODULES.clear();
         // Порядок = порядок тиков: восстановление и еда получают приоритет над атакой.
+        MODULES.add(new Safety());
+        MODULES.add(new AutoTotem());
         MODULES.add(new AutoRecovery());
         MODULES.add(new AutoFood());
+        MODULES.add(new AutoShield());
+        MODULES.add(new AutoArmor());
         MODULES.add(new AutoAttack());
         MODULES.add(new AutoChat());
+        MODULES.add(new AutoReply());
         MODULES.add(new AntiIdle());
         MODULES.add(new AutoJump());
         MODULES.add(new AutoTurn());
+        MODULES.add(new AutoSprint());
+        MODULES.add(new AutoMine());
+        MODULES.add(new AutoClick());
+        MODULES.add(new AutoFish());
     }
 
     public static List<Module> all() {
@@ -58,6 +67,11 @@ public final class ModuleManager {
             }
         }
         RotationController.tick(mc);
+    }
+
+    public static void stopAllExcept(Module keep) {
+        for (Module m : MODULES) if (m != keep) m.setEnabled(false, false);
+        UseCoordinator.abort(MinecraftClient.getInstance());
     }
 
     public static void stopAll() {

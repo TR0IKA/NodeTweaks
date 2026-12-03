@@ -15,6 +15,8 @@ public final class TargetFilter {
     private TargetFilter() {}
 
     public static boolean allowed(Entity e, AttackCfg c) {
+        if (e instanceof net.minecraft.entity.player.PlayerEntity pl
+                && c.friends.contains(pl.getName().getString().toLowerCase(java.util.Locale.ROOT))) return false;
         String id = EntityCatalog.id(e.getType());
         if (c.blacklist.contains(id)) return false;
         if (c.whitelist.contains(id)) return true;

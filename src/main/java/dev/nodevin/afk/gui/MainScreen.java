@@ -22,10 +22,13 @@ public class MainScreen extends Screen {
         ATTACK("Автоатака", Items.IRON_SWORD),
         CHAT("Авточат", Items.WRITABLE_BOOK),
         FOOD("Автоеда", Items.COOKED_BEEF),
+        SURVIVAL("Защита", Items.SHIELD),
+        FARM("Фарм", Items.FISHING_ROD),
         EXTRAS("Дополнительно", Items.REDSTONE),
         KEYS("Клавиши", Items.TRIPWIRE_HOOK),
         PROFILES("Профили", Items.BOOKSHELF),
-        LOOK("Внешний вид", Items.PAINTING);
+        LOOK("Внешний вид", Items.PAINTING),
+        LOG("Журнал", Items.PAPER);
 
         final String title;
         final ItemStack icon;
@@ -65,8 +68,10 @@ public class MainScreen extends Screen {
     void openModulePage(String moduleId) {
         page = switch (moduleId) {
             case "autoattack" -> Page.ATTACK;
-            case "autochat" -> Page.CHAT;
+            case "autochat", "autoreply" -> Page.CHAT;
             case "autofood" -> Page.FOOD;
+            case "autoshield", "autototem", "autoarmor", "safety" -> Page.SURVIVAL;
+            case "automine", "autoclick", "autofish" -> Page.FARM;
             default -> Page.EXTRAS;
         };
     }
@@ -110,9 +115,10 @@ public class MainScreen extends Screen {
         boolean compact = win.w < 340;
         int navW = compact ? 28 : 92;
         int top = win.y + 30;
-        int ny = top;
+        R navVp = new R(win.x + 4, top, navW + 7, win.y2() - top - 6);
+        ui.beginScroll("nav", navVp);
         for (Page p : Page.values()) {
-            R r = new R(win.x + 4, ny, navW, 22);
+            R r = ui.row(22);
             boolean sel = p == page;
             if (ui.tapped(r)) {
                 page = p;
@@ -126,11 +132,11 @@ public class MainScreen extends Screen {
             }
             ui.item(p.icon, r.x + 6, r.y + 3);
             if (!compact) ui.text(ui.fit(p.title, r.w - 28), r.x + 26, r.y + 7, sel ? ThemeManager.text() : ThemeManager.dim());
-            ny += 24;
         }
+        ui.endScroll();
 
         // содержимое
-        R vp = new R(win.x + navW + 12, top, win.w - navW - 18, win.y2() - top - 6);
+        R vp = new R(win.x + navW + 16, top, win.w - navW - 22, win.y2() - top - 6);
         ui.fill(vp.x - 5, top, 1, vp.h, ThemeManager.border());
         ui.beginPage(page.ordinal() + 1);
         ui.beginScroll("page" + page.ordinal() + (page == Page.ATTACK ? "t" + attackTab : ""), vp);
@@ -139,7 +145,10 @@ public class MainScreen extends Screen {
             case ATTACK -> Pages.attack(ui, this);
             case CHAT -> Pages.chat(ui, this);
             case FOOD -> Pages.food(ui, this);
+            case SURVIVAL -> Pages.survival(ui, this);
+            case FARM -> Pages.farm(ui, this);
             case EXTRAS -> Pages.extras(ui, this);
+            case LOG -> Pages.log(ui, this);
             case KEYS -> Pages.keys(ui, this);
             case PROFILES -> Pages.profiles(ui, this);
             case LOOK -> Pages.look(ui, this);

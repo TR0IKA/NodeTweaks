@@ -41,6 +41,7 @@ public final class AutoChat extends Module {
             msg = c.messages.get(index++);
         }
         send(p, msg);
+        dev.nodevin.afk.util.Stats.messages++;
 
         int delay = c.intervalMs;
         if (c.randomDelay) {

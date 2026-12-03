@@ -30,6 +30,6 @@ public final class AutoRecovery extends Module {
         if (now < nextAt || c.items.isEmpty()) return;
         if (p.getHealth() > c.healthHearts * 2f) return;
         nextAt = now + c.cooldownMs;
-        UseCoordinator.start(mc, s -> c.items.contains(ItemCatalog.id(s.getItem())));
+        UseCoordinator.start(mc, s -> !ItemCatalog.isBucket(ItemCatalog.id(s.getItem())) && c.items.contains(ItemCatalog.id(s.getItem())));
     }
 }

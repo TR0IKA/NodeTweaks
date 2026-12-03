@@ -18,6 +18,7 @@ import java.util.Map;
  */
 public final class KeybindManager {
     public static final String MENU = "menu";
+    public static final String PANIC = "panic";
     public static final int MOUSE_BASE = 1000;
     private static final Map<String, Boolean> PREV = new HashMap<>();
 
@@ -34,6 +35,11 @@ public final class KeybindManager {
             if (!now || was || mc.currentScreen != null) continue;
             if (MENU.equals(e.getKey())) {
                 mc.setScreen(new MainScreen(null));
+            } else if (PANIC.equals(e.getKey())) {
+                if (ModuleManager.activeCount() > 0) {
+                    ModuleManager.stopAll();
+                    dev.nodevin.afk.util.Notify.info("Аварийная остановка: все модули выключены");
+                }
             } else if (mc.player != null) {
                 Module m = ModuleManager.get(e.getKey());
                 if (m != null) m.toggle();
@@ -58,6 +64,7 @@ public final class KeybindManager {
 
     public static String moduleTitle(String id) {
         if (MENU.equals(id)) return "Главное меню";
+        if (PANIC.equals(id)) return "Аварийная остановка";
         Module m = ModuleManager.get(id);
         return m == null ? id : m.name;
     }

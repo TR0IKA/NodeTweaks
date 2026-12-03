@@ -18,6 +18,7 @@ import dev.nodevin.afk.util.ItemCatalog;
 import net.minecraft.entity.EntityType;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
+import dev.nodevin.afk.util.Stats;
 
 import java.util.*;
 
@@ -96,6 +97,7 @@ public final class Pages {
         ui.dot(st.x, st.y + 4, active > 0);
         ui.text(active > 0 ? "Активно модулей: " + active : "Все модули выключены", st.x + 11, st.y + 3, ThemeManager.text());
         ui.note("Профиль: " + ProfileManager.active() + "  ·  Тема: " + ThemeManager.kind().title);
+        ui.note("Сессия: ударов " + Stats.hits + " · съедено " + Stats.eaten + " · сообщений " + Stats.messages);
         ui.space(3);
         ui.title("Модули");
         int colsN = ui.lw >= 300 ? 2 : 1;
@@ -122,6 +124,17 @@ public final class Pages {
         if (ui.button(b[1], "Внешний вид", false)) s.page = MainScreen.Page.LOOK;
         if (ui.button(b[2], "Клавиши", false)) s.page = MainScreen.Page.KEYS;
         ui.space(2);
+        R[] pr = ui.row(18).cols(2, 3);
+        if (ui.button(pr[0], "Запустить пресет", true)) {
+            for (Module m : ModuleManager.all()) m.setEnabled(cfg().presetModules.contains(m.id));
+        }
+        if (ui.button(pr[1], "Запомнить включённые", false)) {
+            cfg().presetModules = new ArrayList<>();
+            for (Module m : ModuleManager.all()) if (m.isEnabled()) cfg().presetModules.add(m.id);
+            ConfigManager.markDirty();
+            s.flash("Пресет сохранён (" + cfg().presetModules.size() + " модулей)");
+        }
+        if (s.flash != null && System.currentTimeMillis() < s.flashUntil) ui.note(s.flash);
         R[] stop = ui.row(18).cols(1, 0);
         if (ui.button(stop[0], "Выключить все модули", false)) ModuleManager.stopAll();
     }
@@ -140,6 +153,17 @@ public final class Pages {
                 c.intervalMs = ui.sliderInt("Время между ударами", c.intervalMs, 50, 2000, 25, " мс");
                 c.radius = ui.slider("Радиус обнаружения", c.radius, 1f, 6f, 0.1f, " бл.");
                 c.respectCooldown = ui.toggle("Учитывать перезарядку оружия", c.respectCooldown);
+                c.requireSight = ui.toggle("Не бить сквозь стены", c.requireSight);
+                c.crit = ui.toggle("Критические удары (прыжок + удар на спуске)", c.crit);
+                c.weaponOnly = ui.toggle("Бить только с оружием в руке", c.weaponOnly);
+                c.autoSwitch = ui.toggle("Брать лучшее оружие из хотбара", c.autoSwitch);
+                c.pauseBelowHearts = ui.sliderInt("Пауза при здоровье ≤ (0 = выкл)", c.pauseBelowHearts, 0, 10, 1, " сердец");
+                ui.text("Приоритет цели", ui.lx, ui.ly, ThemeManager.dim());
+                ui.space(11);
+                c.priority = ui.segmented(new String[]{"Ближайшая", "Меньше здоровья"}, "LOWEST_HEALTH".equals(c.priority) ? 1 : 0) == 1 ? "LOWEST_HEALTH" : "NEAREST";
+                c.aim = ui.toggle("Наводиться на цель", c.aim);
+                if (c.aim) c.aimSpeed = ui.slider("Скорость наведения", c.aimSpeed, 1f, 60f, 1f, " °/тик", "%.0f");
+                ui.note("Дальность считается от глаз до хитбокса цели и не больше дальности удара сервера (обычно 3 блока) — дальше сервер удар не засчитает.");
                 ui.note("Удар происходит, только когда прошёл заданный интервал И оружие перезарядилось — быстрее допустимого темпа мод не бьёт.");
                 ui.note("Автоеда и автовосстановление имеют приоритет: пока идёт употребление предмета, атака ждёт.");
             }
@@ -171,6 +195,32 @@ public final class Pages {
         listSection(ui, s, "Белый список", "Разрешены всегда (если нет в чёрном)", c.whitelist);
         ui.space(6);
         listSection(ui, s, "Чёрный список", "Не бьются никогда — приоритет над всем", c.blacklist);
+        ui.space(6);
+        ui.title("Друзья (ники игроков)");
+        ui.note("Эти игроки никогда не будут целью автоатаки и не вызывают срабатывание Safety.");
+        if (ui.button(ui.row(16), "+ Добавить ник", true)) {
+            s.modal = Modals.textDialog("Ник друга", "", "Ник игрока", 16, v -> {
+                if (v.isEmpty()) return false;
+                c.friends.add(v.toLowerCase(Locale.ROOT));
+                ConfigManager.markDirty();
+                return true;
+            });
+        }
+        String rem = null;
+        ui.flowBegin();
+        for (String f : c.friends) {
+            R fc = ui.flow(Math.min(ui.lw, 110), 20);
+            R fx = new R(fc.x2() - 16, fc.y + 3, 14, 14);
+            if (ui.tapped(fx)) rem = f;
+            ui.card(fc, ui.hovered(fc));
+            ui.text(ui.fit(f, fc.w - 26), fc.x + 6, fc.y + 6, ThemeManager.text());
+            ui.textC("×", fx, 0xFFFF6B6B);
+        }
+        ui.flowEnd();
+        if (rem != null) {
+            c.friends.remove(rem);
+            ConfigManager.markDirty();
+        }
     }
 
     private static void listSection(Ui ui, MainScreen s, String title, String sub, Set<String> set) {
@@ -254,16 +304,29 @@ public final class Pages {
         }
         ui.space(3);
         ui.title("Сообщения (" + c.messages.size() + ")");
+        messageEditor(ui, s, c.messages);
+        ui.note("Максимум " + AutoChat.MAX_LEN + " символов. Сообщения со знаком / отправляются как команды. На многих серверах есть антиспам — не ставьте слишком малый интервал.");
+        ui.space(8);
+        ReplyCfg rp = cfg().reply;
+        ui.title("Auto Reply (ответ на упоминание ника)");
+        moduleToggle(ui, ModuleManager.get("autoreply"));
+        rp.cooldownMs = ui.sliderInt("Не чаще, чем раз в", rp.cooldownMs / 1000, 2, 600, 1, " с") * 1000;
+        ui.label("Варианты ответа (" + rp.replies.size() + "):", ThemeManager.dim());
+        messageEditor(ui, s, rp.replies);
+        ui.note("Срабатывает, когда в чате встречается ваш ник. Ответ уходит через 1,5–4 секунды, как у человека.");
+    }
+
+    private static void messageEditor(Ui ui, MainScreen s, List<String> list) {
         if (ui.button(ui.row(16), "+ Добавить сообщение", true)) {
             s.modal = Modals.textDialog("Новое сообщение", "", "Текст или /команда", AutoChat.MAX_LEN, v -> {
                 if (v.isEmpty()) return false;
-                c.messages.add(v);
+                list.add(v);
                 ConfigManager.markDirty();
                 return true;
             });
         }
         int remove = -1;
-        for (int i = 0; i < c.messages.size(); i++) {
+        for (int i = 0; i < list.size(); i++) {
             R r = ui.row(22);
             boolean hov = ui.hovered(r);
             R del = new R(r.x2() - 20, r.y + 3, 17, 16);
@@ -271,27 +334,26 @@ public final class Pages {
             final int idx = i;
             if (ui.tapped(del)) remove = i;
             else if (ui.tapped(edit)) {
-                s.modal = Modals.textDialog("Редактирование", c.messages.get(i), "Текст или /команда", AutoChat.MAX_LEN, v -> {
+                s.modal = Modals.textDialog("Редактирование", list.get(i), "Текст или /команда", AutoChat.MAX_LEN, v -> {
                     if (v.isEmpty()) return false;
-                    c.messages.set(idx, v);
+                    list.set(idx, v);
                     ConfigManager.markDirty();
                     return true;
                 });
             }
             ui.card(r, hov);
             ui.text((i + 1) + ".", r.x + 5, r.y + 7, ThemeManager.dim());
-            ui.text(ui.fit(c.messages.get(i), r.w - 20 - 34 - 28), r.x + 20, r.y + 7, ThemeManager.text());
+            ui.text(ui.fit(list.get(i), r.w - 20 - 34 - 28), r.x + 20, r.y + 7, ThemeManager.text());
             ui.buttonBox(edit, ui.hovered(edit), false);
             ui.textC("Изм.", edit, ThemeManager.text());
             ui.buttonBox(del, ui.hovered(del), false);
             ui.textC("×", del, 0xFFFF6B6B);
         }
         if (remove >= 0) {
-            c.messages.remove(remove);
+            list.remove(remove);
             ConfigManager.markDirty();
         }
-        if (c.messages.isEmpty()) ui.note("Добавьте хотя бы одно сообщение — без него модуль ничего не отправит.");
-        ui.note("Максимум " + AutoChat.MAX_LEN + " символов. Сообщения со знаком / отправляются как команды. На многих серверах есть антиспам — не ставьте слишком малый интервал.");
+        if (list.isEmpty()) ui.note("Список пуст.");
     }
 
     // ------------------------------------------------------------------ FOOD
@@ -338,6 +400,10 @@ public final class Pages {
         ai.sneak = ui.toggle("Приседание", ai.sneak);
         ai.step = ui.toggle("Шаг вперёд и назад", ai.step);
         ui.note("Каждый интервал выбирается одно случайное из включённых действий.");
+        ui.space(8);
+        ui.title("Auto Sprint");
+        moduleToggle(ui, ModuleManager.get("autosprint"));
+        ui.note("Удерживает спринт: достаточно идти вперёд.");
         ui.space(8);
 
         JumpCfg j = cfg().jump;
@@ -400,7 +466,7 @@ public final class Pages {
             ui.note("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.");
         }
         ui.space(2);
-        String[] ids = {"menu", "autoattack", "autochat", "autofood", "antiidle", "autojump", "autoturn", "autorecovery"};
+        String[] ids = {"menu", "panic", "autoattack", "autochat", "autoreply", "autofood", "autorecovery", "autoshield", "autototem", "autoarmor", "safety", "antiidle", "autojump", "autoturn", "autosprint", "automine", "autoclick", "autofish"};
         for (String id : ids) {
             int code = cfg().binds.getOrDefault(id, -1);
             R r = ui.row(24);
@@ -509,6 +575,23 @@ public final class Pages {
                 return ok;
             });
         }
+        ui.space(2);
+        var entry = ui.mc.getCurrentServerEntry();
+        if (entry != null) {
+            String bound = ConfigManager.serverProfile(entry.address);
+            ui.note("Сервер: " + entry.address + (bound != null ? " → профиль «" + bound + "»" : " (профиль не привязан)"));
+            R[] sb = ui.row(18).cols(2, 3);
+            if (ui.button(sb[0], "Привязать «" + active + "»", true)) {
+                ConfigManager.bindServer(entry.address, active);
+                s.flash("Профиль «" + active + "» привязан к серверу");
+            }
+            if (ui.button(sb[1], "Отвязать", false)) {
+                ConfigManager.bindServer(entry.address, null);
+                s.flash("Привязка снята");
+            }
+        } else {
+            ui.note("Подключитесь к серверу, чтобы привязать к нему профиль — он будет включаться при входе.");
+        }
         ui.note("Экспорт копирует JSON текущих настроек в буфер обмена; импорт создаёт новый профиль из буфера.");
     }
 
@@ -594,10 +677,91 @@ public final class Pages {
         ui.space(4);
         ui.title("Прочее");
         c.notifications = ui.toggle("Сообщения о включении модулей", c.notifications);
+        c.hud = ui.toggle("Плашка со списком включённых модулей", c.hud);
+        if (c.hud) c.hudCorner = ui.segmented(new String[]{"Л-верх", "П-верх", "Л-низ", "П-низ"}, c.hudCorner);
         ui.note("Версия мода: " + NodevinAFK.VERSION + ". Масштаб интерфейса можно менять в настройках видео Minecraft (Масштаб GUI).");
     }
 
     private static void g(Ui ui, R r, int top, int bottom) {
         ui.g.fillGradient(r.x, r.y, r.x2(), r.y2(), top, bottom);
+    }
+
+    // ------------------------------------------------------------------ SURVIVAL
+
+    static void survival(Ui ui, MainScreen s) {
+        ShieldCfg sh = cfg().shield;
+        ui.title("Auto Shield");
+        moduleToggle(ui, ModuleManager.get("autoshield"));
+        sh.projectiles = ui.toggle("Летящая стрела/снаряд в вашу сторону", sh.projectiles);
+        sh.archers = ui.toggle("Лучник целится в вас", sh.archers);
+        sh.melee = ui.toggle("Враждебный моб вплотную", sh.melee);
+        if (sh.melee) sh.meleeRange = ui.slider("Дистанция ближнего боя", sh.meleeRange, 1.5f, 6f, 0.5f, " бл.");
+        sh.holdTicks = ui.sliderInt("Держать после угрозы", sh.holdTicks, 2, 40, 1, " тик.");
+        ui.note("Как мод понимает, что ударят: для снарядов по скорости и направлению считает, пролетит ли он рядом с вами в ближайшие ~0,6 с. Для лучников смотрит, натянут ли лук и направлен ли он на вас. Для мобов — дистанция; при включённой автоатаке щит поднимается только пока оружие перезаряжается.");
+        ui.note("Щит должен быть в руке. Во второй руке — тогда в основной меч, инструмент или пусто. Пока щит поднят, автоатака ждёт.");
+        ui.space(8);
+
+        ui.title("Auto Totem");
+        moduleToggle(ui, ModuleManager.get("autototem"));
+        ui.note("Держит тотем бессмертия во второй руке. Если там щит и включён Auto Shield, тотем не трогает.");
+        ui.space(8);
+
+        ui.title("Auto Armor");
+        moduleToggle(ui, ModuleManager.get("autoarmor"));
+        ui.note("Надевает броню лучшего материала из инвентаря (незеритовая > алмазная > железная и т. д.). Чары и прочность не учитываются.");
+        ui.space(8);
+
+        SafetyCfg sf = cfg().safety;
+        ui.title("Safety");
+        moduleToggle(ui, ModuleManager.get("safety"));
+        sf.lowHealthHearts = ui.sliderInt("Низкое здоровье ≤ (0 = выкл)", sf.lowHealthHearts, 0, 10, 1, " сердец");
+        if (sf.lowHealthHearts > 0)
+            sf.lowHealthAction = ui.segmented(new String[]{"Остановить модули", "Выйти с сервера"}, "LEAVE".equals(sf.lowHealthAction) ? 1 : 0) == 1 ? "LEAVE" : "STOP";
+        sf.playerRadius = ui.sliderInt("Чужой игрок ближе (0 = выкл)", sf.playerRadius, 0, 64, 1, " бл.");
+        if (sf.playerRadius > 0)
+            sf.playerAction = ui.segmented(new String[]{"Остановить модули", "Выйти с сервера"}, "LEAVE".equals(sf.playerAction) ? 1 : 0) == 1 ? "LEAVE" : "STOP";
+        ui.note("Друзья из списка автоатаки не считаются чужими. Аварийная клавиша (по умолчанию End) выключает все модули сразу.");
+    }
+
+    // ------------------------------------------------------------------ FARM
+
+    static void farm(Ui ui, MainScreen s) {
+        MineCfg mn = cfg().mine;
+        ui.title("Auto Mine");
+        moduleToggle(ui, ModuleManager.get("automine"));
+        mn.walkForward = ui.toggle("Идти вперёд", mn.walkForward);
+        ui.note("Удерживает «ломать». Когда автоеда или автовосстановление начинают есть, мод отпускает кнопки добычи и ходьбы, а после еды продолжает.");
+        ui.space(8);
+
+        ClickCfg ck = cfg().click;
+        ui.title("Auto Click");
+        moduleToggle(ui, ModuleManager.get("autoclick"));
+        ck.hold = ui.toggle("Удерживать вместо кликов", ck.hold);
+        if (!ck.hold) ck.intervalMs = ui.sliderInt("Интервал", ck.intervalMs, 50, 5000, 50, " мс");
+        ui.note("Правая кнопка мыши: фермы, раздатчики, кнопки. Во время еды клики приостанавливаются.");
+        ui.space(8);
+
+        FishCfg fs = cfg().fish;
+        ui.title("Auto Fish");
+        moduleToggle(ui, ModuleManager.get("autofish"));
+        fs.castDelayMs = ui.sliderInt("Пауза перед забросом", fs.castDelayMs, 200, 5000, 100, " мс");
+        ui.note("Удочка должна быть в основной руке. Клёв определяется по резкому движению поплавка вниз — на серверах с изменённой физикой воды может срабатывать неточно.");
+    }
+
+    // ------------------------------------------------------------------ LOG
+
+    static void log(Ui ui, MainScreen s) {
+        ui.title("Статистика сессии");
+        ui.label("Ударов: " + Stats.hits + "   Съедено: " + Stats.eaten + "   Сообщений: " + Stats.messages, ThemeManager.text());
+        ui.label("Рыбы: " + Stats.fish + "   Щит: " + Stats.shields + "   Тотемов: " + Stats.totems + "   Брони: " + Stats.armor, ThemeManager.text());
+        if (ui.button(ui.row(16), "Сбросить статистику и журнал", false)) Stats.reset();
+        ui.space(4);
+        ui.title("Журнал событий");
+        List<String> lines = Stats.lines();
+        if (lines.isEmpty()) ui.note("Пока пусто.");
+        for (String l : lines) {
+            R r = ui.row(10);
+            ui.text(ui.fit(l, r.w), r.x, r.y, ThemeManager.dim());
+        }
     }
 }

@@ -4,16 +4,23 @@ import dev.nodevin.afk.combat.RotationController;
 import dev.nodevin.afk.combat.TargetFilter;
 import dev.nodevin.afk.config.ConfigManager;
 import dev.nodevin.afk.config.Settings.AttackCfg;
+import dev.nodevin.afk.util.Gear;
+import dev.nodevin.afk.util.Stats;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.util.Hand;
+import net.minecraft.util.math.Box;
+import net.minecraft.util.math.MathHelper;
+import net.minecraft.util.math.Vec3d;
 
 public final class AutoAttack extends Module {
     private long nextAt;
+    private boolean jumpRelease;
 
     public AutoAttack() {
         super("autoattack", "Auto Attack", "Бьёт выбранные цели рядом с вами", new ItemStack(Items.IRON_SWORD));
@@ -28,42 +35,118 @@ public final class AutoAttack extends Module {
     @Override
     protected void onDisable() {
         RotationController.release();
+        MinecraftClient mc = MinecraftClient.getInstance();
+        if (jumpRelease && mc.options != null) mc.options.jumpKey.setPressed(false);
+        jumpRelease = false;
     }
 
     @Override
     public void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.world == null || mc.interactionManager == null) return;
+        if (jumpRelease) {
+            mc.options.jumpKey.setPressed(false);
+            jumpRelease = false;
+        }
         if (mc.currentScreen != null || !p.isAlive() || p.isSpectator()) return;
         if (UseCoordinator.isBusy() || p.isUsingItem()) return; // не прерываем еду/блок щитом
 
         AttackCfg c = ConfigManager.get().attack;
-        long now = System.currentTimeMillis();
-        if (now < nextAt) return;
-        if (c.respectCooldown && p.getAttackCooldownProgress(0f) < 0.99f) return;
+        if (c.pauseBelowHearts > 0 && p.getHealth() <= c.pauseBelowHearts * 2f) return;
 
         Entity target = findTarget(mc, p, c);
         if (target == null) return;
 
+        // оружие: взять лучшее из хотбара или не бить без оружия
+        if ((c.autoSwitch || c.weaponOnly) && !Gear.isWeapon(p.getMainHandStack())) {
+            if (c.autoSwitch && switchToWeapon(p)) return; // слот сменится, бьём со следующего тика
+            if (c.weaponOnly) return;
+        }
+
+        boolean aimed = true;
+        if (c.aim && !RotationController.isActive()) aimed = aimAt(p, target, c.aimSpeed);
+
+        long now = System.currentTimeMillis();
+        if (now < nextAt || !aimed) return;
+        if (c.respectCooldown && p.getAttackCooldownProgress(0f) < 0.99f) return;
+
+        // критические удары: прыгнуть и ударить на спуске
+        if (c.crit) {
+            boolean falling = !p.isOnGround() && p.getVelocity().y < -0.05 && !p.isTouchingWater() && !p.isClimbing();
+            if (p.isOnGround()) {
+                mc.options.jumpKey.setPressed(true);
+                jumpRelease = true;
+                return;
+            }
+            if (!falling) return;
+        }
+
         mc.interactionManager.attackEntity(p, target);
         p.swingHand(Hand.MAIN_HAND);
+        Stats.hits++;
         nextAt = now + c.intervalMs;
         RotationController.trigger();
     }
 
+    private boolean switchToWeapon(ClientPlayerEntity p) {
+        PlayerInventory inv = p.getInventory();
+        int best = -1, bestScore = -1;
+        for (int i = 0; i < 9; i++) {
+            ItemStack s = inv.getStack(i);
+            if (!Gear.isWeapon(s)) continue;
+            int score = Gear.tier(Gear.path(s));
+            if (score > bestScore) {
+                best = i;
+                bestScore = score;
+            }
+        }
+        if (best < 0 || best == inv.getSelectedSlot()) return false;
+        inv.setSelectedSlot(best);
+        return true;
+    }
+
+    /** Плавно наводит камеру на центр хитбокса. true — цель в прицеле. */
+    private boolean aimAt(ClientPlayerEntity p, Entity t, float speed) {
+        Vec3d eye = p.getEyePos();
+        Vec3d to = t.getBoundingBox().getCenter();
+        double dx = to.x - eye.x, dy = to.y - eye.y, dz = to.z - eye.z;
+        double h = Math.sqrt(dx * dx + dz * dz);
+        float yaw = (float) (MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90f;
+        float pitch = (float) -(MathHelper.atan2(dy, h) * 180.0 / Math.PI);
+        float dyaw = MathHelper.wrapDegrees(yaw - p.getYaw());
+        float dpitch = pitch - p.getPitch();
+        float sy = MathHelper.clamp(dyaw, -speed, speed);
+        float sp = MathHelper.clamp(dpitch, -speed, speed);
+        p.setYaw(p.getYaw() + sy);
+        p.setPitch(MathHelper.clamp(p.getPitch() + sp, -90f, 90f));
+        return Math.abs(dyaw - sy) < 8f && Math.abs(dpitch - sp) < 8f;
+    }
+
     private Entity findTarget(MinecraftClient mc, ClientPlayerEntity p, AttackCfg c) {
-        double maxSq = (double) c.radius * c.radius;
+        // Сервер засчитывает удар только в пределах дальности взаимодействия (обычно 3 блока) — до хитбокса, а не до центра.
+        double reach = Math.min(c.radius, p.getEntityInteractionRange());
+        double maxSq = reach * reach;
+        Vec3d eye = p.getEyePos();
+        boolean lowHp = "LOWEST_HEALTH".equals(c.priority);
         Entity best = null;
-        double bestSq = Double.MAX_VALUE;
+        double bestScore = Double.MAX_VALUE;
         for (Entity e : mc.world.getEntities()) {
             if (e == p || !e.isAlive() || !e.isAttackable()) continue;
             if (e instanceof LivingEntity le && le.isDead()) continue;
-            double d = p.squaredDistanceTo(e);
-            if (d > maxSq || d >= bestSq) continue;
+            Box b = e.getBoundingBox();
+            double dx = eye.x - MathHelper.clamp(eye.x, b.minX, b.maxX);
+            double dy = eye.y - MathHelper.clamp(eye.y, b.minY, b.maxY);
+            double dz = eye.z - MathHelper.clamp(eye.z, b.minZ, b.maxZ);
+            double d = dx * dx + dy * dy + dz * dz;
+            if (d > maxSq) continue;
             if (!TargetFilter.allowed(e, c)) continue;
-            if (!p.canSee(e)) continue;
-            best = e;
-            bestSq = d;
+            if (c.requireSight && !p.canSee(e)) continue;
+            double score = d;
+            if (lowHp && e instanceof LivingEntity le) score = le.getHealth() * 1000.0 + d;
+            if (score < bestScore) {
+                best = e;
+                bestScore = score;
+            }
         }
         return best;
     }

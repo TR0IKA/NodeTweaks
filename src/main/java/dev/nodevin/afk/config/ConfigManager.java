@@ -19,6 +19,7 @@ public final class ConfigManager {
     private static class Meta {
         int version = 1;
         String activeProfile = "Default";
+        java.util.Map<String, String> serverProfiles = new java.util.LinkedHashMap<>();
     }
 
     private static Settings current = new Settings();
@@ -33,6 +34,18 @@ public final class ConfigManager {
 
     public static String activeProfile() {
         return meta.activeProfile;
+    }
+
+    public static String serverProfile(String addr) {
+        if (meta.serverProfiles == null) return null;
+        return meta.serverProfiles.get(addr.toLowerCase(java.util.Locale.ROOT));
+    }
+
+    public static void bindServer(String addr, String profile) {
+        if (meta.serverProfiles == null) meta.serverProfiles = new java.util.LinkedHashMap<>();
+        if (profile == null) meta.serverProfiles.remove(addr.toLowerCase(java.util.Locale.ROOT));
+        else meta.serverProfiles.put(addr.toLowerCase(java.util.Locale.ROOT), profile);
+        writeMeta();
     }
 
     public static Path profilesDir() {

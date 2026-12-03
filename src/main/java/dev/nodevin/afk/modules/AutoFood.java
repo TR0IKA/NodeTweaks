@@ -35,7 +35,7 @@ public final class AutoFood extends Module {
         FoodCfg c = ConfigManager.get().food;
         nextCheck = now + c.checkIntervalMs;
 
-        if (c.item.isEmpty()) return;
+        if (c.item.isEmpty() || ItemCatalog.isBucket(c.item)) return;
         Item item = ItemCatalog.byId(c.item);
         if (item == null) return;
 
@@ -44,6 +44,9 @@ public final class AutoFood extends Module {
         if (units > c.thresholdUnits) return;
 
         // Только выбранный предмет. Если его нет — ничего не делаем и никакую другую еду не берём.
-        UseCoordinator.start(mc, s -> s.isOf(item));
+        if (UseCoordinator.start(mc, s -> s.isOf(item))) {
+            dev.nodevin.afk.util.Stats.eaten++;
+            dev.nodevin.afk.util.Stats.logThrottled("eat", "Автоеда: " + ItemCatalog.name(c.item), 1000);
+        }
     }
 }

@@ -20,6 +20,15 @@ public class Settings {
     public JumpCfg jump = new JumpCfg();
     public TurnCfg turn = new TurnCfg();
     public RecoveryCfg recovery = new RecoveryCfg();
+    public MineCfg mine = new MineCfg();
+    public ClickCfg click = new ClickCfg();
+    public FishCfg fish = new FishCfg();
+    public ShieldCfg shield = new ShieldCfg();
+    public SafetyCfg safety = new SafetyCfg();
+    public ReplyCfg reply = new ReplyCfg();
+    public boolean hud = true;
+    public int hudCorner = 1; // 0 лев.верх, 1 прав.верх, 2 лев.низ, 3 прав.низ
+    public List<String> presetModules = new ArrayList<>(List.of("autoattack", "autofood", "antiidle"));
 
     /** id модуля (или "menu") -> код клавиши. -1 = не назначено, >=1000 = кнопка мыши (1000 + button). */
     public Map<String, Integer> binds = new LinkedHashMap<>();
@@ -36,6 +45,10 @@ public class Settings {
         m.put("autojump", -1);
         m.put("autoturn", -1);
         m.put("autorecovery", -1);
+        m.put("autosprint", -1);
+        for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply"})
+            m.put(id, -1);
+        m.put("panic", 269);      // End — аварийная остановка
         m.put("menu", 344);       // Right Shift
     }
 
@@ -74,6 +87,15 @@ public class Settings {
         public int intervalMs = 625;
         public float radius = 3.0f;
         public boolean respectCooldown = true;
+        public boolean requireSight = true;     // не бить сквозь стены
+        public String priority = "NEAREST";     // NEAREST | LOWEST_HEALTH
+        public boolean crit = false;            // прыгать и бить при падении (крит)
+        public boolean weaponOnly = false;      // бить только с оружием в руке
+        public boolean autoSwitch = false;      // брать лучшее оружие из хотбара
+        public int pauseBelowHearts = 0;        // 0 = выкл
+        public LinkedHashSet<String> friends = new LinkedHashSet<>(); // ники игроков, которых не бьём
+        public boolean aim = false;             // наводиться на цель
+        public float aimSpeed = 12f;            // градусов за тик
         public CategoryCfg hostile = new CategoryCfg(true, false);
         public CategoryCfg peaceful = new CategoryCfg(false, false);
         public CategoryCfg neutral = new CategoryCfg(false, false);
@@ -141,6 +163,39 @@ public class Settings {
         public int cooldownMs = 1500;
     }
 
+    public static class MineCfg {
+        public boolean walkForward = false;
+    }
+
+    public static class ClickCfg {
+        public int intervalMs = 500;
+        public boolean hold = false;
+    }
+
+    public static class FishCfg {
+        public int castDelayMs = 800;
+    }
+
+    public static class ShieldCfg {
+        public boolean projectiles = true;
+        public boolean archers = true;
+        public boolean melee = true;
+        public float meleeRange = 3.5f;
+        public int holdTicks = 8;
+    }
+
+    public static class SafetyCfg {
+        public int lowHealthHearts = 0;            // 0 = выкл
+        public String lowHealthAction = "STOP";    // STOP | LEAVE
+        public int playerRadius = 0;               // 0 = выкл
+        public String playerAction = "STOP";
+    }
+
+    public static class ReplyCfg {
+        public List<String> replies = new ArrayList<>();
+        public int cooldownMs = 15_000;
+    }
+
     // ---------------------------------------------------------------- Sanitize
 
     /** Приводит загруженные данные к валидному виду (null-ы, диапазоны, новые поля). */
@@ -154,6 +209,24 @@ public class Settings {
         if (jump == null) jump = new JumpCfg();
         if (turn == null) turn = new TurnCfg();
         if (recovery == null) recovery = new RecoveryCfg();
+        if (mine == null) mine = new MineCfg();
+        if (click == null) click = new ClickCfg();
+        if (fish == null) fish = new FishCfg();
+        if (shield == null) shield = new ShieldCfg();
+        if (safety == null) safety = new SafetyCfg();
+        if (reply == null) reply = new ReplyCfg();
+        if (presetModules == null) presetModules = new ArrayList<>();
+        hudCorner = clamp(hudCorner, 0, 3);
+        click.intervalMs = clamp(click.intervalMs, 50, 60_000);
+        fish.castDelayMs = clamp(fish.castDelayMs, 200, 10_000);
+        shield.meleeRange = clamp(shield.meleeRange, 1.5f, 6f);
+        shield.holdTicks = clamp(shield.holdTicks, 2, 40);
+        safety.lowHealthHearts = clamp(safety.lowHealthHearts, 0, 10);
+        safety.playerRadius = clamp(safety.playerRadius, 0, 64);
+        if (safety.lowHealthAction == null) safety.lowHealthAction = "STOP";
+        if (safety.playerAction == null) safety.playerAction = "STOP";
+        if (reply.replies == null) reply.replies = new ArrayList<>();
+        reply.cooldownMs = clamp(reply.cooldownMs, 2000, 600_000);
 
         AttackCfg a = attack;
         if (a.hostile == null) a.hostile = new CategoryCfg(true, false);
@@ -171,6 +244,10 @@ public class Settings {
         if (a.rotation == null) a.rotation = new RotationCfg();
         a.intervalMs = clamp(a.intervalMs, 50, 5000);
         a.radius = clamp(a.radius, 1f, 6f);
+        if (a.friends == null) a.friends = new LinkedHashSet<>();
+        a.pauseBelowHearts = clamp(a.pauseBelowHearts, 0, 10);
+        if (a.priority == null) a.priority = "NEAREST";
+        a.aimSpeed = clamp(a.aimSpeed, 1f, 60f);
         RotationCfg r = a.rotation;
         if (r.mode == null) r.mode = "FIXED";
         if (r.direction == null) r.direction = "RIGHT";
