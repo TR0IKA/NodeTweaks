@@ -1,0 +1,84 @@
+package dev.nodevin.afk.keybind;
+
+import dev.nodevin.afk.config.ConfigManager;
+import dev.nodevin.afk.gui.MainScreen;
+import dev.nodevin.afk.modules.Module;
+import dev.nodevin.afk.modules.ModuleManager;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Собственная система биндов: коды хранятся в конфиге/профиле и опрашиваются через GLFW.
+ * Клавиша = GLFW key code, кнопка мыши = 1000 + номер кнопки, -1 = не назначено.
+ */
+public final class KeybindManager {
+    public static final String MENU = "menu";
+    public static final int MOUSE_BASE = 1000;
+    private static final Map<String, Boolean> PREV = new HashMap<>();
+
+    private KeybindManager() {}
+
+    public static void tick(MinecraftClient mc) {
+        if (mc.getWindow() == null) return;
+        long h = mc.getWindow().getHandle();
+        for (Map.Entry<String, Integer> e : ConfigManager.get().binds.entrySet()) {
+            int code = e.getValue();
+            boolean now = code >= 0 && isDown(h, code);
+            boolean was = PREV.getOrDefault(e.getKey(), false);
+            PREV.put(e.getKey(), now);
+            if (!now || was || mc.currentScreen != null) continue;
+            if (MENU.equals(e.getKey())) {
+                mc.setScreen(new MainScreen(null));
+            } else if (mc.player != null) {
+                Module m = ModuleManager.get(e.getKey());
+                if (m != null) m.toggle();
+            }
+        }
+    }
+
+    private static boolean isDown(long window, int code) {
+        if (code >= MOUSE_BASE) return GLFW.glfwGetMouseButton(window, code - MOUSE_BASE) == GLFW.GLFW_PRESS;
+        return GLFW.glfwGetKey(window, code) == GLFW.GLFW_PRESS;
+    }
+
+    public static String keyName(int code) {
+        if (code < 0) return "не назначено";
+        if (code >= MOUSE_BASE) return "Мышь " + (code - MOUSE_BASE + 1);
+        try {
+            return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
+        } catch (Throwable t) {
+            return "Клавиша " + code;
+        }
+    }
+
+    public static String moduleTitle(String id) {
+        if (MENU.equals(id)) return "Главное меню";
+        Module m = ModuleManager.get(id);
+        return m == null ? id : m.name;
+    }
+
+    /** Возвращает описание конфликта или null. Проверяет другие бинды мода и игровое управление. */
+    public static String conflict(String id, int code) {
+        if (code < 0) return null;
+        for (Map.Entry<String, Integer> e : ConfigManager.get().binds.entrySet()) {
+            if (!e.getKey().equals(id) && e.getValue() == code) return moduleTitle(e.getKey());
+        }
+        try {
+            MinecraftClient mc = MinecraftClient.getInstance();
+            InputUtil.Key key = code >= MOUSE_BASE
+                    ? InputUtil.Type.MOUSE.createFromCode(code - MOUSE_BASE)
+                    : InputUtil.Type.KEYSYM.createFromCode(code);
+            String tk = key.getTranslationKey();
+            for (KeyBinding kb : mc.options.allKeys) {
+                if (tk.equals(kb.getBoundKeyTranslationKey())) return "управление игры";
+            }
+        } catch (Throwable ignored) {
+        }
+        return null;
+    }
+}

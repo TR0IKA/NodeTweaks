@@ -1,0 +1,67 @@
+package dev.nodevin.afk.modules;
+
+import dev.nodevin.afk.combat.RotationController;
+import net.minecraft.client.MinecraftClient;
+
+import java.util.ArrayList;
+import java.util.List;
+
+public final class ModuleManager {
+    private static final List<Module> MODULES = new ArrayList<>();
+    private static boolean wasInWorld;
+
+    private ModuleManager() {}
+
+    public static void init() {
+        MODULES.clear();
+        // Порядок = порядок тиков: восстановление и еда получают приоритет над атакой.
+        MODULES.add(new AutoRecovery());
+        MODULES.add(new AutoFood());
+        MODULES.add(new AutoAttack());
+        MODULES.add(new AutoChat());
+        MODULES.add(new AntiIdle());
+        MODULES.add(new AutoJump());
+        MODULES.add(new AutoTurn());
+    }
+
+    public static List<Module> all() {
+        return MODULES;
+    }
+
+    public static Module get(String id) {
+        for (Module m : MODULES) if (m.id.equals(id)) return m;
+        return null;
+    }
+
+    public static int activeCount() {
+        int n = 0;
+        for (Module m : MODULES) if (m.isEnabled()) n++;
+        return n;
+    }
+
+    public static void tick(MinecraftClient mc) {
+        boolean inWorld = mc.player != null && mc.world != null;
+        if (!inWorld) {
+            if (wasInWorld) stopAll();
+            wasInWorld = false;
+            return;
+        }
+        wasInWorld = true;
+        UseCoordinator.tick(mc);
+        for (Module m : MODULES) {
+            if (m.isEnabled()) {
+                try {
+                    m.tick(mc);
+                } catch (Throwable t) {
+                    dev.nodevin.afk.NodevinAFK.LOG.error("Ошибка тика модуля {}", m.id, t);
+                }
+            }
+        }
+        RotationController.tick(mc);
+    }
+
+    public static void stopAll() {
+        for (Module m : MODULES) m.setEnabled(false, false);
+        UseCoordinator.abort(MinecraftClient.getInstance());
+    }
+}

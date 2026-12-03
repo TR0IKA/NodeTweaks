@@ -1,0 +1,255 @@
+package dev.nodevin.afk.gui;
+
+import dev.nodevin.afk.NodevinAFK;
+import dev.nodevin.afk.config.ConfigManager;
+import dev.nodevin.afk.gui.Modals.Modal;
+import dev.nodevin.afk.gui.components.Ui;
+import dev.nodevin.afk.gui.components.Ui.R;
+import dev.nodevin.afk.keybind.KeybindManager;
+import net.minecraft.client.gui.Click;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.input.CharInput;
+import net.minecraft.client.input.KeyInput;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.text.Text;
+
+/** Главное окно Nodevin AFK: шапка, навигация, страницы и модальные окна. */
+public class MainScreen extends Screen {
+    public enum Page {
+        HOME("Главная", Items.NETHER_STAR),
+        ATTACK("Автоатака", Items.IRON_SWORD),
+        CHAT("Авточат", Items.WRITABLE_BOOK),
+        FOOD("Автоеда", Items.COOKED_BEEF),
+        EXTRAS("Дополнительно", Items.REDSTONE),
+        KEYS("Клавиши", Items.TRIPWIRE_HOOK),
+        PROFILES("Профили", Items.BOOKSHELF),
+        LOOK("Внешний вид", Items.PAINTING);
+
+        final String title;
+        final ItemStack icon;
+
+        Page(String t, net.minecraft.item.Item i) {
+            title = t;
+            icon = new ItemStack(i);
+        }
+    }
+
+    private final Screen parent;
+    private final Ui ui = new Ui();
+
+    Page page = Page.HOME;
+    int attackTab = 0;
+    Modal modal;
+    String listening;
+    String keyInfo;
+    boolean keyWarn;
+    String flash;
+    long flashUntil;
+    String confirmDelete;
+    String hexBuf;
+
+    public MainScreen(Screen parent) {
+        super(Text.literal("Nodevin AFK"));
+        this.parent = parent;
+    }
+
+    // ------------------------------------------------------------------ helpers used by pages
+
+    void flash(String msg) {
+        flash = msg;
+        flashUntil = System.currentTimeMillis() + 4000;
+    }
+
+    void openModulePage(String moduleId) {
+        page = switch (moduleId) {
+            case "autoattack" -> Page.ATTACK;
+            case "autochat" -> Page.CHAT;
+            case "autofood" -> Page.FOOD;
+            default -> Page.EXTRAS;
+        };
+    }
+
+    // ------------------------------------------------------------------ screen
+
+    @Override
+    public boolean shouldPause() {
+        return false; // в одиночной игре мир продолжает идти — модули работают
+    }
+
+    @Override
+    public void removed() {
+        ConfigManager.saveNow();
+    }
+
+    @Override
+    public void close() {
+        if (client != null) client.setScreen(parent);
+    }
+
+    @Override
+    public void render(DrawContext g, int mouseX, int mouseY, float delta) {
+        ui.beginFrame(g, mouseX, mouseY);
+        ui.inputEnabled = modal == null;
+        ui.background(width, height);
+
+        int ww = Math.min(width - 10, 560), wh = Math.min(height - 10, 330);
+        R win = new R((width - ww) / 2, (height - wh) / 2, ww, wh);
+        ui.panel(win);
+
+        // шапка
+        drawLogo(win.x + 6, win.y + 5, 18);
+        ui.text("Nodevin AFK", win.x + 28, win.y + 6, ThemeManager.text());
+        ui.text("v" + NodevinAFK.VERSION, win.x + 28 + ui.tw("Nodevin AFK") + 5, win.y + 6, ThemeManager.dim());
+        R x = new R(win.x2() - 22, win.y + 5, 16, 16);
+        if (ui.button(x, "×", false)) close();
+        ui.fill(win.x + 4, win.y + 26, win.w - 8, 1, ThemeManager.border());
+
+        // навигация
+        boolean compact = win.w < 340;
+        int navW = compact ? 28 : 92;
+        int top = win.y + 30;
+        int ny = top;
+        for (Page p : Page.values()) {
+            R r = new R(win.x + 4, ny, navW, 22);
+            boolean sel = p == page;
+            if (ui.tapped(r)) {
+                page = p;
+                confirmDelete = null;
+            }
+            if (sel) {
+                ui.fill(r.x, r.y, r.w, r.h, Ui.argb(ThemeManager.accent(), 0x30));
+                ui.fill(r.x, r.y + 3, 2, r.h - 6, ThemeManager.accent());
+            } else if (ui.hovered(r)) {
+                ui.fill(r.x, r.y, r.w, r.h, 0x18FFFFFF);
+            }
+            ui.item(p.icon, r.x + 6, r.y + 3);
+            if (!compact) ui.text(ui.fit(p.title, r.w - 28), r.x + 26, r.y + 7, sel ? ThemeManager.text() : ThemeManager.dim());
+            ny += 24;
+        }
+
+        // содержимое
+        R vp = new R(win.x + navW + 12, top, win.w - navW - 18, win.y2() - top - 6);
+        ui.fill(vp.x - 5, top, 1, vp.h, ThemeManager.border());
+        ui.beginPage(page.ordinal() + 1);
+        ui.beginScroll("page" + page.ordinal() + (page == Page.ATTACK ? "t" + attackTab : ""), vp);
+        switch (page) {
+            case HOME -> Pages.home(ui, this);
+            case ATTACK -> Pages.attack(ui, this);
+            case CHAT -> Pages.chat(ui, this);
+            case FOOD -> Pages.food(ui, this);
+            case EXTRAS -> Pages.extras(ui, this);
+            case KEYS -> Pages.keys(ui, this);
+            case PROFILES -> Pages.profiles(ui, this);
+            case LOOK -> Pages.look(ui, this);
+        }
+        ui.space(6);
+        ui.endScroll();
+
+        // модальное окно поверх
+        if (modal != null) {
+            ui.inputEnabled = true;
+            g.fill(0, 0, width, height, 0xA0000000);
+            Modal m = modal;
+            if (m.draw(ui, width, height)) {
+                if (modal == m) modal = null;
+                ui.clearFocus();
+            }
+        }
+        ui.endFrame();
+    }
+
+    private void drawLogo(int x, int y, int s) {
+        ui.fill(x, y, s, s, 0xFF111114);
+        ui.fill(x, y, s, 1, 0xFF2A2A30);
+        ui.fill(x, y + s - 1, s, 1, 0xFF2A2A30);
+        ui.fill(x, y, 1, s, 0xFF2A2A30);
+        ui.fill(x + s - 1, y, 1, s, 0xFF2A2A30);
+        int bar = Math.max(2, s / 6), l = x + s / 5, r = x + s - s / 5, t = y + s / 5, b = y + s - s / 5;
+        ui.fill(l, t, bar, b - t, 0xFFEDEDF0);
+        ui.fill(r - bar, t, bar, b - t, 0xFFEDEDF0);
+        for (int yy = t; yy < b; yy++) {
+            int xx = l + (int) ((yy - t) / (float) (b - t) * (r - l - bar));
+            ui.fill(xx, yy, bar, 1, 0xFFE5484D);
+        }
+    }
+
+    // ------------------------------------------------------------------ input
+
+    private void assignBind(int code) {
+        String id = listening;
+        listening = null;
+        if (id == null) return;
+        ConfigManager.get().binds.put(id, code);
+        ConfigManager.markDirty();
+        String c = KeybindManager.conflict(id, code);
+        keyWarn = c != null;
+        keyInfo = "Назначено: " + KeybindManager.keyName(code) + (c != null ? "  — совпадает: " + c : "");
+    }
+
+    @Override
+    public boolean mouseClicked(Click click, boolean doubled) {
+        if (listening != null) {
+            int b = click.button();
+            if (b >= 2) assignBind(KeybindManager.MOUSE_BASE + b);
+            else listening = null;
+            return true;
+        }
+        ui.press((int) click.x(), (int) click.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseReleased(Click click) {
+        ui.release();
+        return true;
+    }
+
+    @Override
+    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+        ui.dragTo((int) click.x(), (int) click.y());
+        return true;
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double horizontalAmount, double verticalAmount) {
+        ui.scroll(verticalAmount);
+        return true;
+    }
+
+    @Override
+    public boolean keyPressed(KeyInput input) {
+        int key = input.key();
+        if (listening != null) {
+            if (key == 256) listening = null;
+            else assignBind(key);
+            return true;
+        }
+        if (key == 256) {
+            if (modal != null) {
+                modal = null;
+                ui.clearFocus();
+            } else if (ui.hasFocus()) ui.clearFocus();
+            else close();
+            return true;
+        }
+        if (ui.hasFocus()) {
+            if (key == 259) ui.backspace();
+            else if (key == 257 || key == 335) ui.enter();
+            else if (key == 86 && (input.modifiers() & 2) != 0 && client != null) ui.paste(client.keyboard.getClipboard());
+            return true;
+        }
+        if (modal == null && key == ConfigManager.get().binds.getOrDefault(KeybindManager.MENU, -1)) {
+            close();
+            return true;
+        }
+        return false;
+    }
+
+    @Override
+    public boolean charTyped(CharInput input) {
+        if (ui.hasFocus()) ui.typed(new String(Character.toChars(input.codepoint())));
+        return true;
+    }
+}
