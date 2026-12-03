@@ -87,7 +87,7 @@ public final class AutoShield extends Module {
                 Vec3d v = pr.getVelocity();
                 double v2 = v.lengthSquared();
                 if (v2 < 0.04) continue; // стоит/воткнулась
-                Vec3d pos = pr.getPos();
+                Vec3d pos = new Vec3d(pr.getX(), pr.getY(), pr.getZ());
                 double t = center.subtract(pos).dotProduct(v) / v2;
                 if (t < 0 || t > 12) continue;
                 Vec3d closest = pos.add(v.multiply(t));
