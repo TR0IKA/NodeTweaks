@@ -9,7 +9,6 @@ import dev.nodevin.afk.modules.Module;
 import dev.nodevin.afk.modules.ModuleManager;
 import dev.nodevin.afk.util.ImageStore;
 import dev.nodevin.afk.util.ItemCatalog;
-import dev.nodevin.afk.util.StudioRenderer;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 
@@ -226,122 +225,22 @@ public final class Pages2 {
     // ------------------------------------------------------------------ ANTI-AFK
 
     static void antiafk(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{"Блоки", "Окно", "Быстрый"}, s.tab);
+        s.tab = ui.segmented(new String[]{"Окно и Студия", "Быстрый"}, s.tab);
         ui.space(4);
-        switch (s.tab) {
-            case 0 -> blocks(ui, s);
-            case 1 -> windowTab(ui, s);
-            default -> quick(ui);
+        if (s.tab == 1) {
+            quick(ui);
+            return;
         }
-    }
-
-    private static void preview(Ui ui, StudioCfg sc) {
-        int[] sz = StudioRenderer.size(sc, true);
-        R r = ui.row(sz[1] + 4);
-        ui.fill(r.x, r.y, r.w, r.h, 0x30000000);
-        int x = r.x + Math.max(2, (r.w - sz[0]) / 2);
-        StudioRenderer.draw(ui.g, ui.tr, sc, x, r.y + 2, true);
-    }
-
-    private static void blocks(Ui ui, MainScreen s) {
         StudioCfg sc = cfg().studio;
+        ui.title("Anti-AFK Studio");
         toggle(ui, "antiafk");
-        ui.note("Окно Anti-AFK открывается своей клавишей (см. «Клавиши»). В игре показывается, пока модуль включён.");
-        ui.title("Предпросмотр");
-        preview(ui, sc);
-        if (ui.button(ui.row(18), "+ Добавить блок", true)) {
-            AfkBlock nb = new AfkBlock();
-            nb.name = "Новый блок";
-            nb.type = "SWING";
-            nb.icon = "minecraft:feather";
-            s.modal = Modals.blockEditor(nb, true, b -> sc.blocks.add(b));
-        }
-        ui.space(2);
-        int remove = -1, up = -1, down = -1;
-        for (int i = 0; i < sc.blocks.size(); i++) {
-            AfkBlock b = sc.blocks.get(i);
-            R r = ui.row(42);
-            ui.card(r, false);
-            StudioRenderer.drawIcon(ui.g, r.x + 5, r.y + 4, b.icon, 16);
-            ui.text(ui.fit(b.name, r.w - 80), r.x + 27, r.y + 4, b.enabled ? ThemeManager.text() : ThemeManager.dim());
-            ui.text(ui.fit(AntiAfkStudio.typeName(b.type) + " · " + (b.intervalMs / 1000) + " с", r.w - 80), r.x + 27, r.y + 14, ThemeManager.dim());
-            R sw = new R(r.x2() - 34, r.y + 6, 30, 12);
-            if (ui.tapped(sw)) {
-                b.enabled = !b.enabled;
-                ConfigManager.markDirty();
-            }
-            ui.drawSwitch(sw, ui.anim(("blk" + b.id).hashCode(), b.enabled ? 1 : 0));
-            R[] bt = new R(r.x + 4, r.y + 24, r.w - 8, 15).cols(4, 3);
-            if (ui.button(bt[0], "Вверх", false) && i > 0) up = i;
-            if (ui.button(bt[1], "Вниз", false) && i < sc.blocks.size() - 1) down = i;
-            final int idx = i;
-            if (ui.button(bt[2], "Изменить", true)) {
-                s.modal = Modals.blockEditor(b, false, nb -> {
-                    nb.enabled = b.enabled;
-                    sc.blocks.set(idx, nb);
-                });
-            }
-            if (ui.button(bt[3], "Удалить", false)) remove = i;
-        }
-        if (up > 0) {
-            AfkBlock t = sc.blocks.remove(up);
-            sc.blocks.add(up - 1, t);
-            ConfigManager.markDirty();
-        } else if (down >= 0) {
-            AfkBlock t = sc.blocks.remove(down);
-            sc.blocks.add(down + 1, t);
-            ConfigManager.markDirty();
-        }
-        if (remove >= 0) {
-            sc.blocks.remove(remove);
-            ConfigManager.markDirty();
-        }
-        if (sc.blocks.isEmpty()) ui.note("Блоков нет — добавьте первый.");
-    }
-
-    private static final int[] BG = {0x101014, 0x0B1226, 0x1A1030, 0x0F1F18, 0x2A1214, 0x000000};
-
-    private static void windowTab(Ui ui, MainScreen s) {
-        StudioCfg sc = cfg().studio;
-        ui.title("Предпросмотр");
-        preview(ui, sc);
-        ui.title("Заголовок и показ");
-        sc.title = ui.textField(ui.row(18), sc.title, "Заголовок окна", 24);
-        sc.overlay = ui.toggle("Показывать окно в игре", sc.overlay);
-        sc.showTitle = ui.toggle("Заголовок", sc.showTitle);
-        sc.showIcons = ui.toggle("Иконки", sc.showIcons);
-        sc.showTimers = ui.toggle("Таймеры", sc.showTimers);
-        ui.title("Размер и сетка");
-        sc.width = ui.sliderInt("Ширина", sc.width, 80, 260, 2, " px");
-        sc.cols = ui.sliderInt("Колонок", sc.cols, 1, 4, 1, "");
-        sc.blockH = ui.sliderInt("Высота блока", sc.blockH, 16, 44, 1, " px");
-        sc.radius = ui.sliderInt("Скругление", sc.radius, 0, 8, 1, " px");
-        ui.title("Внешний вид");
-        sc.bgAlpha = ui.sliderInt("Прозрачность фона", sc.bgAlpha, 0, 255, 5, "");
-        ui.text("Цвет фона", ui.lx, ui.ly, ThemeManager.dim());
-        ui.space(11);
-        ui.flowBegin();
-        for (int col : BG) {
-            R sw = ui.flow(24, 20);
-            if (ui.tapped(sw)) sc.bgColor = col;
-            ui.rrect(sw.x, sw.y, sw.w, sw.h, 3, 0xFF000000 | ((sc.bgColor == col) ? ThemeManager.accent() : 0x555555));
-            ui.rrect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2, 3, 0xFF000000 | col);
-        }
-        ui.flowEnd();
-        ui.text("Цвет акцента окна", ui.lx, ui.ly, ThemeManager.dim());
-        ui.space(11);
-        ui.flowBegin();
-        for (int col : ThemeManager.ACCENTS) {
-            R sw = ui.flow(24, 20);
-            if (ui.tapped(sw)) sc.accent = col;
-            ui.rrect(sw.x, sw.y, sw.w, sw.h, 3, (sc.accent & 0xFFFFFF) == col ? 0xFFFFFFFF : 0xFF000000);
-            ui.rrect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2, 3, 0xFF000000 | col);
-        }
-        ui.flowEnd();
-        ui.title("Положение в игре");
-        sc.posX = ui.sliderInt("По горизонтали", sc.posX, 0, 100, 1, " %");
-        sc.posY = ui.sliderInt("По вертикали", sc.posY, 0, 100, 1, " %");
-        ui.note("Свои картинки для блоков: папка config/nodevinafk/images/ (PNG/JPG).");
+        ui.note("Студия — отдельный редактор: вы собираете своё окно из переключателей, кнопок, ползунков, текста и картинок. Окно открывается своей клавишей (по умолчанию Y) и содержит только то, что вы добавили.");
+        R[] b = ui.row(20).cols(2, 4);
+        if (ui.button(b[0], "Открыть Студию", true)) ui.mc.setScreen(new StudioScreen(null));
+        if (ui.button(b[1], "Открыть окно", false)) ui.mc.setScreen(new AfkWindowScreen(null));
+        ui.space(4);
+        sc.overlay = ui.toggle("Плашка окна на экране игры", sc.overlay);
+        ui.note("Элементов в окне: " + sc.widgets.size() + ", AFK-действий: " + sc.blocks.size() + ". Расположение плашки и нажатие с телефона — в Студии, вкладка «Показ».");
     }
 
     private static void quick(Ui ui) {
@@ -354,6 +253,6 @@ public final class Pages2 {
         ai.jump = ui.toggle("Прыжок", ai.jump);
         ai.sneak = ui.toggle("Приседание", ai.sneak);
         ai.step = ui.toggle("Шаг вперёд и назад", ai.step);
-        ui.note("Простой режим без окна: каждый интервал выбирается одно случайное из включённых действий. Для гибкой настройки используйте вкладку «Блоки».");
+        ui.note("Простой режим без окна: каждый интервал выбирается одно случайное из включённых действий. Для гибкой настройки используйте Студию.");
     }
 }

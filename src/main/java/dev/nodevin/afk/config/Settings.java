@@ -226,22 +226,36 @@ public class Settings {
         public String icon = "minecraft:feather"; // id предмета или img:файл.png
     }
 
+    /** Элемент окна Anti-AFK: переключатель, кнопка, ползунок, текст, картинка, линия. */
+    public static class Widget {
+        public String id = java.util.UUID.randomUUID().toString().substring(0, 8);
+        public String type = "SWITCH";   // SWITCH BUTTON SLIDER TEXT IMAGE LINE
+        public int x = 8, y = 8, w = 120, h = 18;
+        public String label = "";
+        /** SWITCH: module:<id> | block:<id>. BUTTON: block:<id> | action:panic|preset|menu|studio|close.
+         *  SLIDER: setting:<ключ> | blockint:<id>. */
+        public String target = "";
+        public String icon = "";         // id предмета или img:файл.png (необязательно)
+        public int color = -1;           // -1 = цвет акцента окна
+        public String align = "LEFT";    // для TEXT: LEFT CENTER RIGHT
+    }
+
     public static class StudioCfg {
         public String title = "Anti-AFK";
-        public boolean overlay = true;
         public boolean showTitle = true;
-        public boolean showIcons = true;
-        public boolean showTimers = true;
-        public int width = 130;
-        public int cols = 1;
-        public int blockH = 22;
+        public int width = 190, height = 120;
+        public String style = "GLASS";   // GLASS | DARK | MC
         public int bgAlpha = 150;
-        public int bgColor = 0x101014;
+        public int bgColor = 0x0B1224;
         public int accent = 0xE5484D;
-        public int radius = 4;
-        public int posX = 100;   // % свободного места по горизонтали
-        public int posY = 40;    // % по вертикали
+        public int radius = 6;
+        // плашка в игре
+        public boolean overlay = false;
+        public int posX = 100;           // % свободного места по горизонтали
+        public int posY = 40;
+        public boolean mobileTap = false; // с телефона: нажатие по плашке прямо в игре
         public List<AfkBlock> blocks = new ArrayList<>();
+        public List<Widget> widgets = new ArrayList<>();
 
         public StudioCfg() {
             AfkBlock a = new AfkBlock();
@@ -257,6 +271,23 @@ public class Settings {
             b.icon = "minecraft:compass";
             blocks.add(a);
             blocks.add(b);
+            Widget t = new Widget();
+            t.type = "TEXT";
+            t.label = "Anti-AFK";
+            t.x = 8; t.y = 20; t.w = 174; t.h = 12;
+            widgets.add(t);
+            Widget w1 = new Widget();
+            w1.type = "SWITCH"; w1.label = "Прыжок"; w1.target = "block:" + a.id;
+            w1.x = 8; w1.y = 38; w1.w = 174; w1.h = 18;
+            Widget w2 = new Widget();
+            w2.type = "SWITCH"; w2.label = "Взгляд"; w2.target = "block:" + b.id;
+            w2.x = 8; w2.y = 60; w2.w = 174; w2.h = 18;
+            Widget w3 = new Widget();
+            w3.type = "BUTTON"; w3.label = "Остановить всё"; w3.target = "action:panic";
+            w3.x = 8; w3.y = 88; w3.w = 174; w3.h = 20;
+            widgets.add(w1);
+            widgets.add(w2);
+            widgets.add(w3);
         }
     }
 
@@ -287,13 +318,24 @@ public class Settings {
         if (studio == null) studio = new StudioCfg();
         if (studio.blocks == null) studio.blocks = new ArrayList<>();
         if (studio.title == null) studio.title = "Anti-AFK";
-        studio.width = clamp(studio.width, 80, 260);
-        studio.cols = clamp(studio.cols, 1, 4);
-        studio.blockH = clamp(studio.blockH, 16, 44);
+        if (studio.widgets == null) studio.widgets = new ArrayList<>();
+        if (studio.style == null) studio.style = "GLASS";
+        studio.width = clamp(studio.width, 80, 400);
+        studio.height = clamp(studio.height, 40, 300);
         studio.bgAlpha = clamp(studio.bgAlpha, 0, 255);
-        studio.radius = clamp(studio.radius, 0, 8);
+        studio.radius = clamp(studio.radius, 0, 10);
         studio.posX = clamp(studio.posX, 0, 100);
         studio.posY = clamp(studio.posY, 0, 100);
+        for (Widget wd : studio.widgets) {
+            if (wd.id == null) wd.id = java.util.UUID.randomUUID().toString().substring(0, 8);
+            if (wd.type == null) wd.type = "TEXT";
+            if (wd.label == null) wd.label = "";
+            if (wd.target == null) wd.target = "";
+            if (wd.icon == null) wd.icon = "";
+            if (wd.align == null) wd.align = "LEFT";
+            wd.w = clamp(wd.w, 8, 400);
+            wd.h = clamp(wd.h, 4, 120);
+        }
         for (AfkBlock bl : studio.blocks) {
             if (bl.id == null) bl.id = java.util.UUID.randomUUID().toString().substring(0, 8);
             if (bl.name == null) bl.name = "Блок";

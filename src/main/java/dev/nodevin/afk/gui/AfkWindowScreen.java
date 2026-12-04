@@ -1,0 +1,70 @@
+package dev.nodevin.afk.gui;
+
+import dev.nodevin.afk.config.ConfigManager;
+import dev.nodevin.afk.config.Settings.StudioCfg;
+import dev.nodevin.afk.config.Settings.Widget;
+import dev.nodevin.afk.gui.components.Ui.R;
+import dev.nodevin.afk.util.OverlayInput;
+import dev.nodevin.afk.util.StudioActions;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+
+/** Окно Anti-AFK: только те переключатели, кнопки и настройки, которые вы собрали в Студии. */
+public class AfkWindowScreen extends UiScreen {
+    public AfkWindowScreen(Screen parent) {
+        super("Anti-AFK", parent);
+    }
+
+    @Override
+    protected boolean handleKey(int key) {
+        if (key == ConfigManager.get().binds.getOrDefault("afkwindow", -1)) {
+            close();
+            return true;
+        }
+        return false;
+    }
+
+    private void act(String r) {
+        if (r == null || client == null) return;
+        switch (r) {
+            case "menu" -> client.setScreen(new MainScreen(null));
+            case "studio" -> client.setScreen(new StudioScreen(null));
+            case "close" -> close();
+            default -> {
+            }
+        }
+    }
+
+    @Override
+    protected void content(DrawContext g, int mx, int my) {
+        StudioCfg c = ConfigManager.get().studio;
+        int ox = (width - c.width) / 2, oy = Math.max(6, (height - c.height) / 2 - 12);
+        WindowView.draw(g, ui.tr, c, ox, oy, mx, my, null, false);
+
+        for (Widget w : c.widgets) {
+            R r = new R(ox + w.x, oy + w.y, w.w, w.h);
+            switch (w.type) {
+                case "SWITCH" -> {
+                    if (ui.tapped(r)) StudioActions.toggle(w);
+                }
+                case "BUTTON" -> {
+                    if (ui.tapped(r)) act(StudioActions.press(w));
+                }
+                case "SLIDER" -> {
+                    boolean drag = ui.dragging(r, ("sl" + w.id).hashCode());
+                    boolean tap = ui.tapped(r);
+                    if (drag || tap) OverlayInput.setFromMouse(w, ox, mx);
+                }
+                default -> {
+                }
+            }
+        }
+
+        // служебные кнопки под окном
+        int bw = 74, gap = 4, total = bw * 3 + gap * 2;
+        int bx = (width - total) / 2, by = Math.min(height - 24, oy + c.height + 8);
+        if (ui.button(new R(bx, by, bw, 16), "Студия", false)) client.setScreen(new StudioScreen(this));
+        if (ui.button(new R(bx + bw + gap, by, bw, 16), "Меню мода", false)) client.setScreen(new MainScreen(null));
+        if (ui.button(new R(bx + (bw + gap) * 2, by, bw, 16), "Закрыть", true)) close();
+    }
+}

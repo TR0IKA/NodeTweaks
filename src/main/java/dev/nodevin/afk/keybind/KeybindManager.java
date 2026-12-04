@@ -36,7 +36,7 @@ public final class KeybindManager {
             if (MENU.equals(e.getKey())) {
                 mc.setScreen(new MainScreen(null));
             } else if ("afkwindow".equals(e.getKey())) {
-                mc.setScreen(new MainScreen(null, MainScreen.Page.ANTIAFK));
+                mc.setScreen(new dev.nodevin.afk.gui.AfkWindowScreen(null));
             } else if (PANIC.equals(e.getKey())) {
                 if (ModuleManager.activeCount() > 0) {
                     ModuleManager.stopAll();

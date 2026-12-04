@@ -175,7 +175,7 @@ public class MainScreen extends Screen {
         // модальное окно поверх
         if (modal != null) {
             ui.inputEnabled = true;
-            g.fill(0, 0, width, height, 0xA0000000);
+            g.fill(0, 0, width, height, ThemeManager.kind() == ThemeManager.Kind.GLASS ? 0x58000000 : 0xA0000000);
             Modal m = modal;
             if (m.draw(ui, width, height)) {
                 if (modal == m) modal = null;

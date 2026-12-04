@@ -25,6 +25,7 @@ public class NodevinAFK implements ClientModInitializer {
             try {
                 KeybindManager.tick(client);
                 ModuleManager.tick(client);
+                dev.nodevin.afk.util.OverlayInput.tick(client);
                 ConfigManager.tickSave();
             } catch (Throwable t) {
                 LOG.error("Ошибка в тике Nodevin AFK", t);

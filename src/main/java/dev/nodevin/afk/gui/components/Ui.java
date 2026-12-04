@@ -189,6 +189,32 @@ public final class Ui {
         return down && activeId == id;
     }
 
+    private int dragLastX, dragLastY;
+    public int dragDX, dragDY;
+
+    /** Перетаскивание: true, пока нажатие, начатое в r, удерживается. dragDX/dragDY — сдвиг с прошлого кадра. */
+    public boolean dragging(R r, int id) {
+        if (!inputEnabled) return false;
+        if (down && activeId == 0 && r.has(pressX, pressY) && clip.has(pressX, pressY)) {
+            activeId = id;
+            dragLastX = pressX;
+            dragLastY = pressY;
+        }
+        if (down && activeId == id) {
+            dragDX = mx - dragLastX;
+            dragDY = my - dragLastY;
+            dragLastX = mx;
+            dragLastY = my;
+            return true;
+        }
+        return false;
+    }
+
+    /** Началось ли нажатие в этом кадре внутри r (для выбора элемента при касании). */
+    public boolean pressStartedIn(R r) {
+        return down && inputEnabled && r.has(pressX, pressY) && clip.has(pressX, pressY);
+    }
+
     public float anim(int id, float target) {
         float a = anims.getOrDefault(id, target);
         a += (target - a) * 0.3f;
@@ -254,11 +280,7 @@ public final class Ui {
         switch (k) {
             case MINIMALISM -> g.fill(0, 0, w, h, 0xFF0A0A0C);
             case GLASS -> {
-                g.fillGradient(0, 0, w, h, 0xFF0A1024, 0xFF1B1035);
-                int ac = ThemeManager.accent();
-                orb(w - 40, 30, 90, argb(ac, 0x34));
-                orb(30, h - 20, 100, 0x264A7DFF);
-                orb(w / 2, h / 2, 70, 0x1C2DD4BF);
+                // Liquid Glass: за окном ничего не рисуем — видна игра
             }
             case MINECRAFT -> {
                 for (int y = 0; y < h; y += 16)
@@ -299,11 +321,13 @@ public final class Ui {
         switch (ThemeManager.kind()) {
             case MINIMALISM -> box(r, ThemeManager.panel(), ThemeManager.border(), 3);
             case GLASS -> {
-                box(r, ThemeManager.panel(), ThemeManager.border(), 8);
-                sheen(r, 8, 0x40);
-                fill(r.x + 1, r.y + 9, 1, Math.max(0, r.h - 18), 0x38FFFFFF);
+                rrect(r.x, r.y, r.w, r.h, 8, 0x700A1224);              // тонировка стекла (чтобы читался текст)
+                box(r, 0x1AFFFFFF, 0x66FFFFFF, 8);                      // светлый слой + кромка
+                sheen(r, 8, 0x3C);
+                if (r.h > 24)
+                    g.fillGradient(r.x + 8, r.y2() - Math.max(8, r.h / 4), r.x2() - 8, r.y2() - 3, 0x00000000, argb(ThemeManager.accent(), 0x28));
             }
-            case MINECRAFT -> bevel(r, ThemeManager.panel(), true);
+                        case MINECRAFT -> bevel(r, ThemeManager.panel(), true);
         }
     }
 
@@ -315,10 +339,11 @@ public final class Ui {
                 if (hover) fill(r.x, r.y + 3, 2, Math.max(0, r.h - 6), ThemeManager.accent());
             }
             case GLASS -> {
-                box(r, hover ? mix(base, 0x48FFFFFF, 0.7f) : base, ThemeManager.border(), 6);
+                rrect(r.x, r.y, r.w, r.h, 6, 0x38000000);
+                box(r, hover ? 0x38FFFFFF : 0x1EFFFFFF, hover ? 0x80FFFFFF : 0x55FFFFFF, 6);
                 sheen(r, 6, hover ? 0x34 : 0x22);
             }
-            case MINECRAFT -> bevel(r, hover ? 0xFF585858 : base, true);
+                        case MINECRAFT -> bevel(r, hover ? 0xFF585858 : base, true);
         }
     }
 
@@ -342,11 +367,12 @@ public final class Ui {
                 box(r, fill, accent ? fill : ThemeManager.border(), ThemeManager.radius());
             }
             case GLASS -> {
-                int fill = accent ? argb(ac, hover ? 0xE0 : 0xC0) : (hover ? 0x40FFFFFF : 0x2CFFFFFF);
-                box(r, fill, accent ? argb(ac, 0xFF) : 0x55FFFFFF, 6);
+                if (!accent) rrect(r.x, r.y, r.w, r.h, 6, 0x30000000);
+                int fill = accent ? argb(ac, hover ? 0xE0 : 0xC0) : (hover ? 0x44FFFFFF : 0x2CFFFFFF);
+                box(r, fill, accent ? argb(ac, 0xFF) : 0x66FFFFFF, 6);
                 sheen(r, 6, accent ? 0x50 : 0x30);
             }
-            case MINECRAFT -> bevel(r, accent ? (hover ? 0xFF6CC84A : 0xFF5DB33A) : (hover ? 0xFF7A7AA8 : 0xFF6F6F6F), true);
+                        case MINECRAFT -> bevel(r, accent ? (hover ? 0xFF6CC84A : 0xFF5DB33A) : (hover ? 0xFF7A7AA8 : 0xFF6F6F6F), true);
         }
     }
 

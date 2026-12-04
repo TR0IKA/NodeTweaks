@@ -22,8 +22,9 @@ public final class Hud {
 
     private static void render(DrawContext g) {
         MinecraftClient mc = MinecraftClient.getInstance();
-        if (!ConfigManager.get().hud || mc.options.hudHidden || mc.player == null) return;
+        if (mc.options.hudHidden || mc.player == null) return;
         drawStudio(g, mc);
+        if (!ConfigManager.get().hud) return;
         List<String> lines = new ArrayList<>();
         for (Module m : ModuleManager.all()) if (m.isEnabled()) lines.add(m.name);
         if (lines.isEmpty()) return;
@@ -41,14 +42,11 @@ public final class Hud {
     }
 
     private static void drawStudio(DrawContext g, MinecraftClient mc) {
-        Module m = ModuleManager.get("antiafk");
         var sc = ConfigManager.get().studio;
-        if (m == null || !m.isEnabled() || !sc.overlay) return;
-        int[] sz = dev.nodevin.afk.util.StudioRenderer.size(sc, false);
-        int w = mc.getWindow().getScaledWidth(), h = mc.getWindow().getScaledHeight();
-        int x = 4 + (w - sz[0] - 8) * sc.posX / 100;
-        int y = 4 + (h - sz[1] - 8) * sc.posY / 100;
-        dev.nodevin.afk.util.StudioRenderer.draw(g, mc.textRenderer, sc, x, y, false);
+        if (!sc.overlay || OverlayInput.ownScreen(mc)) return;
+        int[] o = OverlayInput.origin(mc, sc);
+        int[] m = mc.currentScreen != null || sc.mobileTap ? OverlayInput.guiMouse(mc) : new int[]{-1, -1};
+        dev.nodevin.afk.gui.WindowView.draw(g, mc.textRenderer, sc, o[0], o[1], m[0], m[1], null, false);
     }
 
     private static void draw(DrawContext g, MinecraftClient mc, String s, boolean right, int w, int y, int color) {

@@ -25,8 +25,23 @@ public final class AntiAfkStudio extends Module {
     private int jumpTicks, sneakTicks, fwdTicks, backTicks, useTicks;
     private float lookLeft, lookApplied;
 
+    private static AntiAfkStudio instance;
+
+    /** Выполнить блок один раз (кнопка в окне). Работает, пока включён движок Anti-AFK. */
+    public static void runNow(AfkBlock b) {
+        MinecraftClient mc = MinecraftClient.getInstance();
+        AntiAfkStudio s = instance;
+        if (s == null || mc.player == null) return;
+        if (!s.isEnabled()) {
+            dev.nodevin.afk.util.Notify.info("Сначала включите Anti-AFK Studio");
+            return;
+        }
+        s.run(mc, mc.player, b);
+    }
+
     public AntiAfkStudio() {
         super("antiafk", "Anti-AFK Studio", "Конструктор окна с несколькими анти-АФК действиями", new ItemStack(Items.CLOCK));
+        instance = this;
     }
 
     public static String typeName(String type) {
