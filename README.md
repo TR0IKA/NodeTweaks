@@ -1,54 +1,99 @@
 # Nodevin AFK
 
-Версия 2.1.0. Авторы: Troika, Claude Sonnet 5.5.
+[English](README.md) | [Русский](README.ru.md)
 
-Клиентский Fabric-мод для Minecraft Java **1.21.11** (Java 21): автоатака, авточат, автоеда и дополнительные модули
-со своим интерфейсом, тремя темами, профилями и переназначаемыми клавишами.
+A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-## Установка
-Положите `nodevinafk-<версия>.jar` в папку `mods` (нужны Fabric Loader, Fabric API; Mod Menu — по желанию, но открывать меню можно и клавишей **Right Shift**).
+Version 2.1.0. Authors: Troika, Claude Sonnet 5.5.
 
-## Сборка
-GitHub Actions (`.github/workflows/build.yml`) собирает jar автоматически: вкладка **Actions → build → Artifacts → nodevinafk**.
-Локально: `gradle build` (Gradle 9.2+, JDK 21) → `build/libs/nodevinafk-1.0.0.jar`.
+## Requirements
 
-Версии зависимостей — в `gradle.properties`. Если Gradle пишет, что какой-то версии нет, возьмите актуальную на https://fabricmc.net/develop.
+- Minecraft Java Edition 1.21.11
+- Fabric Loader 0.18 or newer
+- Fabric API
+- Java 21
+- Mod Menu (optional, the menu also opens with a hotkey)
 
-## Что внутри
-| Модуль | Клавиша по умолчанию |
+Put `nodevinafk-<version>.jar` into the `mods` folder.
+
+## Opening the menu
+
+Press **Right Shift**, or open the mod's settings from Mod Menu. Everything is configured from there; no commands are needed.
+
+## Modules
+
+| Section | Modules |
 |---|---|
-| Auto Attack | K |
-| Auto Chat | J |
-| Auto Food | H |
-| Anti Idle | P |
-| Аварийная остановка всех модулей | End |
-| Остальные модули (Shield, Totem, Armor, Safety, Mine, Click, Fish, Reply, Sprint, Jump, Turn, Recovery) | не назначены |
-| Открыть меню | Right Shift |
+| Combat | **Auto Attack**: target categories, entity whitelist and blacklist, friends list, reach and cooldown handling, optional crits, weapon switching and aiming, camera turn on hit |
+| Protection | **Auto Shield**, **Auto Totem**, **Auto Armor**, **Guard** (stop or leave the server at low health or when a stranger gets close) |
+| Food | **Auto Food** (one chosen item, hunger threshold on a drumstick bar), **Auto Heal** |
+| Movement | **Auto Jump**, **Auto Look**, **Auto Sprint** |
+| Farming | **Auto Mine**, **Auto Use**, **Auto Fish** |
+| Chat | **Auto Chat**, **Auto Reply** (answers when your name is mentioned) |
+| Anti-AFK | **Anti-AFK Studio**, **Anti-AFK Quick** |
 
-Настройки: `config/nodevinafk/profiles/<профиль>.json`, активный профиль — `config/nodevinafk/meta.json`.
-Повреждённый JSON переименовывается в `*.broken-<время>`, настройки сбрасываются на значения по умолчанию.
+A few details that are easy to miss:
 
-## Принятые решения
-* Состояние «включён» у модулей **не сохраняется** между запусками — AFK-мод не должен стартовать сам.
-* Клавиши — собственная система (в игровых «Управлении» их нет), коды хранятся в профиле. Левая/правая кнопка мыши не назначаются.
-* Порог голода: 1 единица = одна ножка = 2 очка голода. Порог 6 → еда при голоде ≤ 12 очков.
-* Белый список разрешает тип даже при выключенной категории; чёрный запрещает всегда.
-* Автоатака не наводит камеру на цель (только опциональный поворот при ударе) — радиус считается от центра цели.
-* Автоеда/автовосстановление держат кнопку «использовать» и ждут окончания; автоатака в это время ждёт.
+- Auto Attack only hits hostile mobs by default. The blacklist always wins over the whitelist.
+- Auto Food eats only the item you picked. If it is not in the inventory, nothing happens and no other food is used.
+- Auto Food and Auto Heal take priority over Auto Attack, Auto Mine and Auto Use, which pause while the player is eating. This also works while a shield is raised.
+- Auto Shield raises the shield only when a hit is likely: an arrow or fireball on a collision course, a skeleton drawing a bow at you, or a hostile mob in reach. It lowers the shield at the moment you attack.
+- Module on/off states are not saved between launches, so the mod never starts acting by itself.
 
-## Версии
-Малое обновление — меняется третья цифра (1.0.3 → 1.0.4), среднее — вторая (1.0.4 → 1.1.0), крупное — первая (1.1.0 → 2.0.0).
-Версия задаётся в `gradle.properties` (`mod_version`).
+## Hotkeys
 
-## 2.0.0
-* Liquid Glass вместо Glassmorphism, тени и доработанная навигация.
-* Anti-AFK Studio: окно из любого числа блоков (иконки предметов или свои картинки из `config/nodevinafk/images/`), своя клавиша открытия (Y) и отдельное включение модуля.
-* Auto Shield переработан: тонкая настройка, предсказание траектории, щит опускается в момент удара.
-* Автоеда работает с поднятым щитом.
-* Страницы перегруппированы: Бой, Защита, Питание, Движение, Фарм, Чат, Anti-AFK.
+| Key | Action |
+|---|---|
+| Right Shift | Open the menu |
+| Y | Open the Anti-AFK window |
+| End | Panic: turn every module off |
+| K / J / H / P | Auto Attack / Auto Chat / Auto Food / Anti-AFK Quick |
 
-## 2.1.0
-* Студия Anti-AFK — отдельный редактор: переключатели, кнопки, ползунки настроек, текст, картинки и линии; перетаскивание и изменение размера пальцем/мышью.
-* Окно Anti-AFK открывается своей клавишей (Y) отдельным экраном и содержит только собранные в Студии элементы.
-* Плашка окна на экране игры: положение задаётся на мини-карте; ПК — нажатие в инвентаре, телефон — «Нажатие в игре».
-* Liquid Glass без фона за окном: прозрачное стекло поверх игры.
+All of these can be changed or cleared on the Keys page. Other modules have no key until you assign one. The mod warns you when a key is already used by another module or by the game.
+
+## Anti-AFK Studio
+
+Studio is an editor where you build your own window out of toggles, buttons, sliders, text, images and separators. A toggle can control any module or any Anti-AFK action you created; a slider can control a number such as the attack interval or the food threshold.
+
+- **Actions** are the things Anti-AFK does: swing, look around, jump, sneak, step, click, change hotbar slot or send a chat message, each with its own interval, random spread and icon.
+- **Icons** can be any Minecraft item or your own PNG/JPG placed in `config/nodevinafk/images/` (shrunk to 16×16).
+- The finished window opens with the **Y** key and contains only what you added.
+- The same window can be shown as a small panel on the game screen. On PC you click it while the inventory is open. On a phone you can enable in-game tapping. This depends on the launcher and has not been tested on every one.
+
+## Themes and profiles
+
+Three themes: **Minimalism** (dark, with an accent colour of your choice), **Liquid Glass** (translucent panels over the game) and **Minecraft**. Profiles store every module setting, the theme, the accent colour and the hotkeys, and can be exported and imported through the clipboard. A profile can be linked to a server address and switches automatically when you join it.
+
+## Files
+
+Everything lives in `config/nodevinafk/`:
+
+- `profiles/<name>.json`: one file per profile
+- `meta.json`: the active profile and server links
+- `images/`: pictures for Studio
+
+If a file cannot be read, it is renamed to `*.broken-<time>` and defaults are loaded instead of crashing.
+
+## Building
+
+The project builds with Gradle 9.2 or newer on JDK 21:
+
+```
+gradle build
+```
+
+The jar ends up in `build/libs/`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push; download the result from the run's Artifacts.
+
+Dependency versions are in `gradle.properties`. If a version is reported missing, take the current one from https://fabricmc.net/develop.
+
+## Versioning
+
+Small changes bump the third number, medium ones the second, large ones the first.
+
+## A note on servers
+
+Many servers forbid automation or limit it. You are responsible for following the rules of the servers you play on.
+
+## License
+
+MIT, see `LICENSE`.
