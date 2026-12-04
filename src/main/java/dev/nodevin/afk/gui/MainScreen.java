@@ -19,15 +19,16 @@ import net.minecraft.text.Text;
 public class MainScreen extends Screen {
     public enum Page {
         HOME("Главная", Items.NETHER_STAR),
-        ATTACK("Автоатака", Items.IRON_SWORD),
-        CHAT("Авточат", Items.WRITABLE_BOOK),
-        FOOD("Автоеда", Items.COOKED_BEEF),
+        ATTACK("Бой", Items.IRON_SWORD),
         SURVIVAL("Защита", Items.SHIELD),
+        FOOD("Питание", Items.COOKED_BEEF),
+        MOVE("Движение", Items.LEATHER_BOOTS),
         FARM("Фарм", Items.FISHING_ROD),
-        EXTRAS("Дополнительно", Items.REDSTONE),
+        CHAT("Чат", Items.WRITABLE_BOOK),
+        ANTIAFK("Anti-AFK", Items.CLOCK),
         KEYS("Клавиши", Items.TRIPWIRE_HOOK),
         PROFILES("Профили", Items.BOOKSHELF),
-        LOOK("Внешний вид", Items.PAINTING),
+        LOOK("Оформление", Items.PAINTING),
         LOG("Журнал", Items.PAPER);
 
         final String title;
@@ -44,6 +45,7 @@ public class MainScreen extends Screen {
 
     Page page = Page.HOME;
     int attackTab = 0;
+    int tab = 0;
     Modal modal;
     String listening;
     String keyInfo;
@@ -54,8 +56,13 @@ public class MainScreen extends Screen {
     String hexBuf;
 
     public MainScreen(Screen parent) {
+        this(parent, Page.HOME);
+    }
+
+    public MainScreen(Screen parent, Page start) {
         super(Text.literal("Nodevin AFK"));
         this.parent = parent;
+        this.page = start;
     }
 
     // ------------------------------------------------------------------ helpers used by pages
@@ -66,14 +73,20 @@ public class MainScreen extends Screen {
     }
 
     void openModulePage(String moduleId) {
+        tab = 0;
         page = switch (moduleId) {
             case "autoattack" -> Page.ATTACK;
             case "autochat", "autoreply" -> Page.CHAT;
-            case "autofood" -> Page.FOOD;
+            case "autofood", "autorecovery" -> Page.FOOD;
             case "autoshield", "autototem", "autoarmor", "safety" -> Page.SURVIVAL;
             case "automine", "autoclick", "autofish" -> Page.FARM;
-            default -> Page.EXTRAS;
+            case "antiafk", "antiidle" -> Page.ANTIAFK;
+            default -> Page.MOVE;
         };
+        if (moduleId.equals("autorecovery")) tab = 1;
+        else if (moduleId.equals("autototem") || moduleId.equals("autoarmor")) tab = 1;
+        else if (moduleId.equals("safety")) tab = 2;
+        else if (moduleId.equals("antiidle")) tab = 2;
     }
 
     // ------------------------------------------------------------------ screen
@@ -101,6 +114,7 @@ public class MainScreen extends Screen {
 
         int ww = Math.min(width - 10, 560), wh = Math.min(height - 10, 330);
         R win = new R((width - ww) / 2, (height - wh) / 2, ww, wh);
+        ui.shadow(win);
         ui.panel(win);
 
         // шапка
@@ -122,11 +136,12 @@ public class MainScreen extends Screen {
             boolean sel = p == page;
             if (ui.tapped(r)) {
                 page = p;
+                tab = 0;
                 confirmDelete = null;
             }
             if (sel) {
-                ui.fill(r.x, r.y, r.w, r.h, Ui.argb(ThemeManager.accent(), 0x30));
-                ui.fill(r.x, r.y + 3, 2, r.h - 6, ThemeManager.accent());
+                ui.rrect(r.x, r.y, r.w, r.h, ThemeManager.radius(), Ui.argb(ThemeManager.accent(), 0x30));
+                ui.fill(r.x, r.y + 4, 2, r.h - 8, ThemeManager.accent());
             } else if (ui.hovered(r)) {
                 ui.fill(r.x, r.y, r.w, r.h, 0x18FFFFFF);
             }
@@ -139,15 +154,16 @@ public class MainScreen extends Screen {
         R vp = new R(win.x + navW + 16, top, win.w - navW - 22, win.y2() - top - 6);
         ui.fill(vp.x - 5, top, 1, vp.h, ThemeManager.border());
         ui.beginPage(page.ordinal() + 1);
-        ui.beginScroll("page" + page.ordinal() + (page == Page.ATTACK ? "t" + attackTab : ""), vp);
+        ui.beginScroll("page" + page.ordinal() + (page == Page.ATTACK ? "t" + attackTab : "t" + tab), vp);
         switch (page) {
             case HOME -> Pages.home(ui, this);
             case ATTACK -> Pages.attack(ui, this);
             case CHAT -> Pages.chat(ui, this);
-            case FOOD -> Pages.food(ui, this);
-            case SURVIVAL -> Pages.survival(ui, this);
-            case FARM -> Pages.farm(ui, this);
-            case EXTRAS -> Pages.extras(ui, this);
+            case FOOD -> Pages2.food(ui, this);
+            case SURVIVAL -> Pages2.survival(ui, this);
+            case FARM -> Pages2.farm(ui, this);
+            case MOVE -> Pages2.move(ui, this);
+            case ANTIAFK -> Pages2.antiafk(ui, this);
             case LOG -> Pages.log(ui, this);
             case KEYS -> Pages.keys(ui, this);
             case PROFILES -> Pages.profiles(ui, this);

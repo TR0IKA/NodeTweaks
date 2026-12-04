@@ -6,6 +6,7 @@ import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.player.PlayerInventory;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
 import net.minecraft.screen.slot.SlotActionType;
 
 import java.util.function.Predicate;
@@ -50,7 +51,8 @@ public final class UseCoordinator {
     public static boolean start(MinecraftClient mc, Predicate<ItemStack> match) {
         if (busy || cooldown > 0 || !playerAllowsUse(mc)) return false;
         ClientPlayerEntity p = mc.player;
-        if (p.isUsingItem()) return false;
+        // поднятый щит не мешает: мы его опустим. Любое другое использование предмета — мешает.
+        if (p.isUsingItem() && !p.getActiveItem().isOf(Items.SHIELD)) return false;
         PlayerInventory inv = p.getInventory();
         int sel = inv.getSelectedSlot();
 
@@ -90,6 +92,14 @@ public final class UseCoordinator {
             return;
         }
         ticks++;
+        boolean usingShield = p.isUsingItem() && p.getActiveItem().isOf(Items.SHIELD);
+        if (usingShield && !started) {
+            // щит ещё поднят — опускаем и ждём, пока клиент отпустит предмет
+            mc.options.useKey.setPressed(false);
+            mc.interactionManager.stopUsingItem(p);
+            if (ticks > 12) abort(mc);
+            return;
+        }
         mc.options.useKey.setPressed(true);
         if (p.isUsingItem()) started = true;
         else if (started) {

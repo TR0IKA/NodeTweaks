@@ -12,7 +12,7 @@ public final class AutoClick extends Module {
     private boolean releasePending, held;
 
     public AutoClick() {
-        super("autoclick", "Auto Click", "Нажимает «использовать» по таймеру или удерживает", new ItemStack(Items.STONE_BUTTON));
+        super("autoclick", "Auto Use", "Нажимает «использовать» по таймеру или удерживает", new ItemStack(Items.STONE_BUTTON));
     }
 
     @Override

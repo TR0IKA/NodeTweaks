@@ -13,7 +13,7 @@ public final class AutoTurn extends Module {
     private boolean flip;
 
     public AutoTurn() {
-        super("autoturn", "Auto Turn", "Периодически поворачивает камеру", new ItemStack(Items.COMPASS));
+        super("autoturn", "Auto Look", "Периодически поворачивает камеру", new ItemStack(Items.COMPASS));
     }
 
     @Override

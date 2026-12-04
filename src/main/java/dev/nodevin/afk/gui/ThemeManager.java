@@ -4,7 +4,7 @@ import dev.nodevin.afk.config.ConfigManager;
 
 public final class ThemeManager {
     public enum Kind {
-        MINIMALISM("Minimalism"), GLASS("Glassmorphism"), MINECRAFT("Minecraft");
+        MINIMALISM("Minimalism"), GLASS("Liquid Glass"), MINECRAFT("Minecraft");
         public final String title;
 
         Kind(String t) {
@@ -49,7 +49,7 @@ public final class ThemeManager {
     public static int panel() {
         return switch (kind()) {
             case MINIMALISM -> 0xFF141416;
-            case GLASS -> 0x26FFFFFF;
+            case GLASS -> 0x2AFFFFFF;
             case MINECRAFT -> 0xFF3B3B3B;
         };
     }
@@ -57,7 +57,7 @@ public final class ThemeManager {
     public static int card() {
         return switch (kind()) {
             case MINIMALISM -> 0xFF1B1B1F;
-            case GLASS -> 0x30FFFFFF;
+            case GLASS -> 0x24FFFFFF;
             case MINECRAFT -> 0xFF484848;
         };
     }
@@ -73,7 +73,7 @@ public final class ThemeManager {
     public static int border() {
         return switch (kind()) {
             case MINIMALISM -> 0xFF2A2A30;
-            case GLASS -> 0x48FFFFFF;
+            case GLASS -> 0x55FFFFFF;
             case MINECRAFT -> 0xFF000000;
         };
     }
@@ -97,7 +97,7 @@ public final class ThemeManager {
     public static int radius() {
         return switch (kind()) {
             case MINIMALISM -> 3;
-            case GLASS -> 5;
+            case GLASS -> 8;
             case MINECRAFT -> 0;
         };
     }

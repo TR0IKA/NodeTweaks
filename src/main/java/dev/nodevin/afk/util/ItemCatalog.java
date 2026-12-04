@@ -27,6 +27,21 @@ public final class ItemCatalog {
         return foods;
     }
 
+    private static List<Item> all;
+
+    /** Все предметы (для выбора иконок), по алфавиту. */
+    public static List<Item> all() {
+        if (all == null) {
+            List<Item> l = new ArrayList<>();
+            for (Item i : Registries.ITEM) {
+                if (i != net.minecraft.item.Items.AIR) l.add(i);
+            }
+            l.sort(Comparator.comparing(i -> i.getName().getString()));
+            all = l;
+        }
+        return all;
+    }
+
     /** Вёдра (с рыбой и т. п.) не считаются едой. */
     public static boolean isBucket(String id) {
         return id.contains("bucket");

@@ -24,6 +24,7 @@ public final class ModuleManager {
         MODULES.add(new AutoAttack());
         MODULES.add(new AutoChat());
         MODULES.add(new AutoReply());
+        MODULES.add(new AntiAfkStudio());
         MODULES.add(new AntiIdle());
         MODULES.add(new AutoJump());
         MODULES.add(new AutoTurn());

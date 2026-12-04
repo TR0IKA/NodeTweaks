@@ -26,6 +26,7 @@ public class Settings {
     public ShieldCfg shield = new ShieldCfg();
     public SafetyCfg safety = new SafetyCfg();
     public ReplyCfg reply = new ReplyCfg();
+    public StudioCfg studio = new StudioCfg();
     public boolean hud = true;
     public int hudCorner = 1; // 0 лев.верх, 1 прав.верх, 2 лев.низ, 3 прав.низ
     public List<String> presetModules = new ArrayList<>(List.of("autoattack", "autofood", "antiidle"));
@@ -46,6 +47,8 @@ public class Settings {
         m.put("autoturn", -1);
         m.put("autorecovery", -1);
         m.put("autosprint", -1);
+        m.put("antiafk", -1);
+        m.put("afkwindow", 89);   // Y — открыть окно Anti-AFK
         for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply"})
             m.put(id, -1);
         m.put("panic", 269);      // End — аварийная остановка
@@ -177,11 +180,31 @@ public class Settings {
     }
 
     public static class ShieldCfg {
+        // что считается угрозой
         public boolean projectiles = true;
+        public boolean arrows = true;            // стрелы, трезубцы
+        public boolean fireballs = true;         // фаерболы, черепа иссушителя
+        public boolean otherProjectiles = false; // снежки, яйца, жемчуг и т. п.
+        public int predictTicks = 12;            // на сколько тиков вперёд считаем траекторию
+        public float hitRadius = 1.6f;           // насколько близко должен пролететь снаряд
         public boolean archers = true;
+        public float archerRange = 30f;
+        public float archerAngle = 20f;          // конус прицеливания, градусы
+        public boolean archerNeedSight = true;
         public boolean melee = true;
         public float meleeRange = 3.5f;
-        public int holdTicks = 8;
+        public boolean meleeOnlyRecharging = true; // при автоатаке — только пока оружие перезаряжается
+        public boolean meleePlayers = false;       // игроки с оружием в руке
+        public boolean meleeFacing = false;        // моб должен смотреть на вас
+        // поведение
+        public boolean onlyFrontal = true;       // поднимать, только если угроза спереди
+        public boolean faceThreat = false;       // плавно поворачиваться к угрозе
+        public int holdTicks = 8;                // держать после угрозы
+        public int minRaiseTicks = 4;            // минимум держать, чтобы не мигал
+        // взаимодействие с ударами
+        public boolean lowerOnAutoAttack = true;   // автоатака опускает щит в момент удара
+        public boolean lowerOnManualAttack = true; // ваш удар опускает щит
+        public int postAttackTicks = 3;            // пауза щита после удара
     }
 
     public static class SafetyCfg {
@@ -189,6 +212,52 @@ public class Settings {
         public String lowHealthAction = "STOP";    // STOP | LEAVE
         public int playerRadius = 0;               // 0 = выкл
         public String playerAction = "STOP";
+    }
+
+    public static class AfkBlock {
+        public String id = java.util.UUID.randomUUID().toString().substring(0, 8);
+        public String name = "Прыжок";
+        public boolean enabled = true;
+        public String type = "JUMP";   // SWING LOOK JUMP SNEAK STEP CLICK HOTBAR CHAT
+        public int intervalMs = 30_000;
+        public int randomPct = 20;     // разброс интервала ±%
+        public int param = 10;         // LOOK: угол, SNEAK/STEP: тики
+        public String text = "";       // CHAT: текст или /команда
+        public String icon = "minecraft:feather"; // id предмета или img:файл.png
+    }
+
+    public static class StudioCfg {
+        public String title = "Anti-AFK";
+        public boolean overlay = true;
+        public boolean showTitle = true;
+        public boolean showIcons = true;
+        public boolean showTimers = true;
+        public int width = 130;
+        public int cols = 1;
+        public int blockH = 22;
+        public int bgAlpha = 150;
+        public int bgColor = 0x101014;
+        public int accent = 0xE5484D;
+        public int radius = 4;
+        public int posX = 100;   // % свободного места по горизонтали
+        public int posY = 40;    // % по вертикали
+        public List<AfkBlock> blocks = new ArrayList<>();
+
+        public StudioCfg() {
+            AfkBlock a = new AfkBlock();
+            a.name = "Прыжок";
+            a.type = "JUMP";
+            a.intervalMs = 25_000;
+            a.icon = "minecraft:rabbit_foot";
+            AfkBlock b = new AfkBlock();
+            b.name = "Взгляд";
+            b.type = "LOOK";
+            b.intervalMs = 40_000;
+            b.param = 12;
+            b.icon = "minecraft:compass";
+            blocks.add(a);
+            blocks.add(b);
+        }
     }
 
     public static class ReplyCfg {
@@ -215,6 +284,33 @@ public class Settings {
         if (shield == null) shield = new ShieldCfg();
         if (safety == null) safety = new SafetyCfg();
         if (reply == null) reply = new ReplyCfg();
+        if (studio == null) studio = new StudioCfg();
+        if (studio.blocks == null) studio.blocks = new ArrayList<>();
+        if (studio.title == null) studio.title = "Anti-AFK";
+        studio.width = clamp(studio.width, 80, 260);
+        studio.cols = clamp(studio.cols, 1, 4);
+        studio.blockH = clamp(studio.blockH, 16, 44);
+        studio.bgAlpha = clamp(studio.bgAlpha, 0, 255);
+        studio.radius = clamp(studio.radius, 0, 8);
+        studio.posX = clamp(studio.posX, 0, 100);
+        studio.posY = clamp(studio.posY, 0, 100);
+        for (AfkBlock bl : studio.blocks) {
+            if (bl.id == null) bl.id = java.util.UUID.randomUUID().toString().substring(0, 8);
+            if (bl.name == null) bl.name = "Блок";
+            if (bl.type == null) bl.type = "SWING";
+            if (bl.text == null) bl.text = "";
+            if (bl.icon == null || bl.icon.isEmpty()) bl.icon = "minecraft:feather";
+            bl.intervalMs = clamp(bl.intervalMs, 1000, 3_600_000);
+            bl.randomPct = clamp(bl.randomPct, 0, 90);
+            bl.param = clamp(bl.param, 1, 180);
+        }
+        ShieldCfg sc = shield;
+        sc.predictTicks = clamp(sc.predictTicks, 3, 30);
+        sc.hitRadius = clamp(sc.hitRadius, 0.5f, 4f);
+        sc.archerRange = clamp(sc.archerRange, 8f, 48f);
+        sc.archerAngle = clamp(sc.archerAngle, 5f, 60f);
+        sc.minRaiseTicks = clamp(sc.minRaiseTicks, 0, 40);
+        sc.postAttackTicks = clamp(sc.postAttackTicks, 0, 20);
         if (presetModules == null) presetModules = new ArrayList<>();
         hudCorner = clamp(hudCorner, 0, 3);
         click.intervalMs = clamp(click.intervalMs, 50, 60_000);

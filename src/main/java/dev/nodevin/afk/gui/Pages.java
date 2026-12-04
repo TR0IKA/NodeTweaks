@@ -26,13 +26,13 @@ import java.util.*;
 public final class Pages {
     private Pages() {}
 
-    private static Settings cfg() {
+    static Settings cfg() {
         return ConfigManager.get();
     }
 
     // ------------------------------------------------------------------ shared pieces
 
-    private static void moduleToggle(Ui ui, Module m) {
+    static void moduleToggle(Ui ui, Module m) {
         boolean on = ui.toggle("Включить: " + m.name, m.isEnabled());
         if (on != m.isEnabled()) m.setEnabled(on);
     }
@@ -356,102 +356,6 @@ public final class Pages {
         if (list.isEmpty()) ui.note("Список пуст.");
     }
 
-    // ------------------------------------------------------------------ FOOD
-
-    static void food(Ui ui, MainScreen s) {
-        Module m = ModuleManager.get("autofood");
-        FoodCfg c = cfg().food;
-        moduleToggle(ui, m);
-        ui.title("Порог голода");
-        c.thresholdUnits = ui.hungerBar(c.thresholdUnits, new ItemStack(Items.COOKED_CHICKEN));
-        ui.note("Есть, когда голод ≤ " + c.thresholdUnits + " из 10 единиц (1 единица = 2 очка голода). Нажмите на нужную ножку.");
-        ui.space(3);
-        ui.title("Еда");
-        R r = ui.row(26);
-        ui.card(r, false);
-        if (c.item.isEmpty()) {
-            ui.text("Еда не выбрана", r.x + 8, r.y + 9, ThemeManager.dim());
-        } else {
-            ui.item(ItemCatalog.stack(c.item), r.x + 5, r.y + 5);
-            ui.text(ui.fit(ItemCatalog.name(c.item), r.w - 34), r.x + 26, r.y + 9, ThemeManager.text());
-        }
-        R[] b = ui.row(18).cols(2, 3);
-        if (ui.button(b[0], c.item.isEmpty() ? "Выбрать еду" : "Сменить еду", true)) {
-            s.modal = Modals.itemPicker("Выбор еды", ItemCatalog::foods, id -> id.equals(c.item), id -> c.item = id, true);
-        }
-        if (ui.button(b[1], "Сбросить", false)) {
-            c.item = "";
-            ConfigManager.markDirty();
-        }
-        c.checkIntervalMs = ui.sliderInt("Интервал проверки", c.checkIntervalMs, 250, 5000, 250, " мс");
-        ui.note("Мод ест только выбранный предмет. Если его нет в инвентаре — ничего не происходит и другая еда не берётся. Предмет из рюкзака временно меняется местами с активным слотом и возвращается обратно.");
-    }
-
-    // ------------------------------------------------------------------ EXTRAS
-
-    static void extras(Ui ui, MainScreen s) {
-        AntiIdleCfg ai = cfg().antiIdle;
-        ui.title("Anti Idle");
-        moduleToggle(ui, ModuleManager.get("antiidle"));
-        ai.intervalMs = ui.sliderInt("Интервал", ai.intervalMs / 1000, 2, 300, 1, " с") * 1000;
-        ai.swing = ui.toggle("Взмах рукой", ai.swing);
-        ai.look = ui.toggle("Небольшой взгляд по сторонам", ai.look);
-        ai.jump = ui.toggle("Прыжок", ai.jump);
-        ai.sneak = ui.toggle("Приседание", ai.sneak);
-        ai.step = ui.toggle("Шаг вперёд и назад", ai.step);
-        ui.note("Каждый интервал выбирается одно случайное из включённых действий.");
-        ui.space(8);
-        ui.title("Auto Sprint");
-        moduleToggle(ui, ModuleManager.get("autosprint"));
-        ui.note("Удерживает спринт: достаточно идти вперёд.");
-        ui.space(8);
-
-        JumpCfg j = cfg().jump;
-        ui.title("Auto Jump");
-        moduleToggle(ui, ModuleManager.get("autojump"));
-        j.intervalMs = ui.sliderInt("Интервал", j.intervalMs, 100, 10000, 50, " мс");
-        j.onlyOnGround = ui.toggle("Только с земли", j.onlyOnGround);
-        j.skipInLiquid = ui.toggle("Не прыгать в воде и лаве", j.skipInLiquid);
-        j.skipWhileSneaking = ui.toggle("Не прыгать при приседании", j.skipWhileSneaking);
-        ui.space(8);
-
-        TurnCfg t = cfg().turn;
-        ui.title("Auto Turn");
-        moduleToggle(ui, ModuleManager.get("autoturn"));
-        String[] dirs = {"LEFT", "RIGHT", "ALTERNATE"};
-        t.direction = dirs[ui.segmented(new String[]{"Влево", "Вправо", "По очереди"},
-                Math.max(0, Arrays.asList(dirs).indexOf(t.direction)))];
-        t.intervalMs = ui.sliderInt("Интервал", t.intervalMs, 200, 60000, 100, " мс");
-        t.stepAngle = ui.slider("Угол за поворот", t.stepAngle, 5f, 360f, 5f, "°", "%.0f");
-        t.speed = ui.slider("Скорость", t.speed, 0.5f, 30f, 0.5f, " °/тик");
-        ui.space(8);
-
-        RecoveryCfg rc = cfg().recovery;
-        ui.title("Auto Recovery");
-        moduleToggle(ui, ModuleManager.get("autorecovery"));
-        ui.text("Порог здоровья", ui.lx, ui.ly, ThemeManager.dim());
-        ui.space(11);
-        rc.healthHearts = ui.heartBar(rc.healthHearts);
-        ui.note("Лечиться при здоровье ≤ " + rc.healthHearts + " из 10 сердец.");
-        rc.cooldownMs = ui.sliderInt("Пауза между использованиями", rc.cooldownMs, 250, 10000, 250, " мс");
-        if (ui.button(ui.row(16), "Разрешённые предметы: " + rc.items.size(), true)) {
-            s.modal = Modals.itemPicker("Предметы для восстановления", ItemCatalog::foods, rc.items::contains, id -> {
-                if (!rc.items.remove(id)) rc.items.add(id);
-            }, false);
-        }
-        if (!rc.items.isEmpty()) {
-            ui.flowBegin();
-            for (String id : rc.items) {
-                R c = ui.flow(Math.min(ui.lw, 120), 20);
-                ui.card(c, false);
-                ui.item(ItemCatalog.stack(id), c.x + 2, c.y + 2);
-                ui.text(ui.fit(ItemCatalog.name(id), c.w - 24), c.x + 21, c.y + 6, ThemeManager.text());
-            }
-            ui.flowEnd();
-        }
-        ui.note("Работают предметы с компонентом еды (золотые яблоки и т. п.). Следуйте правилам вашего сервера.");
-    }
-
     // ------------------------------------------------------------------ KEYS
 
     static void keys(Ui ui, MainScreen s) {
@@ -466,7 +370,7 @@ public final class Pages {
             ui.note("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.");
         }
         ui.space(2);
-        String[] ids = {"menu", "panic", "autoattack", "autochat", "autoreply", "autofood", "autorecovery", "autoshield", "autototem", "autoarmor", "safety", "antiidle", "autojump", "autoturn", "autosprint", "automine", "autoclick", "autofish"};
+        String[] ids = {"menu", "panic", "afkwindow", "antiafk", "autoattack", "autoshield", "autofood", "autorecovery", "autototem", "autoarmor", "safety", "autochat", "autoreply", "antiidle", "autojump", "autoturn", "autosprint", "automine", "autoclick", "autofish"};
         for (String id : ids) {
             int code = cfg().binds.getOrDefault(id, -1);
             R r = ui.row(24);
@@ -623,7 +527,7 @@ public final class Pages {
                 }
                 case GLASS -> {
                     g(ui, pv, 0xFF1D2650, 0xFF42205C);
-                    ui.rrect(pv.x + 3, pv.y + 4, 30, 14, 3, 0x55FFFFFF);
+                    ui.rrect(pv.x + 3, pv.y + 4, 30, 14, 4, 0x55FFFFFF);
                 }
                 case MINECRAFT -> {
                     ui.fill(pv.x, pv.y, pv.w, pv.h, 0xFF2E2E2E);
@@ -634,14 +538,14 @@ public final class Pages {
             ui.text(k.title, r.x + 50, r.y + 8, ThemeManager.text());
             ui.text(switch (k) {
                 case MINIMALISM -> "Тёмная, чёткая, с акцентом";
-                case GLASS -> "Стеклянные полупрозрачные панели";
+                case GLASS -> "Жидкое стекло: блики, глубина, свет";
                 case MINECRAFT -> "Игровой стиль с пиксельными деталями";
             }, r.x + 50, r.y + 19, ThemeManager.dim());
         }
         ui.space(4);
         ui.title("Цвет акцента");
         if (!ThemeManager.usesAccent()) {
-            ui.note("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и Glassmorphism.");
+            ui.note("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и Liquid Glass.");
         }
         ui.flowBegin();
         for (int i = 0; i < ThemeManager.ACCENTS.length; i++) {
@@ -684,68 +588,6 @@ public final class Pages {
 
     private static void g(Ui ui, R r, int top, int bottom) {
         ui.g.fillGradient(r.x, r.y, r.x2(), r.y2(), top, bottom);
-    }
-
-    // ------------------------------------------------------------------ SURVIVAL
-
-    static void survival(Ui ui, MainScreen s) {
-        ShieldCfg sh = cfg().shield;
-        ui.title("Auto Shield");
-        moduleToggle(ui, ModuleManager.get("autoshield"));
-        sh.projectiles = ui.toggle("Летящая стрела/снаряд в вашу сторону", sh.projectiles);
-        sh.archers = ui.toggle("Лучник целится в вас", sh.archers);
-        sh.melee = ui.toggle("Враждебный моб вплотную", sh.melee);
-        if (sh.melee) sh.meleeRange = ui.slider("Дистанция ближнего боя", sh.meleeRange, 1.5f, 6f, 0.5f, " бл.");
-        sh.holdTicks = ui.sliderInt("Держать после угрозы", sh.holdTicks, 2, 40, 1, " тик.");
-        ui.note("Как мод понимает, что ударят: для снарядов по скорости и направлению считает, пролетит ли он рядом с вами в ближайшие ~0,6 с. Для лучников смотрит, натянут ли лук и направлен ли он на вас. Для мобов — дистанция; при включённой автоатаке щит поднимается только пока оружие перезаряжается.");
-        ui.note("Щит должен быть в руке. Во второй руке — тогда в основной меч, инструмент или пусто. Пока щит поднят, автоатака ждёт.");
-        ui.space(8);
-
-        ui.title("Auto Totem");
-        moduleToggle(ui, ModuleManager.get("autototem"));
-        ui.note("Держит тотем бессмертия во второй руке. Если там щит и включён Auto Shield, тотем не трогает.");
-        ui.space(8);
-
-        ui.title("Auto Armor");
-        moduleToggle(ui, ModuleManager.get("autoarmor"));
-        ui.note("Надевает броню лучшего материала из инвентаря (незеритовая > алмазная > железная и т. д.). Чары и прочность не учитываются.");
-        ui.space(8);
-
-        SafetyCfg sf = cfg().safety;
-        ui.title("Safety");
-        moduleToggle(ui, ModuleManager.get("safety"));
-        sf.lowHealthHearts = ui.sliderInt("Низкое здоровье ≤ (0 = выкл)", sf.lowHealthHearts, 0, 10, 1, " сердец");
-        if (sf.lowHealthHearts > 0)
-            sf.lowHealthAction = ui.segmented(new String[]{"Остановить модули", "Выйти с сервера"}, "LEAVE".equals(sf.lowHealthAction) ? 1 : 0) == 1 ? "LEAVE" : "STOP";
-        sf.playerRadius = ui.sliderInt("Чужой игрок ближе (0 = выкл)", sf.playerRadius, 0, 64, 1, " бл.");
-        if (sf.playerRadius > 0)
-            sf.playerAction = ui.segmented(new String[]{"Остановить модули", "Выйти с сервера"}, "LEAVE".equals(sf.playerAction) ? 1 : 0) == 1 ? "LEAVE" : "STOP";
-        ui.note("Друзья из списка автоатаки не считаются чужими. Аварийная клавиша (по умолчанию End) выключает все модули сразу.");
-    }
-
-    // ------------------------------------------------------------------ FARM
-
-    static void farm(Ui ui, MainScreen s) {
-        MineCfg mn = cfg().mine;
-        ui.title("Auto Mine");
-        moduleToggle(ui, ModuleManager.get("automine"));
-        mn.walkForward = ui.toggle("Идти вперёд", mn.walkForward);
-        ui.note("Удерживает «ломать». Когда автоеда или автовосстановление начинают есть, мод отпускает кнопки добычи и ходьбы, а после еды продолжает.");
-        ui.space(8);
-
-        ClickCfg ck = cfg().click;
-        ui.title("Auto Click");
-        moduleToggle(ui, ModuleManager.get("autoclick"));
-        ck.hold = ui.toggle("Удерживать вместо кликов", ck.hold);
-        if (!ck.hold) ck.intervalMs = ui.sliderInt("Интервал", ck.intervalMs, 50, 5000, 50, " мс");
-        ui.note("Правая кнопка мыши: фермы, раздатчики, кнопки. Во время еды клики приостанавливаются.");
-        ui.space(8);
-
-        FishCfg fs = cfg().fish;
-        ui.title("Auto Fish");
-        moduleToggle(ui, ModuleManager.get("autofish"));
-        fs.castDelayMs = ui.sliderInt("Пауза перед забросом", fs.castDelayMs, 200, 5000, 100, " мс");
-        ui.note("Удочка должна быть в основной руке. Клёв определяется по резкому движению поплавка вниз — на серверах с изменённой физикой воды может срабатывать неточно.");
     }
 
     // ------------------------------------------------------------------ LOG

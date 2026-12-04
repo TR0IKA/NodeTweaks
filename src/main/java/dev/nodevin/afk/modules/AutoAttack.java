@@ -49,7 +49,9 @@ public final class AutoAttack extends Module {
             jumpRelease = false;
         }
         if (mc.currentScreen != null || !p.isAlive() || p.isSpectator()) return;
-        if (UseCoordinator.isBusy() || p.isUsingItem()) return; // не прерываем еду/блок щитом
+        if (UseCoordinator.isBusy()) return; // не прерываем еду
+        boolean shieldUp = p.isUsingItem() && p.getActiveItem().isOf(Items.SHIELD);
+        if (p.isUsingItem() && !shieldUp) return;
 
         AttackCfg c = ConfigManager.get().attack;
         if (c.pauseBelowHearts > 0 && p.getHealth() <= c.pauseBelowHearts * 2f) return;
@@ -80,6 +82,9 @@ public final class AutoAttack extends Module {
             }
             if (!falling) return;
         }
+
+        // щит опускается ровно в момент удара (если Auto Shield включён и это разрешено)
+        if (shieldUp && (!ConfigManager.get().shield.lowerOnAutoAttack || !AutoShield.lowerForAction(mc, p))) return;
 
         mc.interactionManager.attackEntity(p, target);
         p.swingHand(Hand.MAIN_HAND);

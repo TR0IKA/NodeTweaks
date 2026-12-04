@@ -35,6 +35,8 @@ public final class KeybindManager {
             if (!now || was || mc.currentScreen != null) continue;
             if (MENU.equals(e.getKey())) {
                 mc.setScreen(new MainScreen(null));
+            } else if ("afkwindow".equals(e.getKey())) {
+                mc.setScreen(new MainScreen(null, MainScreen.Page.ANTIAFK));
             } else if (PANIC.equals(e.getKey())) {
                 if (ModuleManager.activeCount() > 0) {
                     ModuleManager.stopAll();
@@ -65,6 +67,7 @@ public final class KeybindManager {
     public static String moduleTitle(String id) {
         if (MENU.equals(id)) return "Главное меню";
         if (PANIC.equals(id)) return "Аварийная остановка";
+        if ("afkwindow".equals(id)) return "Открыть окно Anti-AFK";
         Module m = ModuleManager.get(id);
         return m == null ? id : m.name;
     }

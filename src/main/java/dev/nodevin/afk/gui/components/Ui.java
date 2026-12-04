@@ -254,10 +254,11 @@ public final class Ui {
         switch (k) {
             case MINIMALISM -> g.fill(0, 0, w, h, 0xFF0A0A0C);
             case GLASS -> {
-                g.fillGradient(0, 0, w, h, 0xFF121A36, 0xFF2B1742);
+                g.fillGradient(0, 0, w, h, 0xFF0A1024, 0xFF1B1035);
                 int ac = ThemeManager.accent();
-                rrect(w - 150, -30, 170, 170, 40, argb(ac, 0x30));
-                rrect(-40, h - 120, 170, 170, 40, argb(0x4A7DFF, 0x30));
+                orb(w - 40, 30, 90, argb(ac, 0x34));
+                orb(30, h - 20, 100, 0x264A7DFF);
+                orb(w / 2, h / 2, 70, 0x1C2DD4BF);
             }
             case MINECRAFT -> {
                 for (int y = 0; y < h; y += 16)
@@ -268,12 +269,39 @@ public final class Ui {
         }
     }
 
+    /** Мягкое светящееся пятно (несколько вложенных кругов). */
+    private void orb(int cx, int cy, int r, int color) {
+        int a = color >>> 24;
+        for (int k = 0; k < 4; k++) {
+            int rr = r - k * r / 5;
+            rrect(cx - rr, cy - rr, rr * 2, rr * 2, rr, (Math.max(4, a / 3) << 24) | (color & 0xFFFFFF));
+        }
+    }
+
+    /** Мягкая тень под панелью. */
+    public void shadow(R r) {
+        int rad = ThemeManager.kind() == Kind.MINECRAFT ? 0 : ThemeManager.radius() + 1;
+        rrect(r.x - 2, r.y + 1, r.w + 4, r.h + 5, rad + 1, 0x14000000);
+        rrect(r.x - 1, r.y + 2, r.w + 2, r.h + 3, rad, 0x20000000);
+    }
+
+    /** Стеклянный блик: светлый градиент в верхней трети + тонкая кромка света. */
+    private void sheen(R r, int rad, int topAlpha) {
+        int inset = Math.max(3, rad);
+        if (r.w > inset * 2 + 2 && r.h > 8) {
+            g.fillGradient(r.x + inset, r.y + 2, r.x2() - inset, r.y + Math.max(5, r.h / 3), (topAlpha << 24) | 0xFFFFFF, 0x00FFFFFF);
+            fill(r.x + inset, r.y + 1, r.w - inset * 2, 1, 0xA0FFFFFF);
+            fill(r.x + inset, r.y2() - 2, r.w - inset * 2, 1, 0x28000000);
+        }
+    }
+
     public void panel(R r) {
         switch (ThemeManager.kind()) {
             case MINIMALISM -> box(r, ThemeManager.panel(), ThemeManager.border(), 3);
             case GLASS -> {
-                box(r, ThemeManager.panel(), ThemeManager.border(), 5);
-                fill(r.x + 6, r.y + 1, r.w - 12, 1, 0x70FFFFFF);
+                box(r, ThemeManager.panel(), ThemeManager.border(), 8);
+                sheen(r, 8, 0x40);
+                fill(r.x + 1, r.y + 9, 1, Math.max(0, r.h - 18), 0x38FFFFFF);
             }
             case MINECRAFT -> bevel(r, ThemeManager.panel(), true);
         }
@@ -282,8 +310,14 @@ public final class Ui {
     public void card(R r, boolean hover) {
         int base = ThemeManager.card();
         switch (ThemeManager.kind()) {
-            case MINIMALISM -> box(r, hover ? mix(base, 0xFF2A2A30, 0.8f) : base, ThemeManager.border(), 3);
-            case GLASS -> box(r, hover ? mix(base, 0x50FFFFFF, 0.6f) : base, ThemeManager.border(), 5);
+            case MINIMALISM -> {
+                box(r, hover ? mix(base, 0xFF2A2A30, 0.8f) : base, ThemeManager.border(), 3);
+                if (hover) fill(r.x, r.y + 3, 2, Math.max(0, r.h - 6), ThemeManager.accent());
+            }
+            case GLASS -> {
+                box(r, hover ? mix(base, 0x48FFFFFF, 0.7f) : base, ThemeManager.border(), 6);
+                sheen(r, 6, hover ? 0x34 : 0x22);
+            }
             case MINECRAFT -> bevel(r, hover ? 0xFF585858 : base, true);
         }
     }
@@ -302,10 +336,15 @@ public final class Ui {
     public void buttonBox(R r, boolean hover, boolean accent) {
         int ac = ThemeManager.accent();
         switch (ThemeManager.kind()) {
-            case MINIMALISM, GLASS -> {
+            case MINIMALISM -> {
                 int fill = accent ? (hover ? mix(ac, 0xFFFFFFFF, 0.15f) : ac)
                         : (hover ? mix(ThemeManager.card(), 0x40FFFFFF, 0.6f) : ThemeManager.card());
                 box(r, fill, accent ? fill : ThemeManager.border(), ThemeManager.radius());
+            }
+            case GLASS -> {
+                int fill = accent ? argb(ac, hover ? 0xE0 : 0xC0) : (hover ? 0x40FFFFFF : 0x2CFFFFFF);
+                box(r, fill, accent ? argb(ac, 0xFF) : 0x55FFFFFF, 6);
+                sheen(r, 6, accent ? 0x50 : 0x30);
             }
             case MINECRAFT -> bevel(r, accent ? (hover ? 0xFF6CC84A : 0xFF5DB33A) : (hover ? 0xFF7A7AA8 : 0xFF6F6F6F), true);
         }

@@ -19,6 +19,7 @@ public class NodevinAFK implements ClientModInitializer {
         VERSION = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
         ConfigManager.load();
+        dev.nodevin.afk.util.ImageStore.init();
         ModuleManager.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {

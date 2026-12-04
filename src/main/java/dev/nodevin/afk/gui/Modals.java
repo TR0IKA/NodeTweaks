@@ -2,6 +2,10 @@ package dev.nodevin.afk.gui;
 
 import dev.nodevin.afk.combat.EntityCatalog;
 import dev.nodevin.afk.config.ConfigManager;
+import dev.nodevin.afk.config.Settings.AfkBlock;
+import dev.nodevin.afk.modules.AntiAfkStudio;
+import dev.nodevin.afk.util.ImageStore;
+import dev.nodevin.afk.util.StudioRenderer;
 import dev.nodevin.afk.gui.components.Ui;
 import dev.nodevin.afk.gui.components.Ui.R;
 import dev.nodevin.afk.util.ItemCatalog;
@@ -147,10 +151,12 @@ public final class Modals {
                 ui.flowBegin();
                 String ql = q.toLowerCase(Locale.ROOT);
                 hover = "";
+                int shown = 0;
                 for (Item it : source.get()) {
                     String id = ItemCatalog.id(it);
                     String name = it.getName().getString();
                     if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
+                    if (++shown > 220) break;
                     R c = ui.flow(22, 22);
                     boolean on = selected.test(id);
                     if (ui.tapped(c)) {
@@ -179,6 +185,148 @@ public final class Modals {
                 if (!hover.isEmpty() && !picked) ui.text(ui.fit(hover, a.w - 16), a.x + 8, a.y2() - 14, ThemeManager.dim());
                 if (picked || close) return true;
                 return ui.tappedOutside(a);
+            }
+        };
+    }
+
+    // ------------------------------------------------------------------ редактор блока Anti-AFK
+
+    private static AfkBlock copyOf(AfkBlock a) {
+        AfkBlock b = new AfkBlock();
+        b.id = a.id;
+        b.name = a.name;
+        b.enabled = a.enabled;
+        b.type = a.type;
+        b.intervalMs = a.intervalMs;
+        b.randomPct = a.randomPct;
+        b.param = a.param;
+        b.text = a.text;
+        b.icon = a.icon;
+        return b;
+    }
+
+    public static Modal blockEditor(AfkBlock src, boolean isNew, Consumer<AfkBlock> onSave) {
+        return new Modal() {
+            final AfkBlock b = copyOf(src);
+            boolean pickIcon;
+            int iconTab;
+            String q = "";
+            String err;
+            final String key = "be" + System.identityHashCode(this);
+            final String pkey = "bp" + System.identityHashCode(this);
+
+            @Override
+            public boolean draw(Ui ui, int sw, int sh) {
+                R a = centered(sw, sh, 380, 290);
+                ui.panel(a);
+                if (pickIcon) return drawPicker(ui, a);
+
+                ui.text(isNew ? "Новый блок Anti-AFK" : "Редактирование блока", a.x + 8, a.y + 8, ThemeManager.accent());
+                R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
+                ui.beginScroll(key, vp);
+                b.name = ui.textField(ui.row(18), b.name, "Название блока", 24);
+                ui.space(2);
+                ui.text("Что делает блок", ui.lx, ui.ly, ThemeManager.dim());
+                ui.space(11);
+                String[] types = AntiAfkStudio.TYPES;
+                for (int r0 = 0; r0 < types.length; r0 += 4) {
+                    R[] cols = ui.row(16).cols(4, 2);
+                    for (int i = 0; i < 4 && r0 + i < types.length; i++) {
+                        boolean on = types[r0 + i].equals(b.type);
+                        if (ui.button(cols[i], AntiAfkStudio.TYPE_NAMES[r0 + i], on)) b.type = types[r0 + i];
+                    }
+                }
+                ui.space(2);
+                b.intervalMs = ui.sliderInt("Интервал", Math.max(1, b.intervalMs / 1000), 1, 900, 1, " с") * 1000;
+                b.randomPct = ui.sliderInt("Случайный разброс интервала", b.randomPct, 0, 80, 5, " %");
+                switch (b.type) {
+                    case "LOOK" -> b.param = ui.sliderInt("Угол поворота", Math.min(60, b.param), 3, 60, 1, "°");
+                    case "SNEAK" -> b.param = ui.sliderInt("Длительность", Math.min(40, b.param), 2, 40, 1, " тик.");
+                    case "STEP" -> b.param = ui.sliderInt("Длительность шага", Math.min(20, b.param), 2, 20, 1, " тик.");
+                    case "CHAT" -> b.text = ui.textField(ui.row(18), b.text, "Текст или /команда", 256);
+                    default -> {
+                    }
+                }
+                ui.space(2);
+                R ir = ui.row(26);
+                ui.card(ir, false);
+                StudioRenderer.drawIcon(ui.g, ir.x + 5, ir.y + 5, b.icon, 16);
+                ui.text(ui.fit(b.icon.startsWith("img:") ? "Картинка: " + b.icon.substring(4) : ItemCatalog.name(b.icon), ir.w - 130),
+                        ir.x + 28, ir.y + 9, ThemeManager.text());
+                if (ui.button(new R(ir.x2() - 96, ir.y + 4, 92, 18), "Выбрать иконку", true)) {
+                    pickIcon = true;
+                    q = "";
+                }
+                ui.endScroll();
+
+                int by = a.y2() - 24;
+                if (err != null) ui.text(ui.fit(err, a.w - 16), a.x + 8, by - 11, 0xFFFF6B6B);
+                R[] bs = new R(a.x + 8, by, a.w - 16, 18).cols(2, 6);
+                boolean ok = ui.button(bs[0], "Сохранить", true);
+                boolean cancel = ui.button(bs[1], "Отмена", false);
+                if (ok) {
+                    if (b.name.trim().isEmpty()) err = "Введите название";
+                    else if ("CHAT".equals(b.type) && b.text.trim().isEmpty()) err = "Введите текст сообщения";
+                    else {
+                        b.name = b.name.trim();
+                        onSave.accept(b);
+                        ConfigManager.markDirty();
+                        return true;
+                    }
+                }
+                if (cancel) return true;
+                return ui.tappedOutside(a);
+            }
+
+            private boolean drawPicker(Ui ui, R a) {
+                ui.text("Иконка блока", a.x + 8, a.y + 8, ThemeManager.accent());
+                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), "Назад", false)) pickIcon = false;
+                R tabs = new R(a.x + 8, a.y + 24, a.w - 16, 16);
+                iconTab = ui.segmented(tabs, new String[]{"Предметы Minecraft", "Мои картинки"}, iconTab);
+                int top = a.y + 44;
+                if (iconTab == 0) {
+                    q = ui.textField(new R(a.x + 8, top, a.w - 16, 16), q, "Поиск по названию…", 32);
+                    top += 20;
+                }
+                R vp = new R(a.x + 8, top, a.w - 16, a.y2() - top - 8);
+                ui.beginScroll(pkey + iconTab, vp);
+                if (iconTab == 0) {
+                    ui.flowBegin();
+                    String ql = q.toLowerCase(Locale.ROOT);
+                    int shown = 0;
+                    for (Item it : ItemCatalog.all()) {
+                        String id = ItemCatalog.id(it);
+                        String name = it.getName().getString();
+                        if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
+                        if (++shown > 220) break;
+                        R c = ui.flow(22, 22);
+                        if (ui.tapped(c)) {
+                            b.icon = id;
+                            pickIcon = false;
+                        }
+                        ui.card(c, ui.hovered(c));
+                        ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
+                    }
+                    ui.flowEnd();
+                    if (shown > 220) ui.note("Показаны первые 220 — уточните поиск.");
+                } else {
+                    if (ui.button(ui.row(16), "Обновить список", false)) ImageStore.reload();
+                    ui.note("Положите PNG/JPG в папку config/nodevinafk/images/ — картинка уменьшится до 16×16 пикселей.");
+                    List<String> files = ImageStore.files();
+                    if (files.isEmpty()) ui.note("Папка пока пуста.");
+                    for (String f : files) {
+                        R c = ui.row(22);
+                        if (ui.tapped(c)) {
+                            b.icon = "img:" + f;
+                            pickIcon = false;
+                        }
+                        ui.card(c, ui.hovered(c));
+                        ImageStore.draw(ui.g, c.x + 4, c.y + 3, f, 16);
+                        ui.text(ui.fit(f, c.w - 30), c.x + 26, c.y + 7, ThemeManager.text());
+                    }
+                }
+                ui.endScroll();
+                return false;
             }
         };
     }

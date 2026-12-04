@@ -12,7 +12,7 @@ public final class AutoRecovery extends Module {
     private long nextAt;
 
     public AutoRecovery() {
-        super("autorecovery", "Auto Recovery", "Лечится выбранными предметами при низком здоровье",
+        super("autorecovery", "Auto Heal", "Лечится выбранными предметами при низком здоровье",
                 new ItemStack(Items.GOLDEN_APPLE));
     }
 
