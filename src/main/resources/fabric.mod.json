@@ -1,17 +1,17 @@
 {
   "schemaVersion": 1,
-  "id": "nodevinafk",
+  "id": "nodetweaks",
   "version": "${version}",
-  "name": "Nodevin AFK",
+  "name": "NodeTweaks",
   "description": "Клиентский мод автоматизации: автоатака, авточат, автоеда и дополнительные модули с собственным интерфейсом.",
   "authors": [ "Troika", "Claude Sonnet 5.5" ],
-  "contact": { "homepage": "https://github.com/TR0IKA/NodevinAFK" },
+  "contact": { "homepage": "https://github.com/TR0IKA/NodeTweaks" },
   "license": "MIT",
-  "icon": "assets/nodevinafk/icon.png",
+  "icon": "assets/nodetweaks/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": [ "dev.nodevin.afk.NodevinAFK" ],
-    "modmenu": [ "dev.nodevin.afk.ModMenuIntegration" ]
+    "client": [ "dev.nodevin.tweaks.NodeTweaks" ],
+    "modmenu": [ "dev.nodevin.tweaks.ModMenuIntegration" ]
   },
   "depends": {
     "fabricloader": ">=0.18.0",

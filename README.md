@@ -1,10 +1,12 @@
-# Nodevin AFK
+# NodeTweaks
 
 [English](README.md) | [Русский](README.ru.md)
 
 A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-Version 2.3.0. Authors: Troika, Claude Sonnet 5.5.
+Version 3.0.0. Authors: Troika, Claude Sonnet 5.5.
+
+NodeTweaks was previously called Nodevin AFK. On first launch the old settings folder `config/nodevinafk` is copied to `config/nodetweaks`; remove the old `nodevinafk-*.jar` from `mods`.
 
 ## Requirements
 
@@ -14,7 +16,7 @@ Version 2.3.0. Authors: Troika, Claude Sonnet 5.5.
 - Java 21
 - Mod Menu (optional, the menu also opens with a hotkey)
 
-Put `nodevinafk-<version>.jar` into the `mods` folder.
+Put `nodetweaks-<version>.jar` into the `mods` folder.
 
 ## Opening the menu
 
@@ -57,7 +59,7 @@ All of these can be changed or cleared on the Keys page. Other modules have no k
 Studio is an editor where you build your own window out of toggles, buttons, sliders, text, images and separators. A toggle can control any module or any Anti-AFK action you created; a slider can control a number such as the attack interval or the food threshold.
 
 - **Actions** are the things Anti-AFK does: swing, look around, jump, sneak, step, click, change hotbar slot or send a chat message, each with its own interval, random spread and icon.
-- **Icons** can be any Minecraft item or your own PNG/JPG/GIF placed in `config/nodevinafk/images/`. Pictures are drawn smoothly; pixelation is a separate per-picture option with an adjustable pixel size.
+- **Icons** can be any Minecraft item or your own PNG/JPG/GIF placed in `config/nodetweaks/images/`. Pictures are drawn smoothly; pixelation is a separate per-picture option with an adjustable pixel size.
 - **Games** can be added to the window as elements, so you can play next to your toggles.
 - The finished window opens with the **Y** key and contains only what you added.
 - The window is opened only with its hotkey (or from the menu); it is not drawn over the game.
@@ -72,11 +74,11 @@ Modules keep working while the mod's own windows (main menu, Studio, the Anti-AF
 
 ## Games
 
-The **Games** page has Minesweeper (hold a cell to place a flag — the hold time is adjustable — or use the Flag mode button; animated, with drawn flags and mines), a Clicker (with upgrades and idle income), 2048 and a reaction test. Any game can be added to the Studio window. Statistics and progress are stored in `config/nodevinafk/games.json`, so they survive restarts, profile switches and mod updates.
+The **Games** page has Minesweeper (hold a cell to place a flag — the hold time is adjustable — or use the Flag mode button; animated, with drawn flags and mines), a Clicker (with upgrades and idle income), 2048 and a reaction test. Any game can be added to the Studio window. Statistics and progress are stored in `config/nodetweaks/games.json`, so they survive restarts, profile switches and mod updates.
 
 ## Files
 
-Everything lives in `config/nodevinafk/`:
+Everything lives in `config/nodetweaks/`:
 
 - `profiles/<name>.json`: one file per profile
 - `meta.json`: the active profile and server links
