@@ -14,7 +14,7 @@ import net.minecraft.util.math.MathHelper;
 
 /**
  * Студия Anti-AFK — редактор окна. Макет: добавляйте элементы, тяните их пальцем/мышью, тяните правый нижний угол
- * выбранного элемента, чтобы менять размер. «Действия» — что умеет Anti-AFK. «Окно» — вид. «Показ» — плашка в игре.
+ * выбранного элемента, чтобы менять размер. «Действия» — что умеет Anti-AFK. «Окно» — вид. Само окно открывается клавишей.
  */
 public class StudioScreen extends UiScreen {
     private int tab = 0;
@@ -48,7 +48,7 @@ public class StudioScreen extends UiScreen {
         if (ui.button(open, "Окно", true) && client != null) client.setScreen(new AfkWindowScreen(this));
 
         R tabs = new R(win.x + 8, win.y + 24, win.w - 16, 16);
-        tab = ui.segmented(tabs, new String[]{"Макет", "Действия", "Окно", "Показ"}, tab);
+        tab = ui.segmented(tabs, new String[]{"Макет", "Действия", "Окно"}, tab);
 
         R vp = new R(win.x + 8, win.y + 44, win.w - 16, win.h - 50);
         ui.beginPage(60 + tab);
@@ -56,8 +56,7 @@ public class StudioScreen extends UiScreen {
         switch (tab) {
             case 0 -> layout();
             case 1 -> actions();
-            case 2 -> windowTab();
-            default -> showTab();
+            default -> windowTab();
         }
         ui.space(6);
         ui.endScroll();
@@ -92,6 +91,10 @@ public class StudioScreen extends UiScreen {
                 w.h = 12;
                 w.label = "Текст";
             }
+            case "GAME" -> {
+                w.w = 150;
+                w.h = 150;
+            }
             case "IMAGE" -> {
                 w.w = 32;
                 w.h = 32;
@@ -108,6 +111,7 @@ public class StudioScreen extends UiScreen {
     private void add(String type) {
         Widget nw = make(type);
         modal = WidgetModal.open(nw, true, saved -> {
+            if ("GAME".equals(saved.type)) dev.nodevin.afk.games.Games.place(saved);
             cfg().widgets.add(saved);
             selectedId = saved.id;
         });
@@ -117,7 +121,7 @@ public class StudioScreen extends UiScreen {
         StudioCfg c = cfg();
         ui.note("Нажмите на элемент в окне, чтобы выбрать. Тяните — переместить. Тяните белый уголок — изменить размер.");
         String[][] pal = {{"SWITCH", "+ Переключатель"}, {"BUTTON", "+ Кнопка"}, {"SLIDER", "+ Ползунок"},
-                {"TEXT", "+ Текст"}, {"IMAGE", "+ Картинка"}, {"LINE", "+ Линия"}};
+                {"TEXT", "+ Текст"}, {"IMAGE", "+ Картинка"}, {"LINE", "+ Линия"}, {"GAME", "+ Игра"}};
         ui.flowBegin();
         for (String[] p : pal) {
             R b = ui.flow(Math.max(70, Math.min(96, (ui.lw - 6) / 3)), 16);
@@ -268,7 +272,7 @@ public class StudioScreen extends UiScreen {
         ui.title("Стиль");
         String[] st = {"GLASS", "DARK", "MC"};
         int idx = java.util.Arrays.asList(st).indexOf(c.style);
-        c.style = st[ui.segmented(new String[]{"Стекло", "Тёмное", "Minecraft"}, Math.max(0, idx))];
+        c.style = st[ui.segmented(new String[]{"Матовое стекло", "Тёмное", "Minecraft"}, Math.max(0, idx))];
         c.width = ui.sliderInt("Ширина", c.width, 80, 400, 2, " px");
         c.height = ui.sliderInt("Высота", c.height, 40, 300, 2, " px");
         c.radius = ui.sliderInt("Скругление", c.radius, 0, 10, 1, " px");
@@ -294,42 +298,5 @@ public class StudioScreen extends UiScreen {
         }
         ui.flowEnd();
         ui.note("Элементы, вышедшие за новые границы окна, можно вернуть на вкладке «Макет».");
-    }
-
-    // ------------------------------------------------------------------ ПОКАЗ
-
-    private void showTab() {
-        StudioCfg c = cfg();
-        ui.title("Плашка в игре");
-        c.overlay = ui.toggle("Показывать окно на экране", c.overlay);
-        c.mobileTap = ui.toggle("Нажатие прямо в игре (телефон)", c.mobileTap);
-        ui.note("ПК: плашка нажимается, пока открыт инвентарь (или любой экран с курсором). Телефон: включите «Нажатие в игре» — тогда можно нажимать на плашку без экрана. Работает ли это, зависит от лаунчера (тест на ZalithLauncher не проводился).");
-        ui.note("Поставьте плашку так, чтобы она не перекрывала слоты инвентаря.");
-
-        ui.title("Где стоит на экране");
-        int sw = client != null ? client.getWindow().getScaledWidth() : 400;
-        int sh = client != null ? client.getWindow().getScaledHeight() : 225;
-        int mapW = Math.min(ui.lw, 200);
-        int mapH = Math.max(40, mapW * sh / sw);
-        R map = ui.row(mapH);
-        R mr = new R(map.x, map.y, mapW, mapH);
-        ui.fill(mr.x, mr.y, mr.w, mr.h, 0x66000000);
-        ui.fill(mr.x, mr.y, mr.w, 1, 0x55FFFFFF);
-        ui.fill(mr.x, mr.y + mr.h - 1, mr.w, 1, 0x55FFFFFF);
-        ui.fill(mr.x, mr.y, 1, mr.h, 0x55FFFFFF);
-        ui.fill(mr.x + mr.w - 1, mr.y, 1, mr.h, 0x55FFFFFF);
-        int wr_w = Math.max(6, c.width * mapW / sw), wr_h = Math.max(4, c.height * mapH / sh);
-        int px = mr.x + (mapW - wr_w) * c.posX / 100, py = mr.y + (mapH - wr_h) * c.posY / 100;
-        ui.rrect(px, py, wr_w, wr_h, 2, 0xAA000000 | (c.accent & 0xFFFFFF));
-        if (ui.dragging(mr, 9001) || ui.tapped(mr)) {
-            double tlx = (ui.mx - mr.x) / (double) mapW * sw - c.width / 2.0;
-            double tly = (ui.my - mr.y) / (double) mapH * sh - c.height / 2.0;
-            c.posX = MathHelper.clamp((int) Math.round((tlx - 4) / Math.max(1, sw - c.width - 8) * 100), 0, 100);
-            c.posY = MathHelper.clamp((int) Math.round((tly - 4) / Math.max(1, sh - c.height - 8) * 100), 0, 100);
-            ConfigManager.markDirty();
-        }
-        c.posX = ui.sliderInt("По горизонтали", c.posX, 0, 100, 1, " %");
-        c.posY = ui.sliderInt("По вертикали", c.posY, 0, 100, 1, " %");
-        ui.note("Окно, которое открывается клавишей (см. «Клавиши»), показывается по центру и всегда нажимается.");
     }
 }

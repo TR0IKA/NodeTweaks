@@ -31,6 +31,7 @@ public final class WidgetModal {
             case "SLIDER" -> "Ползунок";
             case "TEXT" -> "Текст";
             case "IMAGE" -> "Картинка";
+            case "GAME" -> "Игра";
             default -> "Линия";
         };
     }
@@ -48,6 +49,7 @@ public final class WidgetModal {
         b.icon = a.icon;
         b.color = a.color;
         b.align = a.align;
+        b.pixel = a.pixel;
         return b;
     }
 
@@ -81,18 +83,18 @@ public final class WidgetModal {
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
                 ui.beginScroll(key, vp);
 
-                boolean hasLabel = !w.type.equals("LINE") && !w.type.equals("IMAGE");
+                boolean hasLabel = !w.type.equals("LINE") && !w.type.equals("IMAGE") && !w.type.equals("GAME");
                 if (hasLabel) {
                     ui.text(w.type.equals("TEXT") ? "Текст" : "Подпись (пусто = название цели)", ui.lx, ui.ly, ThemeManager.dim());
                     ui.space(11);
                     w.label = ui.textField(ui.row(18), w.label, "Подпись", 40);
                 }
-                if (w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER")) {
+                if (w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER") || w.type.equals("GAME")) {
                     R tr = ui.row(26);
                     ui.card(tr, false);
                     ui.text(ui.fit(StudioActions.targetName(w.target), tr.w - 100), tr.x + 6, tr.y + 9,
                             StudioActions.valid(w) ? ThemeManager.text() : 0xFFFFB86B);
-                    if (ui.button(new R(tr.x2() - 90, tr.y + 4, 86, 18), w.target.isEmpty() ? "Выбрать цель" : "Сменить цель", true)) {
+                    if (ui.button(new R(tr.x2() - 90, tr.y + 4, 86, 18), w.target.isEmpty() ? (w.type.equals("GAME") ? "Выбрать игру" : "Выбрать цель") : (w.type.equals("GAME") ? "Сменить игру" : "Сменить цель"), true)) {
                         mode = 1;
                     }
                 }
@@ -114,7 +116,13 @@ public final class WidgetModal {
                         q = "";
                     }
                 }
-                if (!w.type.equals("IMAGE")) {
+                if (w.type.equals("IMAGE") && w.icon.startsWith("img:")) {
+                    ui.title("Пикселизация");
+                    boolean pxOn = ui.toggle("Включить пикселизацию", w.pixel > 0);
+                    if (pxOn) w.pixel = ui.sliderInt("Размер пикселя", Math.max(2, w.pixel), 2, 16, 1, " px");
+                    else w.pixel = 0;
+                }
+                if (!w.type.equals("IMAGE") && !w.type.equals("GAME")) {
                     ui.text("Цвет", ui.lx, ui.ly, ThemeManager.dim());
                     ui.space(11);
                     ui.flowBegin();
@@ -141,8 +149,8 @@ public final class WidgetModal {
                 boolean ok = ui.button(bs[0], "Готово", true);
                 boolean cancel = ui.button(bs[1], "Отмена", false);
                 if (ok) {
-                    boolean needsTarget = w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER");
-                    if (needsTarget && !StudioActions.valid(w)) err = "Выберите, чем управляет этот элемент";
+                    boolean needsTarget = w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER") || w.type.equals("GAME");
+                    if (needsTarget && !StudioActions.valid(w)) err = w.type.equals("GAME") ? "Выберите игру" : "Выберите, чем управляет этот элемент";
                     else {
                         onSave.accept(w);
                         ConfigManager.markDirty();
@@ -186,6 +194,20 @@ public final class WidgetModal {
                             card(ui, r, on);
                             StudioRenderer.drawIcon(ui.g, r.x + 3, r.y + 2, b.icon, 16);
                             ui.text(ui.fit(b.name, r.w - 30), r.x + 24, r.y + 6, ThemeManager.text());
+                        }
+                    }
+                    case "GAME" -> {
+                        ui.title("Игры");
+                        for (dev.nodevin.afk.games.Game gm : dev.nodevin.afk.games.Games.ALL) {
+                            R r = ui.row(20);
+                            String t = "game:" + gm.id;
+                            if (ui.tapped(r)) {
+                                w.target = t;
+                                mode = 0;
+                            }
+                            card(ui, r, w.target.equals(t));
+                            ui.item(gm.icon, r.x + 3, r.y + 2);
+                            ui.text(ui.fit(gm.name, r.w - 30), r.x + 24, r.y + 6, ThemeManager.text());
                         }
                     }
                     case "BUTTON" -> {
@@ -273,7 +295,7 @@ public final class WidgetModal {
                     if (shown > 220) ui.note("Показаны первые 220 — уточните поиск.");
                 } else {
                     if (ui.button(ui.row(16), "Обновить список", false)) ImageStore.reload();
-                    ui.note("Положите PNG/JPG в папку config/nodevinafk/images/ — картинка уменьшится до 16×16 пикселей.");
+                    ui.note("Положите PNG/JPG в папку config/nodevinafk/images/ — картинка рисуется плавно, пикселизацию можно включить в настройках элемента.");
                     List<String> files = ImageStore.files();
                     if (files.isEmpty()) ui.note("Папка пока пуста.");
                     for (String f : files) {

@@ -4,7 +4,6 @@ import dev.nodevin.afk.config.ConfigManager;
 import dev.nodevin.afk.config.Settings.StudioCfg;
 import dev.nodevin.afk.config.Settings.Widget;
 import dev.nodevin.afk.gui.components.Ui.R;
-import dev.nodevin.afk.util.OverlayInput;
 import dev.nodevin.afk.util.StudioActions;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.client.gui.screen.Screen;
@@ -53,7 +52,14 @@ public class AfkWindowScreen extends UiScreen {
                 case "SLIDER" -> {
                     boolean drag = ui.dragging(r, ("sl" + w.id).hashCode());
                     boolean tap = ui.tapped(r);
-                    if (drag || tap) OverlayInput.setFromMouse(w, ox, mx);
+                    if (drag || tap) StudioActions.setFromMouse(w, ox, mx);
+                }
+                case "GAME" -> {
+                    var gm = dev.nodevin.afk.games.Games.byTarget(w.target);
+                    int[] hd = gm == null ? null : ui.holdAt(r, 450);
+                    if (hd != null) gm.longPress(hd[0] - r.x, hd[1] - r.y, r.w, r.h);
+                    int[] t = gm == null ? null : ui.tapAt(r);
+                    if (t != null) gm.click(t[0] - r.x, t[1] - r.y, r.w, r.h);
                 }
                 default -> {
                 }

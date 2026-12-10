@@ -36,6 +36,22 @@ public final class WindowView {
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
+    private static void outline(DrawContext g, int x, int y, int w, int h, int r, int color) {
+        int rd = Math.max(0, Math.min(r, Math.min(w, h) / 2 - 1));
+        g.fill(x + rd, y, x + w - rd, y + 1, color);
+        g.fill(x + rd, y + h - 1, x + w - rd, y + h, color);
+        g.fill(x, y + rd, x + 1, y + h - rd, color);
+        g.fill(x + w - 1, y + rd, x + w, y + h - rd, color);
+        for (int i = 0; i < rd; i++) {
+            double dy = rd - i - 0.5;
+            int inset = rd - (int) Math.round(Math.sqrt(rd * (double) rd - dy * dy));
+            g.fill(x + inset, y + i, x + inset + 1, y + i + 1, color);
+            g.fill(x + w - inset - 1, y + i, x + w - inset, y + i + 1, color);
+            g.fill(x + inset, y + h - 1 - i, x + inset + 1, y + h - i, color);
+            g.fill(x + w - inset - 1, y + h - 1 - i, x + w - inset, y + h - i, color);
+        }
+    }
+
     private static int mix(int a, int b, float t) {
         int r = 0;
         for (int s = 24; s >= 0; s -= 8) {
@@ -86,16 +102,10 @@ public final class WindowView {
                 g.fill(x + 1, y + h - 2, x + w - 1, y + h - 1, 0x66000000);
                 g.fill(x + w - 2, y + 1, x + w - 1, y + h - 1, 0x66000000);
             }
-            default -> { // GLASS: прозрачное «жидкое стекло» без фона
-                rr(g, x, y, w, h, r, base);                           // тонировка
-                rr(g, x, y, w, h, r, 0x16FFFFFF);                     // светлый слой
-                ring(g, x, y, w, h, 0x4CFFFFFF);                      // кромка
-                if (w > 2 * r + 4) {
-                    g.fillGradient(x + r, y + 2, x + w - r, y + Math.max(6, h / 3), 0x38FFFFFF, 0x00FFFFFF); // блик
-                    g.fill(x + r, y + 1, x + w - r, y + 2, 0x90FFFFFF);                                       // световая кромка
-                    g.fillGradient(x + r, y + h - Math.max(6, h / 4), x + w - r, y + h - 2, 0x00000000,
-                            (0x22 << 24) | (ac & 0xFFFFFF));                                                  // свечение акцента
-                }
+            default -> { // GLASS: матовое стекло — тонировка (цвет и прозрачность настраиваются) и лёгкая дымка
+                rr(g, x, y, w, h, r, base);
+                rr(g, x, y, w, h, r, 0x14FFFFFF);
+                outline(g, x, y, w, h, r, 0x50FFFFFF);
             }
         }
     }
@@ -108,7 +118,7 @@ public final class WindowView {
         }
         for (Widget w : c.widgets) {
             boolean hover = mx >= ox + w.x && my >= oy + w.y && mx < ox + w.x + w.w && my < oy + w.y + w.h;
-            drawWidget(g, tr, c, w, ox + w.x, oy + w.y, hover, editing);
+            drawWidget(g, tr, c, w, ox + w.x, oy + w.y, hover, editing, mx, my);
             if (editing && w.id.equals(selectedId)) {
                 ring(g, ox + w.x - 1, oy + w.y - 1, w.w + 2, w.h + 2, 0xFFFFFFFF);
                 g.fill(ox + w.x + w.w - 3, oy + w.y + w.h - 3, ox + w.x + w.w + 2, oy + w.y + w.h + 2, 0xFFFFFFFF);
@@ -118,9 +128,9 @@ public final class WindowView {
 
     // ------------------------------------------------------------------ элементы
 
-    private static void drawWidget(DrawContext g, TextRenderer tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing) {
+    private static void drawWidget(DrawContext g, TextRenderer tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing, int mx, int my) {
         int ac = accentOf(c, w);
-        boolean broken = !editing && !w.type.equals("TEXT") && !w.type.equals("IMAGE") && !w.type.equals("LINE")
+        boolean broken = !editing && !w.type.equals("TEXT") && !w.type.equals("IMAGE") && !w.type.equals("LINE") && !w.type.equals("GAME")
                 && !StudioActions.valid(w);
         switch (w.type) {
             case "SWITCH" -> {
@@ -177,8 +187,12 @@ public final class WindowView {
                 g.drawText(tr, t, tx, y + Math.max(0, (w.h - 8) / 2), col, true);
             }
             case "IMAGE" -> {
-                int size = Math.min(w.w, w.h);
-                StudioRenderer.drawIcon(g, x + (w.w - size) / 2, y + (w.h - size) / 2, w.icon, size);
+                StudioRenderer.drawImage(g, x, y, w.w, w.h, w.icon, w.pixel);
+            }
+            case "GAME" -> {
+                var gm = dev.nodevin.afk.games.Games.byTarget(w.target);
+                if (gm == null) g.drawText(tr, "Игра не выбрана", x + 2, y + 2, 0xFF8A8A92, true);
+                else gm.render(g, tr, x, y, w.w, w.h, mx, my);
             }
             case "LINE" -> {
                 int col = w.color >= 0 ? (0xFF000000 | w.color) : 0x55FFFFFF;

@@ -23,7 +23,6 @@ public final class Hud {
     private static void render(DrawContext g) {
         MinecraftClient mc = MinecraftClient.getInstance();
         if (mc.options.hudHidden || mc.player == null) return;
-        drawStudio(g, mc);
         if (!ConfigManager.get().hud) return;
         List<String> lines = new ArrayList<>();
         for (Module m : ModuleManager.all()) if (m.isEnabled()) lines.add(m.name);
@@ -39,14 +38,6 @@ public final class Hud {
             draw(g, mc, l, right, w, y, 0xFFFFFFFF);
             y += lh;
         }
-    }
-
-    private static void drawStudio(DrawContext g, MinecraftClient mc) {
-        var sc = ConfigManager.get().studio;
-        if (!sc.overlay || OverlayInput.ownScreen(mc)) return;
-        int[] o = OverlayInput.origin(mc, sc);
-        int[] m = mc.currentScreen != null || sc.mobileTap ? OverlayInput.guiMouse(mc) : new int[]{-1, -1};
-        dev.nodevin.afk.gui.WindowView.draw(g, mc.textRenderer, sc, o[0], o[1], m[0], m[1], null, false);
     }
 
     private static void draw(DrawContext g, MinecraftClient mc, String s, boolean right, int w, int y, int color) {

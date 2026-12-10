@@ -1,0 +1,103 @@
+package dev.nodevin.afk.games;
+
+import net.minecraft.client.font.TextRenderer;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.item.Items;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Random;
+
+/** Реакция: дождитесь зелёного и нажмите как можно быстрее. */
+public final class Reaction extends Game {
+    private static final int IDLE = 0, WAIT = 1, GO = 2, RESULT = 3, EARLY = 4;
+
+    private final Random rng = new Random();
+    private int state = IDLE;
+    private long goAt, lastMs;
+
+    public Reaction() {
+        super("reaction", "Реакция", Items.CLOCK, 150, 110);
+    }
+
+    @Override
+    public void tick() {
+        if (state == WAIT && System.currentTimeMillis() >= goAt) state = GO;
+    }
+
+    @Override
+    protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
+        tick();
+        int color;
+        String l1, l2 = "";
+        switch (state) {
+            case WAIT -> {
+                color = 0xFFB3363A;
+                l1 = "Ждите зелёного…";
+            }
+            case GO -> {
+                color = 0xFF2E9E5B;
+                l1 = "ЖМИТЕ!";
+            }
+            case RESULT -> {
+                color = 0xFF2A4D8F;
+                l1 = lastMs + " мс";
+                l2 = "Нажмите, чтобы ещё раз";
+            }
+            case EARLY -> {
+                color = 0xFF8A5A14;
+                l1 = "Слишком рано!";
+                l2 = "Нажмите, чтобы ещё раз";
+            }
+            default -> {
+                color = 0xFF2A4D8F;
+                l1 = "Проверка реакции";
+                l2 = "Нажмите, чтобы начать";
+            }
+        }
+        rect(g, x + 3, y + 3, w - 6, h - 6, color);
+        textC(g, tr, l1, x + 3, y + h / 2 - 8, w - 6, 0xFFFFFFFF);
+        if (!l2.isEmpty()) textC(g, tr, l2, x + 3, y + h / 2 + 4, w - 6, 0xFFDDE6FF);
+    }
+
+    @Override
+    public void click(int lx, int ly, int w, int h) {
+        long now = System.currentTimeMillis();
+        switch (state) {
+            case WAIT -> {
+                if (now >= goAt) { // зелёный уже загорелся, но кадр ещё не обновился
+                    state = GO;
+                    click(lx, ly, w, h);
+                    return;
+                }
+                state = EARLY;
+                GameStore.add(id, "early", 1);
+            }
+            case GO -> {
+                lastMs = Math.max(1, now - goAt);
+                state = RESULT;
+                GameStore.add(id, "attempts", 1);
+                GameStore.add(id, "sum", lastMs);
+                GameStore.minPositive(id, "best", lastMs);
+            }
+            default -> {
+                state = WAIT;
+                goAt = now + 1500 + rng.nextInt(3000);
+            }
+        }
+    }
+
+    @Override
+    public List<String> statLines() {
+        List<String> out = new ArrayList<>();
+        long n = GameStore.get(id, "attempts"), best = GameStore.get(id, "best");
+        out.add("Попыток: " + n + "   Фальстартов: " + GameStore.get(id, "early"));
+        out.add("Лучшее: " + (best > 0 ? best + " мс" : "—") + "   Среднее: " + (n > 0 ? GameStore.get(id, "sum") / n + " мс" : "—"));
+        return out;
+    }
+
+    @Override
+    protected void onReset() {
+        state = IDLE;
+    }
+}

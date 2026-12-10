@@ -11,6 +11,9 @@ public class Settings {
     public int configVersion = VERSION;
     public String theme = "MINIMALISM";
     public int accent = 0xE5484D;
+    /** Матовое стекло: непрозрачность тонировки (0–255) и её цвет. */
+    public int glassAlpha = 150;
+    public int glassColor = 0x1A2236;
     public boolean notifications = true;
 
     public AttackCfg attack = new AttackCfg();
@@ -97,6 +100,7 @@ public class Settings {
         public boolean autoSwitch = false;      // брать лучшее оружие из хотбара
         public int pauseBelowHearts = 0;        // 0 = выкл
         public LinkedHashSet<String> friends = new LinkedHashSet<>(); // ники игроков, которых не бьём
+        public boolean onlyCrosshair = true;    // бить только цель под прицелом (перекрестие)
         public boolean aim = false;             // наводиться на цель
         public float aimSpeed = 12f;            // градусов за тик
         public CategoryCfg hostile = new CategoryCfg(true, false);
@@ -191,11 +195,6 @@ public class Settings {
         public float archerRange = 30f;
         public float archerAngle = 20f;          // конус прицеливания, градусы
         public boolean archerNeedSight = true;
-        public boolean melee = true;
-        public float meleeRange = 3.5f;
-        public boolean meleeOnlyRecharging = true; // при автоатаке — только пока оружие перезаряжается
-        public boolean meleePlayers = false;       // игроки с оружием в руке
-        public boolean meleeFacing = false;        // моб должен смотреть на вас
         // поведение
         public boolean onlyFrontal = true;       // поднимать, только если угроза спереди
         public boolean faceThreat = false;       // плавно поворачиваться к угрозе
@@ -238,6 +237,7 @@ public class Settings {
         public String icon = "";         // id предмета или img:файл.png (необязательно)
         public int color = -1;           // -1 = цвет акцента окна
         public String align = "LEFT";    // для TEXT: LEFT CENTER RIGHT
+        public int pixel = 0;            // для IMAGE: 0 = плавно, 2–16 = пикселизация (размер клетки)
     }
 
     public static class StudioCfg {
@@ -249,11 +249,6 @@ public class Settings {
         public int bgColor = 0x0B1224;
         public int accent = 0xE5484D;
         public int radius = 6;
-        // плашка в игре
-        public boolean overlay = false;
-        public int posX = 100;           // % свободного места по горизонтали
-        public int posY = 40;
-        public boolean mobileTap = false; // с телефона: нажатие по плашке прямо в игре
         public List<AfkBlock> blocks = new ArrayList<>();
         public List<Widget> widgets = new ArrayList<>();
 
@@ -302,6 +297,8 @@ public class Settings {
     public void sanitize() {
         if (theme == null) theme = "MINIMALISM";
         accent &= 0xFFFFFF;
+        glassAlpha = clamp(glassAlpha, 0, 255);
+        glassColor &= 0xFFFFFF;
         if (attack == null) attack = new AttackCfg();
         if (chat == null) chat = new ChatCfg();
         if (food == null) food = new FoodCfg();
@@ -324,8 +321,6 @@ public class Settings {
         studio.height = clamp(studio.height, 40, 300);
         studio.bgAlpha = clamp(studio.bgAlpha, 0, 255);
         studio.radius = clamp(studio.radius, 0, 10);
-        studio.posX = clamp(studio.posX, 0, 100);
-        studio.posY = clamp(studio.posY, 0, 100);
         for (Widget wd : studio.widgets) {
             if (wd.id == null) wd.id = java.util.UUID.randomUUID().toString().substring(0, 8);
             if (wd.type == null) wd.type = "TEXT";
@@ -333,6 +328,7 @@ public class Settings {
             if (wd.target == null) wd.target = "";
             if (wd.icon == null) wd.icon = "";
             if (wd.align == null) wd.align = "LEFT";
+            wd.pixel = wd.pixel <= 0 ? 0 : clamp(wd.pixel, 2, 16);
             wd.w = clamp(wd.w, 8, 400);
             wd.h = clamp(wd.h, 4, 120);
         }
@@ -357,7 +353,6 @@ public class Settings {
         hudCorner = clamp(hudCorner, 0, 3);
         click.intervalMs = clamp(click.intervalMs, 50, 60_000);
         fish.castDelayMs = clamp(fish.castDelayMs, 200, 10_000);
-        shield.meleeRange = clamp(shield.meleeRange, 1.5f, 6f);
         shield.holdTicks = clamp(shield.holdTicks, 2, 40);
         safety.lowHealthHearts = clamp(safety.lowHealthHearts, 0, 10);
         safety.playerRadius = clamp(safety.playerRadius, 0, 64);

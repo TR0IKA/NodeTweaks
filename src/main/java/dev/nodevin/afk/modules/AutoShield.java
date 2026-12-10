@@ -8,8 +8,6 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
 import net.minecraft.entity.projectile.PersistentProjectileEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -21,7 +19,7 @@ import net.minecraft.util.math.Vec3d;
 /**
  * Умный щит. Поднимается только при реальной угрозе и опускается, когда вы бьёте.
  *
- * Угрозы: летящий снаряд (траектория на N тиков вперёд), лучник/арбалетчик, целящийся в вас, враг вплотную.
+ * Угрозы: летящий снаряд (траектория на N тиков вперёд), лучник/арбалетчик, целящийся в вас.
  * Щит прикрывает только спереди, поэтому по умолчанию угрозы сзади игнорируются (или мод разворачивает вас к ним).
  */
 public final class AutoShield extends Module {
@@ -32,7 +30,7 @@ public final class AutoShield extends Module {
     private int raisedAt = -1000;
     private int suppress;
     private boolean pressed;
-    private boolean ranged, melee;
+    private boolean ranged;
     private Vec3d faceDir;
 
     public AutoShield() {
@@ -99,16 +97,16 @@ public final class AutoShield extends Module {
 
         scan(mc, p, c);
         if (ranged) lastRanged = ticks;
-        boolean want = ranged || melee || ticks - lastRanged <= c.holdTicks;
+        boolean want = ranged || ticks - lastRanged <= c.holdTicks;
 
-        if (want && (ranged || melee) && faceDir != null && c.faceThreat) face(p, faceDir);
+        if (want && ranged && faceDir != null && c.faceThreat) face(p, faceDir);
 
         if (want && suppress == 0) {
             if (!pressed) {
                 pressed = true;
                 raisedAt = ticks;
                 Stats.shields++;
-                Stats.logThrottled("shield", ranged ? "Щит: летит снаряд / лучник целится" : "Щит: враг вплотную", 3000);
+                Stats.logThrottled("shield", "Щит: летит снаряд / лучник целится", 3000);
             }
             mc.options.useKey.setPressed(true);
         } else if (pressed && (suppress > 0 || ticks - raisedAt >= c.minRaiseTicks)) {
@@ -118,14 +116,13 @@ public final class AutoShield extends Module {
 
     // ------------------------------------------------------------------ угрозы
 
-    private void register(ClientPlayerEntity p, ShieldCfg c, boolean isRanged, Vec3d dir) {
+    private void register(ClientPlayerEntity p, ShieldCfg c, Vec3d dir) {
         boolean front = frontal(p, dir);
         if (!front) {
             if (c.faceThreat) faceDir = dir;
             else if (c.onlyFrontal) return;
         }
-        if (isRanged) ranged = true;
-        else melee = true;
+        ranged = true;
     }
 
     private static boolean frontal(ClientPlayerEntity p, Vec3d dir) {
@@ -144,14 +141,10 @@ public final class AutoShield extends Module {
 
     private void scan(MinecraftClient mc, ClientPlayerEntity p, ShieldCfg c) {
         ranged = false;
-        melee = false;
         faceDir = null;
         Vec3d center = p.getBoundingBox().getCenter();
         Vec3d eye = p.getEyePos();
-        double meleeSq = (double) c.meleeRange * c.meleeRange;
         double farSq = Math.max(c.archerRange, 34f) * Math.max(c.archerRange, 34f);
-        boolean cooling = p.getAttackCooldownProgress(0f) < 0.9f;
-        boolean attackOn = on("autoattack");
         double cosArcher = Math.cos(Math.toRadians(c.archerAngle));
 
         for (Entity e : mc.world.getEntities()) {
@@ -172,7 +165,7 @@ public final class AutoShield extends Module {
                 if (t < 0 || t > c.predictTicks) continue;
                 Vec3d closest = pos.add(v.multiply(t));
                 if (closest.squaredDistanceTo(center) < (double) c.hitRadius * c.hitRadius) {
-                    register(p, c, true, new Vec3d(pos.x - p.getX(), 0, pos.z - p.getZ()));
+                    register(p, c, new Vec3d(pos.x - p.getX(), 0, pos.z - p.getZ()));
                 }
             } else if (e instanceof LivingEntity le) {
                 Vec3d dir = new Vec3d(le.getX() - p.getX(), 0, le.getZ() - p.getZ());
@@ -181,17 +174,8 @@ public final class AutoShield extends Module {
                     Vec3d look = le.getRotationVec(1.0f).normalize();
                     Vec3d to = eye.subtract(le.getEyePos()).normalize();
                     if (look.dotProduct(to) > cosArcher && (!c.archerNeedSight || p.canSee(le))) {
-                        register(p, c, true, dir);
+                        register(p, c, dir);
                     }
-                }
-                if (c.melee && dSq <= meleeSq && (!attackOn || !c.meleeOnlyRecharging || cooling)) {
-                    boolean threat = le instanceof Monster
-                            || (c.meleePlayers && le instanceof PlayerEntity && Gear.isWeapon(le.getMainHandStack()));
-                    if (threat && c.meleeFacing) {
-                        Vec3d look = le.getRotationVec(1.0f).normalize();
-                        threat = look.dotProduct(eye.subtract(le.getEyePos()).normalize()) > 0.5;
-                    }
-                    if (threat) register(p, c, false, dir);
                 }
             }
         }

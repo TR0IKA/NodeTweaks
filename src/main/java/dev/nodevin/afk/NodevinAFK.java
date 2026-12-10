@@ -20,16 +20,21 @@ public class NodevinAFK implements ClientModInitializer {
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("dev");
         ConfigManager.load();
         dev.nodevin.afk.util.ImageStore.init();
+        dev.nodevin.afk.games.GameStore.load();
         ModuleManager.init();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 KeybindManager.tick(client);
                 ModuleManager.tick(client);
-                dev.nodevin.afk.util.OverlayInput.tick(client);
+                dev.nodevin.afk.games.GameStore.tick();
                 ConfigManager.tickSave();
             } catch (Throwable t) {
                 LOG.error("Ошибка в тике Nodevin AFK", t);
             }
+        });
+        net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
+            dev.nodevin.afk.games.GameStore.saveNow();
+            ConfigManager.saveNow();
         });
         dev.nodevin.afk.util.Hud.register();
         // автоответ: входящие сообщения чата и системные сообщения

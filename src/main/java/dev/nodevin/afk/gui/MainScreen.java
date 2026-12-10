@@ -24,6 +24,7 @@ public class MainScreen extends Screen {
         FOOD("Питание", Items.COOKED_BEEF),
         MOVE("Движение", Items.LEATHER_BOOTS),
         FARM("Фарм", Items.FISHING_ROD),
+        GAMES("Игры", Items.JUKEBOX),
         CHAT("Чат", Items.WRITABLE_BOOK),
         ANTIAFK("Anti-AFK", Items.CLOCK),
         KEYS("Клавиши", Items.TRIPWIRE_HOOK),
@@ -54,6 +55,8 @@ public class MainScreen extends Screen {
     long flashUntil;
     String confirmDelete;
     String hexBuf;
+    String glassHexBuf;
+    int gameIdx;
 
     public MainScreen(Screen parent) {
         this(parent, Page.HOME);
@@ -99,6 +102,7 @@ public class MainScreen extends Screen {
     @Override
     public void removed() {
         ConfigManager.saveNow();
+        dev.nodevin.afk.games.GameStore.saveNow();
     }
 
     @Override
@@ -164,6 +168,7 @@ public class MainScreen extends Screen {
             case FARM -> Pages2.farm(ui, this);
             case MOVE -> Pages2.move(ui, this);
             case ANTIAFK -> Pages2.antiafk(ui, this);
+            case GAMES -> PagesGames.games(ui, this);
             case LOG -> Pages.log(ui, this);
             case KEYS -> Pages.keys(ui, this);
             case PROFILES -> Pages.profiles(ui, this);

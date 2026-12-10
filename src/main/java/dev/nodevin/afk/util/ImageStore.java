@@ -4,6 +4,7 @@ import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.client.gui.DrawContext;
 
 import javax.imageio.ImageIO;
+import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -12,13 +13,28 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /**
- * Собственные картинки для блоков Anti-AFK: положите PNG/JPG в config/nodevinafk/images/.
- * Картинка уменьшается до 16×16 и рисуется пикселями — без работы с текстурами игры.
+ * Собственные картинки: положите PNG/JPG/GIF в config/nodevinafk/images/.
+ * Картинка рисуется без текстур игры — сеткой цветных клеток. По умолчанию клетка = 1 пиксель интерфейса
+ * (картинка выглядит плавно, без пикселизации). Пикселизация — отдельная функция: параметр pixel задаёт размер клетки.
  */
 public final class ImageStore {
-    public static final int SIZE = 16;
-    private static final Map<String, int[]> CACHE = new HashMap<>();
-    private static final int[] NONE = new int[0];
+    /** Больше этого числа клеток по длинной стороне не строим — иначе рисование слишком тяжёлое. */
+    private static final int MAX_CELLS = 160;
+    private static final int MAX_SRC = 512;
+
+    private static final class Src {
+        int w, h;
+        int[] argb;
+    }
+
+    private static final class Grid {
+        int cols, rows, cell, dw, dh, offX, offY;
+        int[] px;
+    }
+
+    private static final Map<String, Src> SRC = new HashMap<>();
+    private static final Map<String, Grid> GRID = new HashMap<>();
+    private static final Src NO_SRC = new Src();
 
     private ImageStore() {}
 
@@ -47,58 +63,129 @@ public final class ImageStore {
     }
 
     public static void reload() {
-        CACHE.clear();
+        SRC.clear();
+        GRID.clear();
     }
 
-    private static int[] load(String name) {
+    private static Src source(String name) {
+        Src cached = SRC.get(name);
+        if (cached != null) return cached;
+        Src s = loadSource(name);
+        SRC.put(name, s);
+        return s;
+    }
+
+    private static Src loadSource(String name) {
         try {
             BufferedImage img = ImageIO.read(dir().resolve(name).toFile());
-            if (img == null) return NONE;
+            if (img == null) return NO_SRC;
             int w = img.getWidth(), h = img.getHeight();
-            int side = Math.min(w, h), ox = (w - side) / 2, oy = (h - side) / 2;
-            int[] out = new int[SIZE * SIZE];
-            for (int dy = 0; dy < SIZE; dy++) {
-                for (int dx = 0; dx < SIZE; dx++) {
-                    int x0 = ox + dx * side / SIZE, x1 = Math.max(x0 + 1, ox + (dx + 1) * side / SIZE);
-                    int y0 = oy + dy * side / SIZE, y1 = Math.max(y0 + 1, oy + (dy + 1) * side / SIZE);
-                    long a = 0, r = 0, g = 0, b = 0;
-                    int n = 0;
-                    for (int y = y0; y < y1 && y < h; y++)
-                        for (int x = x0; x < x1 && x < w; x++) {
-                            int px = img.getRGB(x, y);
-                            int al = px >>> 24;
-                            a += al;
-                            r += ((px >> 16) & 255) * al;
-                            g += ((px >> 8) & 255) * al;
-                            b += (px & 255) * al;
-                            n++;
-                        }
-                    if (n == 0 || a == 0) {
-                        out[dy * SIZE + dx] = 0;
-                        continue;
-                    }
-                    int ar = (int) (a / n);
-                    out[dy * SIZE + dx] = (ar << 24) | ((int) (r / a) << 16) | ((int) (g / a) << 8) | (int) (b / a);
-                }
+            if (Math.max(w, h) > MAX_SRC) {
+                double k = MAX_SRC / (double) Math.max(w, h);
+                int nw = Math.max(1, (int) Math.round(w * k)), nh = Math.max(1, (int) Math.round(h * k));
+                BufferedImage small = new BufferedImage(nw, nh, BufferedImage.TYPE_INT_ARGB);
+                java.awt.Graphics2D g2 = small.createGraphics();
+                g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+                g2.drawImage(img, 0, 0, nw, nh, null);
+                g2.dispose();
+                img = small;
+                w = nw;
+                h = nh;
             }
-            return out;
+            Src s = new Src();
+            s.w = w;
+            s.h = h;
+            s.argb = img.getRGB(0, 0, w, h, null, 0, w);
+            return s;
         } catch (Throwable t) {
-            return NONE; // нет ImageIO в этой Java или файл битый
+            return NO_SRC; // нет ImageIO в этой Java или файл битый
         }
     }
 
-    /** Рисует картинку size×size пикселей (кратно 16 выглядит лучше). Возвращает false, если не удалось. */
-    public static boolean draw(DrawContext g, int x, int y, String name, int size) {
-        int[] px = CACHE.computeIfAbsent(name, ImageStore::load);
-        if (px.length == 0) return false;
-        for (int j = 0; j < SIZE; j++)
-            for (int i = 0; i < SIZE; i++) {
-                int c = px[j * SIZE + i];
-                if ((c >>> 24) < 16) continue;
-                int x1 = x + i * size / SIZE, x2 = x + (i + 1) * size / SIZE;
-                int y1 = y + j * size / SIZE, y2 = y + (j + 1) * size / SIZE;
-                g.fill(x1, y1, Math.max(x2, x1 + 1), Math.max(y2, y1 + 1), c);
+    private static Grid grid(String name, int w, int h, int pixel) {
+        String key = name + "|" + w + "x" + h + "|" + pixel;
+        Grid cached = GRID.get(key);
+        if (cached != null) return cached;
+        if (GRID.size() > 40) GRID.clear();
+        Grid g = buildGrid(source(name), w, h, pixel);
+        GRID.put(key, g);
+        return g;
+    }
+
+    private static Grid buildGrid(Src s, int w, int h, int pixel) {
+        Grid g = new Grid();
+        g.px = new int[0];
+        if (s.argb == null || s.w <= 0 || s.h <= 0 || w < 1 || h < 1) return g;
+        double scale = Math.min(w / (double) s.w, h / (double) s.h);
+        int dw = Math.max(1, (int) Math.round(s.w * scale)), dh = Math.max(1, (int) Math.round(s.h * scale));
+        int cell = Math.max(Math.max(1, pixel), (Math.max(dw, dh) + MAX_CELLS - 1) / MAX_CELLS);
+        int cols = (dw + cell - 1) / cell, rows = (dh + cell - 1) / cell;
+        int[] out = new int[cols * rows];
+        for (int j = 0; j < rows; j++) {
+            int y0 = j * cell * s.h / dh, y1 = Math.max(y0 + 1, Math.min(s.h, (j + 1) * cell * s.h / dh));
+            for (int i = 0; i < cols; i++) {
+                int x0 = i * cell * s.w / dw, x1 = Math.max(x0 + 1, Math.min(s.w, (i + 1) * cell * s.w / dw));
+                long a = 0, r = 0, gr = 0, b = 0;
+                int n = 0;
+                for (int y = y0; y < y1 && y < s.h; y++) {
+                    for (int x = x0; x < x1 && x < s.w; x++) {
+                        int p = s.argb[y * s.w + x];
+                        int al = p >>> 24;
+                        a += al;
+                        r += ((p >> 16) & 255) * al;
+                        gr += ((p >> 8) & 255) * al;
+                        b += (p & 255) * al;
+                        n++;
+                    }
+                }
+                if (n == 0 || a == 0) continue; // 0 = прозрачно
+                int ar = (int) (a / n);
+                int c = (ar << 24) | ((int) (r / a) << 16) | ((int) (gr / a) << 8) | (int) (b / a);
+                if (cell == 1) c &= 0xFFF8F8F8; // чуть слитнее цвета — меньше вызовов рисования, на глаз незаметно
+                out[j * cols + i] = c;
             }
+        }
+        g.cols = cols;
+        g.rows = rows;
+        g.cell = cell;
+        g.dw = dw;
+        g.dh = dh;
+        g.offX = (w - dw) / 2;
+        g.offY = (h - dh) / 2;
+        g.px = out;
+        return g;
+    }
+
+    /**
+     * Рисует картинку в прямоугольник w×h с сохранением пропорций.
+     * pixel = 0 — плавно, pixel ≥ 2 — пикселизация с клеткой pixel×pixel.
+     * Возвращает false, если картинку прочитать не удалось.
+     */
+    public static boolean drawFit(DrawContext g, int x, int y, int w, int h, String name, int pixel) {
+        Grid gr = grid(name, w, h, pixel);
+        if (gr.px.length == 0) return false;
+        int ox = x + gr.offX, oy = y + gr.offY;
+        for (int j = 0; j < gr.rows; j++) {
+            int y1 = oy + j * gr.cell;
+            int y2 = Math.min(oy + gr.dh, y1 + gr.cell);
+            int i = 0;
+            while (i < gr.cols) {
+                int c = gr.px[j * gr.cols + i];
+                int k = i + 1;
+                while (k < gr.cols && gr.px[j * gr.cols + k] == c) k++;
+                if ((c >>> 24) >= 16) {
+                    int x1 = ox + i * gr.cell;
+                    int x2 = Math.min(ox + gr.dw, ox + k * gr.cell);
+                    g.fill(x1, y1, x2, y2, c);
+                }
+                i = k;
+            }
+        }
         return true;
+    }
+
+    /** Квадратная иконка size×size (плавно). */
+    public static boolean draw(DrawContext g, int x, int y, String name, int size) {
+        return drawFit(g, x, y, size, size, name, 0);
     }
 }

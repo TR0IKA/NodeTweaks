@@ -35,6 +35,7 @@ public final class StudioActions {
         if (t.startsWith("module:")) return ModuleManager.get(t.substring(7)) != null;
         if (t.startsWith("block:")) return block(t.substring(6)) != null;
         if (t.startsWith("setting:") || t.startsWith("blockint:")) return SettingsRegistry.find(t) != null;
+        if (t.startsWith("game:")) return dev.nodevin.afk.games.Games.byTarget(t) != null;
         return t.startsWith("action:");
     }
 
@@ -112,6 +113,10 @@ public final class StudioActions {
             SettingsRegistry.Entry e = SettingsRegistry.find(t);
             return e == null ? "(нет настройки)" : e.label;
         }
+        if (t.startsWith("game:")) {
+            var gm = dev.nodevin.afk.games.Games.byTarget(t);
+            return gm == null ? "(нет игры)" : "Игра: " + gm.name;
+        }
         return switch (t) {
             case "action:panic" -> "Аварийная остановка";
             case "action:preset" -> "Запустить пресет";
@@ -120,5 +125,13 @@ public final class StudioActions {
             case "action:close" -> "Закрыть окно";
             default -> t;
         };
+    }
+
+    /** Ползунок окна: задать значение по положению мыши. */
+    public static void setFromMouse(Widget w, int ox, int mouseX) {
+        SettingsRegistry.Entry e = SettingsRegistry.find(w.target);
+        if (e == null) return;
+        float t = Math.max(0f, Math.min(1f, (mouseX - (ox + w.x)) / (float) w.w));
+        set(w, e.min + t * (e.max - e.min));
     }
 }

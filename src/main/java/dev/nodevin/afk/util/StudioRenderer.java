@@ -16,4 +16,16 @@ public final class StudioRenderer {
         net.minecraft.item.ItemStack s = ItemCatalog.stack(icon);
         if (!s.isEmpty()) g.drawItem(s, x + (size - 16) / 2, y + (size - 16) / 2);
     }
+
+    /** Картинка элемента «Картинка»: вписывается в w×h; pixel ≥ 2 включает пикселизацию. Предмет Minecraft — по центру. */
+    public static void drawImage(DrawContext g, int x, int y, int w, int h, String icon, int pixel) {
+        if (icon == null || icon.isEmpty()) return;
+        if (icon.startsWith("img:")) {
+            if (ImageStore.drawFit(g, x, y, w, h, icon.substring(4), pixel)) return;
+            g.fill(x, y, x + w, y + h, 0x66FFFFFF);
+            return;
+        }
+        int size = Math.min(w, h);
+        drawIcon(g, x + (w - size) / 2, y + (h - size) / 2, icon, size);
+    }
 }

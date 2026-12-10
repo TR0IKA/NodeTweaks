@@ -4,7 +4,7 @@ import dev.nodevin.afk.config.ConfigManager;
 
 public final class ThemeManager {
     public enum Kind {
-        MINIMALISM("Minimalism"), GLASS("Liquid Glass"), MINECRAFT("Minecraft");
+        MINIMALISM("Minimalism"), GLASS("Матовое стекло"), MINECRAFT("Minecraft");
         public final String title;
 
         Kind(String t) {
@@ -46,6 +46,14 @@ public final class ThemeManager {
         return lum > 150 ? 0xFF101012 : 0xFFFFFFFF;
     }
 
+    /** Тонировка матового стекла: цвет и непрозрачность из настроек. */
+    public static int glassTint() {
+        var c = ConfigManager.get();
+        return ((c.glassAlpha & 255) << 24) | (c.glassColor & 0xFFFFFF);
+    }
+
+    public static final int[] GLASS_COLORS = {0x1A2236, 0x000000, 0x2B2B30, 0x10281E, 0x2A1214, 0x2A1A40, 0x0F2A3A, 0xE8EEF8};
+
     public static int panel() {
         return switch (kind()) {
             case MINIMALISM -> 0xFF141416;
@@ -65,7 +73,7 @@ public final class ThemeManager {
     public static int field() {
         return switch (kind()) {
             case MINIMALISM -> 0xFF0E0E10;
-            case GLASS -> 0x40000000;
+            case GLASS -> 0x50000000;
             case MINECRAFT -> 0xFF101010;
         };
     }
@@ -97,7 +105,7 @@ public final class ThemeManager {
     public static int radius() {
         return switch (kind()) {
             case MINIMALISM -> 3;
-            case GLASS -> 8;
+            case GLASS -> 6;
             case MINECRAFT -> 0;
         };
     }

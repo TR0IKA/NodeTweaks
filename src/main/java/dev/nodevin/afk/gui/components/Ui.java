@@ -66,6 +66,8 @@ public final class Ui {
 
     private boolean pendingClick, moved, autoFocus;
     private int clickX, clickY, pressX, pressY;
+    private long pressTime;
+    private boolean holdFired;
     private int activeId, focusId, idc;
     private double scrollAcc;
     private String dragScroll;
@@ -117,6 +119,8 @@ public final class Ui {
         moved = false;
         pressX = x;
         pressY = y;
+        pressTime = System.currentTimeMillis();
+        holdFired = false;
         activeId = 0;
     }
 
@@ -125,7 +129,7 @@ public final class Ui {
     }
 
     public void release() {
-        if (down && !moved && activeId == 0) {
+        if (down && !moved && activeId == 0 && !holdFired) {
             pendingClick = true;
             clickX = pressX;
             clickY = pressY;
@@ -180,6 +184,26 @@ public final class Ui {
             return true;
         }
         return false;
+    }
+
+    /** Тап по прямоугольнику с координатами касания {x, y} (потребляет клик) или null. Для игр. */
+    public int[] tapAt(R r) {
+        if (inputEnabled && pendingClick && r.has(clickX, clickY) && clip.has(clickX, clickY)) {
+            pendingClick = false;
+            return new int[]{clickX, clickY};
+        }
+        return null;
+    }
+
+    /** Долгое нажатие (палец не двигался ms миллисекунд) в r: возвращает {x, y} один раз, отпускание после этого тапом не считается. */
+    public int[] holdAt(R r, long ms) {
+        if (inputEnabled && down && !moved && !holdFired && activeId == 0
+                && r.has(pressX, pressY) && clip.has(pressX, pressY)
+                && System.currentTimeMillis() - pressTime >= ms) {
+            holdFired = true;
+            return new int[]{pressX, pressY};
+        }
+        return null;
     }
 
     /** Нажатие, которое началось в r и ещё удерживается (для ползунков). */
@@ -280,7 +304,7 @@ public final class Ui {
         switch (k) {
             case MINIMALISM -> g.fill(0, 0, w, h, 0xFF0A0A0C);
             case GLASS -> {
-                // Liquid Glass: за окном ничего не рисуем — видна игра
+                // Матовое стекло: за окном ничего не рисуем — видна игра
             }
             case MINECRAFT -> {
                 for (int y = 0; y < h; y += 16)
@@ -307,13 +331,21 @@ public final class Ui {
         rrect(r.x - 1, r.y + 2, r.w + 2, r.h + 3, rad, 0x20000000);
     }
 
-    /** Стеклянный блик: светлый градиент в верхней трети + тонкая кромка света. */
-    private void sheen(R r, int rad, int topAlpha) {
-        int inset = Math.max(3, rad);
-        if (r.w > inset * 2 + 2 && r.h > 8) {
-            g.fillGradient(r.x + inset, r.y + 2, r.x2() - inset, r.y + Math.max(5, r.h / 3), (topAlpha << 24) | 0xFFFFFF, 0x00FFFFFF);
-            fill(r.x + inset, r.y + 1, r.w - inset * 2, 1, 0xA0FFFFFF);
-            fill(r.x + inset, r.y2() - 2, r.w - inset * 2, 1, 0x28000000);
+    /** Тонкая контурная линия по краю скруглённого прямоугольника (без заливки внутри). */
+    public void outline(R r, int rad, int color) {
+        if (r.w < 4 || r.h < 4) return;
+        int rd = Math.max(0, Math.min(rad, Math.min(r.w, r.h) / 2 - 1));
+        fill(r.x + rd, r.y, r.w - rd * 2, 1, color);
+        fill(r.x + rd, r.y2() - 1, r.w - rd * 2, 1, color);
+        fill(r.x, r.y + rd, 1, r.h - rd * 2, color);
+        fill(r.x2() - 1, r.y + rd, 1, r.h - rd * 2, color);
+        for (int i = 0; i < rd; i++) {
+            double dy = rd - i - 0.5;
+            int inset = rd - (int) Math.round(Math.sqrt(rd * (double) rd - dy * dy));
+            fill(r.x + inset, r.y + i, 1, 1, color);
+            fill(r.x2() - inset - 1, r.y + i, 1, 1, color);
+            fill(r.x + inset, r.y2() - 1 - i, 1, 1, color);
+            fill(r.x2() - inset - 1, r.y2() - 1 - i, 1, 1, color);
         }
     }
 
@@ -321,11 +353,10 @@ public final class Ui {
         switch (ThemeManager.kind()) {
             case MINIMALISM -> box(r, ThemeManager.panel(), ThemeManager.border(), 3);
             case GLASS -> {
-                rrect(r.x, r.y, r.w, r.h, 8, 0x700A1224);              // тонировка стекла (чтобы читался текст)
-                box(r, 0x1AFFFFFF, 0x66FFFFFF, 8);                      // светлый слой + кромка
-                sheen(r, 8, 0x3C);
-                if (r.h > 24)
-                    g.fillGradient(r.x + 8, r.y2() - Math.max(8, r.h / 4), r.x2() - 8, r.y2() - 3, 0x00000000, argb(ThemeManager.accent(), 0x28));
+                // матовое стекло: тонировка (цвет и прозрачность из настроек) + лёгкая дымка + тонкая кромка
+                rrect(r.x, r.y, r.w, r.h, 6, ThemeManager.glassTint());
+                rrect(r.x, r.y, r.w, r.h, 6, 0x14FFFFFF);
+                outline(r, 6, 0x50FFFFFF);
             }
                         case MINECRAFT -> bevel(r, ThemeManager.panel(), true);
         }
@@ -339,9 +370,8 @@ public final class Ui {
                 if (hover) fill(r.x, r.y + 3, 2, Math.max(0, r.h - 6), ThemeManager.accent());
             }
             case GLASS -> {
-                rrect(r.x, r.y, r.w, r.h, 6, 0x38000000);
-                box(r, hover ? 0x38FFFFFF : 0x1EFFFFFF, hover ? 0x80FFFFFF : 0x55FFFFFF, 6);
-                sheen(r, 6, hover ? 0x34 : 0x22);
+                rrect(r.x, r.y, r.w, r.h, 5, hover ? 0x30FFFFFF : 0x1CFFFFFF);
+                outline(r, 5, hover ? 0x70FFFFFF : 0x3CFFFFFF);
             }
                         case MINECRAFT -> bevel(r, hover ? 0xFF585858 : base, true);
         }
@@ -350,7 +380,11 @@ public final class Ui {
     public void insetBox(R r, boolean focus) {
         int border = focus ? ThemeManager.accent() : ThemeManager.border();
         switch (ThemeManager.kind()) {
-            case MINIMALISM, GLASS -> box(r, ThemeManager.field(), border, ThemeManager.radius());
+            case MINIMALISM -> box(r, ThemeManager.field(), border, ThemeManager.radius());
+            case GLASS -> {
+                rrect(r.x, r.y, r.w, r.h, 4, ThemeManager.field());
+                outline(r, 4, focus ? ThemeManager.accent() : 0x50FFFFFF);
+            }
             case MINECRAFT -> {
                 bevel(r, ThemeManager.field(), false);
                 if (focus) fill(r.x, r.y + r.h - 1, r.w, 1, ThemeManager.accent());
@@ -367,10 +401,9 @@ public final class Ui {
                 box(r, fill, accent ? fill : ThemeManager.border(), ThemeManager.radius());
             }
             case GLASS -> {
-                if (!accent) rrect(r.x, r.y, r.w, r.h, 6, 0x30000000);
-                int fill = accent ? argb(ac, hover ? 0xE0 : 0xC0) : (hover ? 0x44FFFFFF : 0x2CFFFFFF);
-                box(r, fill, accent ? argb(ac, 0xFF) : 0x66FFFFFF, 6);
-                sheen(r, 6, accent ? 0x50 : 0x30);
+                int fill = accent ? argb(ac, hover ? 0xE0 : 0xC0) : (hover ? 0x40FFFFFF : 0x26FFFFFF);
+                rrect(r.x, r.y, r.w, r.h, 5, fill);
+                outline(r, 5, accent ? argb(ac, 0xFF) : 0x55FFFFFF);
             }
                         case MINECRAFT -> bevel(r, accent ? (hover ? 0xFF6CC84A : 0xFF5DB33A) : (hover ? 0xFF7A7AA8 : 0xFF6F6F6F), true);
         }

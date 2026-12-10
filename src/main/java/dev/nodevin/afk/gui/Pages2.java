@@ -120,13 +120,6 @@ public final class Pages2 {
             sh.archerAngle = ui.slider("Конус прицеливания", sh.archerAngle, 5f, 60f, 1f, "°", "%.0f");
             sh.archerNeedSight = ui.toggle("Только если он видит вас", sh.archerNeedSight);
         }
-        sh.melee = ui.toggle("Враг вплотную", sh.melee);
-        if (sh.melee) {
-            sh.meleeRange = ui.slider("Дистанция", sh.meleeRange, 1.5f, 6f, 0.5f, " бл.");
-            sh.meleeOnlyRecharging = ui.toggle("С автоатакой — только пока оружие перезаряжается", sh.meleeOnlyRecharging);
-            sh.meleePlayers = ui.toggle("Считать игроков с оружием", sh.meleePlayers);
-            sh.meleeFacing = ui.toggle("Моб должен смотреть на вас", sh.meleeFacing);
-        }
 
         ui.space(4);
         ui.title("Поведение");
@@ -142,7 +135,7 @@ public final class Pages2 {
         sh.postAttackTicks = ui.sliderInt("Пауза щита после удара", sh.postAttackTicks, 0, 20, 1, " тик.");
 
         ui.space(4);
-        ui.note("Как мод понимает, что ударят: для снарядов считает траекторию по скорости — пролетит ли он рядом с вами за заданное число тиков. Для лучников смотрит, натянут ли лук и направлен ли он на вас. Для мобов — дистанция.");
+        ui.note("Как мод понимает, что ударят: для снарядов считает траекторию по скорости — пролетит ли он рядом с вами за заданное число тиков. Для лучников смотрит, натянут ли лук и направлен ли он на вас.");
         ui.note("Щит должен быть в руке. Во второй руке — тогда в основной меч, инструмент или пусто.");
     }
 
@@ -239,8 +232,7 @@ public final class Pages2 {
         if (ui.button(b[0], "Открыть Студию", true)) ui.mc.setScreen(new StudioScreen(null));
         if (ui.button(b[1], "Открыть окно", false)) ui.mc.setScreen(new AfkWindowScreen(null));
         ui.space(4);
-        sc.overlay = ui.toggle("Плашка окна на экране игры", sc.overlay);
-        ui.note("Элементов в окне: " + sc.widgets.size() + ", AFK-действий: " + sc.blocks.size() + ". Расположение плашки и нажатие с телефона — в Студии, вкладка «Показ».");
+        ui.note("Элементов в окне: " + sc.widgets.size() + ", AFK-действий: " + sc.blocks.size() + ". Окно открывается только клавишей (см. «Клавиши») или кнопкой выше.");
     }
 
     private static void quick(Ui ui) {

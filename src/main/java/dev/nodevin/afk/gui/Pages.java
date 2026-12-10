@@ -161,6 +161,7 @@ public final class Pages {
                 ui.text("Приоритет цели", ui.lx, ui.ly, ThemeManager.dim());
                 ui.space(11);
                 c.priority = ui.segmented(new String[]{"Ближайшая", "Меньше здоровья"}, "LOWEST_HEALTH".equals(c.priority) ? 1 : 0) == 1 ? "LOWEST_HEALTH" : "NEAREST";
+                c.onlyCrosshair = ui.toggle("Бить только цель под прицелом", c.onlyCrosshair);
                 c.aim = ui.toggle("Наводиться на цель", c.aim);
                 if (c.aim) c.aimSpeed = ui.slider("Скорость наведения", c.aimSpeed, 1f, 60f, 1f, " °/тик", "%.0f");
                 ui.note("Дальность считается от глаз до хитбокса цели и не больше дальности удара сервера (обычно 3 блока) — дальше сервер удар не засчитает.");
@@ -538,14 +539,14 @@ public final class Pages {
             ui.text(k.title, r.x + 50, r.y + 8, ThemeManager.text());
             ui.text(switch (k) {
                 case MINIMALISM -> "Тёмная, чёткая, с акцентом";
-                case GLASS -> "Жидкое стекло: блики, глубина, свет";
+                case GLASS -> "Матовое стекло: свой цвет и прозрачность";
                 case MINECRAFT -> "Игровой стиль с пиксельными деталями";
             }, r.x + 50, r.y + 19, ThemeManager.dim());
         }
         ui.space(4);
         ui.title("Цвет акцента");
         if (!ThemeManager.usesAccent()) {
-            ui.note("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и Liquid Glass.");
+            ui.note("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и «Матовом стекле».");
         }
         ui.flowBegin();
         for (int i = 0; i < ThemeManager.ACCENTS.length; i++) {
@@ -578,6 +579,45 @@ public final class Pages {
         }
         R pvw = new R(f.x2() + 8, hr.y + 1, 16, 16);
         ui.rrect(pvw.x, pvw.y, 16, 16, 3, 0xFF000000 | c.accent);
+        if (ThemeManager.kind() == Kind.GLASS) {
+            ui.space(4);
+            ui.title("Матовое стекло");
+            int pct = Math.round(c.glassAlpha * 100f / 255f);
+            int np = ui.sliderInt("Непрозрачность стекла", pct, 0, 100, 5, " %");
+            if (np != pct) {
+                c.glassAlpha = Math.round(np * 255f / 100f);
+                ConfigManager.markDirty();
+            }
+            ui.text("Цвет стекла", ui.lx, ui.ly, ThemeManager.dim());
+            ui.space(11);
+            ui.flowBegin();
+            for (int gc : ThemeManager.GLASS_COLORS) {
+                R sw = ui.flow(24, 24);
+                if (ui.tapped(sw)) {
+                    c.glassColor = gc;
+                    s.glassHexBuf = String.format("%06X", gc);
+                    ConfigManager.markDirty();
+                }
+                ui.rrect(sw.x, sw.y, sw.w, sw.h, 3, (c.glassColor & 0xFFFFFF) == gc ? 0xFFFFFFFF : 0xFF000000);
+                ui.rrect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2, 3, 0xFF000000 | gc);
+            }
+            ui.flowEnd();
+            if (s.glassHexBuf == null) s.glassHexBuf = String.format("%06X", c.glassColor);
+            R gr = ui.row(18);
+            ui.text("HEX  #", gr.x, gr.y + 5, ThemeManager.dim());
+            R gf = new R(gr.x + 42, gr.y, 70, 18);
+            String gv = ui.textField(gf, s.glassHexBuf, "RRGGBB", 6).toUpperCase().replaceAll("[^0-9A-F]", "");
+            s.glassHexBuf = gv;
+            if (gv.length() == 6) {
+                int v = Integer.parseInt(gv, 16);
+                if (v != (c.glassColor & 0xFFFFFF)) {
+                    c.glassColor = v;
+                    ConfigManager.markDirty();
+                }
+            }
+            ui.rrect(gf.x2() + 8, gr.y + 1, 16, 16, 3, 0xFF000000 | c.glassColor);
+            ui.note("Это тонировка без размытия: Minecraft не умеет размывать картинку игры под окном. Чем меньше непрозрачность, тем лучше видна игра за окном.");
+        }
         ui.space(4);
         ui.title("Прочее");
         c.notifications = ui.toggle("Сообщения о включении модулей", c.notifications);
