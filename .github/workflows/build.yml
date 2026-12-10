@@ -23,8 +23,10 @@ jobs:
             rm -rf _src && mkdir _src
             unzip -q -o source.zip -d _src
             SRC=_src
-            [ -d _src/NodevinAFK ] && SRC=_src/NodevinAFK
+            # если внутри архива одна папка (например NodeTweaks) — берём её содержимое
+            if [ "$(ls -1A _src | wc -l)" = "1" ] && [ -d "_src/$(ls -1A _src)" ]; then SRC="_src/$(ls -1A _src)"; fi
             rm -rf "$SRC/.github"   # workflow-файлы токен менять не может
+            rm -rf src              # архив содержит весь исходный код: старые файлы не должны оставаться
             cp -r "$SRC"/. .
             rm -rf _src source.zip
             git config user.name "github-actions"
@@ -48,7 +50,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nodevinafk
-          path: build/libs/nodevinafk-*.jar
+          name: nodetweaks
+          path: build/libs/nodetweaks-*.jar
           if-no-files-found: error
           
