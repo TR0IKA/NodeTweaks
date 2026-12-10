@@ -109,17 +109,18 @@ public final class Game2048 extends Game {
 
         int[] bd = board(w, h);
         int gap = 2, tile = (bd[2] - gap * 5) / 4;
-        rect(g, x + bd[0], y + bd[1], bd[2], bd[2], 0x44000000);
+        rrect(g, x + bd[0], y + bd[1], bd[2], bd[2], 4, 0x66000000);
         for (int j = 0; j < 4; j++) {
             for (int i = 0; i < 4; i++) {
                 int v = b[j * 4 + i];
                 int tx = x + bd[0] + gap + i * (tile + gap), ty = y + bd[1] + gap + j * (tile + gap);
-                rect(g, tx, ty, tile, tile, COLORS[Math.min(v, COLORS.length - 1)]);
+                int tc = COLORS[Math.min(v, COLORS.length - 1)];
+                rrectV(g, tx, ty, tile, tile, 3, v == 0 ? tc : mix(tc, 0xFFFFFFFF, 0.14f), tc);
                 if (v > 0) textC(g, tr, String.valueOf(1 << v), tx, ty + (tile - 8) / 2, tile, 0xFFFFFFFF);
             }
         }
         if (over) {
-            rect(g, x + bd[0], y + bd[1], bd[2], bd[2], 0x99000000);
+            rrect(g, x + bd[0], y + bd[1], bd[2], bd[2], 4, 0x99000000);
             textC(g, tr, "Игра окончена", x + bd[0], y + bd[1] + bd[2] / 2 - 4, bd[2], 0xFFFF6B6B);
         }
         int bw = (w - 8 - 3 * 3) / 4;

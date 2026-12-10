@@ -4,7 +4,7 @@
 
 A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-Version 2.2.1. Authors: Troika, Claude Sonnet 5.5.
+Version 2.3.0. Authors: Troika, Claude Sonnet 5.5.
 
 ## Requirements
 
@@ -66,9 +66,13 @@ Studio is an editor where you build your own window out of toggles, buttons, sli
 
 Three themes: **Minimalism** (dark, with an accent colour of your choice), **Frosted Glass** (tinted translucent panels over the game, with adjustable opacity and colour; it tints rather than blurs) and **Minecraft**. Profiles store every module setting, the theme, the accent colour and the hotkeys, and can be exported and imported through the clipboard. A profile can be linked to a server address and switches automatically when you join it.
 
+## Menus and automation
+
+Modules keep working while the mod's own windows (main menu, Studio, the Anti-AFK window) are open. Holding the mining button with a window open is done manually on the block under the crosshair.
+
 ## Games
 
-The **Games** page has Minesweeper (hold a cell to place a flag, or use the Flag mode button), a Clicker (with upgrades and idle income), 2048 and a reaction test. Any game can be added to the Studio window. Statistics and progress are stored in `config/nodevinafk/games.json`, so they survive restarts, profile switches and mod updates.
+The **Games** page has Minesweeper (hold a cell to place a flag — the hold time is adjustable — or use the Flag mode button; animated, with drawn flags and mines), a Clicker (with upgrades and idle income), 2048 and a reaction test. Any game can be added to the Studio window. Statistics and progress are stored in `config/nodevinafk/games.json`, so they survive restarts, profile switches and mod updates.
 
 ## Files
 

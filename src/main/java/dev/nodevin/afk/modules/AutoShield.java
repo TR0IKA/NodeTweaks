@@ -83,7 +83,7 @@ public final class AutoShield extends Module {
         ItemStack main = p.getMainHandStack(), off = p.getOffHandStack();
         boolean shieldMain = main.isOf(Items.SHIELD);
         boolean usable = shieldMain || (off.isOf(Items.SHIELD) && Gear.isMeleeOrTool(main));
-        if (!usable || mc.currentScreen != null || UseCoordinator.isBusy()) {
+        if (!usable || !ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
             release(mc);
             return;
         }

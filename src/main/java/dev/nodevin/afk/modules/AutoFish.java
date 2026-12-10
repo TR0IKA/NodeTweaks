@@ -32,7 +32,7 @@ public final class AutoFish extends Module {
     @Override
     public void tick(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null || mc.currentScreen != null) return;
+        if (p == null || mc.interactionManager == null || !ModuleManager.screenOk(mc)) return;
         if (UseCoordinator.isBusy()) return;
         if (!p.getMainHandStack().isOf(Items.FISHING_ROD)) return;
 

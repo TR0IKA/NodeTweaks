@@ -24,7 +24,7 @@ public final class AutoTotem extends Module {
             cooldown--;
             return;
         }
-        if (mc.currentScreen != null || UseCoordinator.isBusy() || p.isUsingItem()) return;
+        if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy() || p.isUsingItem()) return;
         ItemStack off = p.getOffHandStack();
         if (off.isOf(Items.TOTEM_OF_UNDYING)) return;
         Module shield = ModuleManager.get("autoshield");

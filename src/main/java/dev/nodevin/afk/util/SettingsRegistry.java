@@ -51,6 +51,7 @@ public final class SettingsRegistry {
         l.add(new Entry("chat.interval", "Авточат: интервал", 1, 600, 1, " с", () -> c().chat.intervalMs / 1000f, v -> c().chat.intervalMs = Math.round(v) * 1000));
         l.add(new Entry("guard.health", "Guard: порог здоровья", 0, 10, 1, " сердец", () -> (float) c().safety.lowHealthHearts, v -> c().safety.lowHealthHearts = Math.round(v)));
         l.add(new Entry("guard.players", "Guard: радиус игрока", 0, 64, 1, " бл.", () -> (float) c().safety.playerRadius, v -> c().safety.playerRadius = Math.round(v)));
+        l.add(new Entry("games.flaghold", "Сапёр: удержание для флажка", 150, 1500, 50, " мс", () -> (float) c().flagHoldMs, v -> c().flagHoldMs = Math.round(v)));
         for (AfkBlock b : c().studio.blocks) l.add(blockEntry(b));
         return l;
     }

@@ -52,7 +52,7 @@ public final class AutoAttack extends Module {
             mc.options.jumpKey.setPressed(false);
             jumpRelease = false;
         }
-        if (mc.currentScreen != null || !p.isAlive() || p.isSpectator()) return;
+        if (!ModuleManager.screenOk(mc) || !p.isAlive() || p.isSpectator()) return;
         if (UseCoordinator.isBusy()) return; // не прерываем еду
         boolean shieldUp = p.isUsingItem() && p.getActiveItem().isOf(Items.SHIELD);
         if (p.isUsingItem() && !shieldUp) return;

@@ -6,15 +6,35 @@ import net.minecraft.item.Items;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 
 /** Кликер: монеты за нажатия, улучшения силы клика и автодохода. Прогресс сохраняется. */
 public final class Clicker extends Game {
+    /** Всплывающая надпись или круг-волна от нажатия. */
+    private static final class Fx {
+        final boolean ripple;
+        final float x, y;
+        final long t0;
+        final String s;
+
+        Fx(boolean ripple, float x, float y, String s) {
+            this.ripple = ripple;
+            this.x = x;
+            this.y = y;
+            this.s = s;
+            this.t0 = System.currentTimeMillis();
+        }
+    }
+
+    private final List<Fx> fx = new ArrayList<>();
+    private final Random rng = new Random();
+    private final long[] upAt = new long[2];
     private long lastTs = System.currentTimeMillis();
     private long lastClick;
     private double acc;
 
     public Clicker() {
-        super("clicker", "Кликер", Items.GOLD_INGOT, 170, 150);
+        super("clicker", "Кликер", Items.GOLD_INGOT, 170, 170);
     }
 
     private long power() {
@@ -53,30 +73,69 @@ public final class Clicker extends Game {
         }
     }
 
-    // раскладка относительно угла области
-    private static int[] bigBtn(int w, int h) {
-        return new int[]{8, 32, w - 16, Math.max(20, h - 32 - 34)};
+    // раскладка относительно угла области: {центр x, центр y, радиус монеты}
+    private static int[] coin(int w, int h) {
+        int regionTop = 32, regionBottom = h - 34;
+        int rh = Math.max(30, regionBottom - regionTop);
+        int r = Math.max(14, Math.min(w / 2 - 10, rh / 2 - 2));
+        return new int[]{w / 2, regionTop + rh / 2, r};
     }
 
     private static int[] upBtn(int i, int w, int h) {
-        int bw = (w - 8 - 4) / 2;
-        return new int[]{4 + i * (bw + 4), h - 28, bw, 24};
+        int bw = (w - 10 - 4) / 2;
+        return new int[]{5 + i * (bw + 4), h - 30, bw, 26};
+    }
+
+    /** Масштаб монеты: при нажатии быстро сжимается, затем пружинит обратно. */
+    private float coinScale(long now) {
+        float t = (now - lastClick) / 1000f;
+        if (t < 0.06f) return 1f - 0.13f * (t / 0.06f);
+        if (t < 0.34f) return 0.87f + 0.13f * easeOutBack((t - 0.06f) / 0.28f);
+        return 1f;
     }
 
     @Override
     protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
-        text(g, tr, "Монеты: " + fmt(GameStore.get(id, "coins")), x + 6, y + 6, 0xFFF5C518);
-        String sub = "+" + (1 + power()) + " за клик   +" + auto() + "/с";
-        text(g, tr, sub, x + 6, y + 18, 0xFFC3CAE0);
+        long now = System.currentTimeMillis();
 
-        int[] b = bigBtn(w, h);
-        boolean hov = in(mx, my, x + b[0], y + b[1], b[2], b[3]);
-        boolean pressed = System.currentTimeMillis() - lastClick < 90;
-        int col = pressed ? 0xFFB88900 : hov ? 0xFFE0A800 : 0xFFC99700;
-        rect(g, x + b[0], y + b[1], b[2], b[3], col);
-        frame(g, x + b[0], y + b[1], b[2], b[3], 0xFFFFE08A);
-        textC(g, tr, "КЛИК +" + (1 + power()), x + b[0], y + b[1] + (b[3] - 8) / 2, b[2], 0xFF1A1200);
+        // шапка
+        circleV(g, x + 12, y + 12, 6, 0xFFFFE08A, 0xFFD9A400);
+        circle(g, x + 12, y + 12, 3, 0xFFFFD34D);
+        text(g, tr, fmt(GameStore.get(id, "coins")), x + 23, y + 6, 0xFFFFD34D);
+        text(g, tr, "+" + (1 + power()) + " за клик   +" + auto() + "/с", x + 8, y + 19, 0xFFA9B3C9);
 
+        // монета
+        int[] c = coin(w, h);
+        int cx = x + c[0], cy = y + c[1];
+        boolean hov = (mx - cx) * (mx - cx) + (my - cy) * (my - cy) <= c[2] * c[2];
+        int r = Math.max(8, Math.round(c[2] * coinScale(now)));
+        circle(g, cx + 2, cy + 4, r, 0x55000000);
+        circleV(g, cx, cy, r, hov ? 0xFFFFEBA8 : 0xFFFFE08A, 0xFFB07A00);
+        int inner = Math.max(3, r - Math.max(3, r / 8));
+        circleV(g, cx, cy, inner, hov ? 0xFFFFDD66 : 0xFFFFD34D, 0xFFE09A00);
+        ring(g, cx, cy, Math.max(2, Math.round(inner * 0.68f)), 2, 0xFFC98B00);
+        circle(g, cx - r / 3, cy - r / 3, Math.max(2, r / 6), 0x66FFFFFF);
+        textC(g, tr, "+" + (1 + power()), cx - r, cy - 4, r * 2, 0xFF6B4A00);
+
+        // волны и всплывающие надписи
+        for (int i = fx.size() - 1; i >= 0; i--) {
+            Fx f = fx.get(i);
+            long age = now - f.t0;
+            if (age > 800) {
+                fx.remove(i);
+                continue;
+            }
+            if (f.ripple) {
+                float t = age / 420f;
+                if (t < 1f) ring(g, cx, cy, Math.round(c[2] * (0.95f + 0.45f * easeOut(t))), 2, alpha(0xFFFFE08A, 0.7f * (1f - t)));
+            } else {
+                float t = age / 800f;
+                text(g, tr, f.s, x + Math.round(f.x) - tr.getWidth(f.s) / 2, y + Math.round(f.y - 34 * easeOut(t)),
+                        alpha(0xFFFFF1B8, t < 0.45f ? 1f : 1f - (t - 0.45f) / 0.55f));
+            }
+        }
+
+        // улучшения
         String[] names = {"Сила клика", "Автоклик"};
         long[] lvl = {power(), auto()};
         long[] cost = {powerCost(), autoCost()};
@@ -85,21 +144,33 @@ public final class Clicker extends Game {
             int[] u = upBtn(i, w, h);
             boolean can = coins >= cost[i];
             boolean uh = in(mx, my, x + u[0], y + u[1], u[2], u[3]);
-            rect(g, x + u[0], y + u[1], u[2], u[3], can ? (uh ? 0xAA2E9E5B : 0x882E9E5B) : 0x44FFFFFF);
-            frame(g, x + u[0], y + u[1], u[2], u[3], can ? 0xFF4DD68C : 0x44FFFFFF);
-            textC(g, tr, names[i] + " ур." + lvl[i], x + u[0], y + u[1] + 4, u[2], 0xFFFFFFFF);
-            textC(g, tr, "Цена " + fmt(cost[i]), x + u[0], y + u[1] + 14, u[2], can ? 0xFFFFFFFF : 0xFF9CA3AF);
+            float since = (now - upAt[i]) / 220f;
+            int sh = since < 1f ? Math.round(2 * (1f - since)) : 0; // кнопка «вдавливается» после покупки
+            int bx = x + u[0] + sh, by = y + u[1] + sh, bw = u[2] - sh * 2, bh = u[3] - sh * 2;
+            float pulse = can ? 0.5f + 0.5f * (float) Math.sin(now / 280.0) : 0f;
+            if (can) rrectV(g, bx, by, bw, bh, 4, uh ? 0xFF3FBF78 : 0xFF2E9E5B, 0xFF1F7A43);
+            else rrectV(g, bx, by, bw, bh, 4, 0x33FFFFFF, 0x1AFFFFFF);
+            outline(g, bx, by, bw, bh, 4, can ? mix(0xFF4DD68C, 0xFFB6FFD6, pulse) : 0x44FFFFFF);
+            if (since < 1f) rrect(g, bx, by, bw, bh, 4, alpha(0xAAFFFFFF, 1f - since));
+            textC(g, tr, names[i] + " ур." + lvl[i], bx, by + 4, bw, 0xFFFFFFFF);
+            textC(g, tr, "Цена " + fmt(cost[i]), bx, by + 14, bw, can ? 0xFFEAFFF2 : 0xFF8F98AB);
         }
     }
 
     @Override
     public void click(int lx, int ly, int w, int h) {
-        int[] b = bigBtn(w, h);
-        if (in(lx, ly, b[0], b[1], b[2], b[3])) {
+        int[] c = coin(w, h);
+        int dx = lx - c[0], dy = ly - c[1];
+        long now = System.currentTimeMillis();
+        if (dx * dx + dy * dy <= (c[2] * 1.08f) * (c[2] * 1.08f)) {
             long n = 1 + power();
             earn(n);
             GameStore.add(id, "clicks", 1);
-            lastClick = System.currentTimeMillis();
+            lastClick = now;
+            if (fx.size() < 24) {
+                fx.add(new Fx(true, lx, ly, ""));
+                fx.add(new Fx(false, lx + rng.nextInt(21) - 10, ly - 6, "+" + n));
+            }
             return;
         }
         long coins = GameStore.get(id, "coins");
@@ -107,9 +178,11 @@ public final class Clicker extends Game {
         if (in(lx, ly, u0[0], u0[1], u0[2], u0[3]) && coins >= powerCost()) {
             GameStore.add(id, "coins", -powerCost());
             GameStore.add(id, "power", 1);
+            upAt[0] = now;
         } else if (in(lx, ly, u1[0], u1[1], u1[2], u1[3]) && coins >= autoCost()) {
             GameStore.add(id, "coins", -autoCost());
             GameStore.add(id, "auto", 1);
+            upAt[1] = now;
         }
     }
 

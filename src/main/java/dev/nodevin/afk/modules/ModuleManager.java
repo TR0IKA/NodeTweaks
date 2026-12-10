@@ -49,6 +49,12 @@ public final class ModuleManager {
         return n;
     }
 
+    /** Модули работают без экрана и при открытых окнах самого мода (меню, Студия, окно Anti-AFK). */
+    public static boolean screenOk(MinecraftClient mc) {
+        net.minecraft.client.gui.screen.Screen sc = mc.currentScreen;
+        return sc == null || sc instanceof dev.nodevin.afk.gui.UiScreen || sc instanceof dev.nodevin.afk.gui.MainScreen;
+    }
+
     public static void tick(MinecraftClient mc) {
         boolean inWorld = mc.player != null && mc.world != null;
         if (!inWorld) {

@@ -118,7 +118,7 @@ public final class AntiAfkStudio extends Module {
             if (Math.abs(lookApplied) < 0.01f) lookApplied = 0;
         }
 
-        if (mc.currentScreen != null || UseCoordinator.isBusy()) return;
+        if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) return;
         long now = System.currentTimeMillis();
         for (AfkBlock b : ConfigManager.get().studio.blocks) {
             if (!b.enabled) {

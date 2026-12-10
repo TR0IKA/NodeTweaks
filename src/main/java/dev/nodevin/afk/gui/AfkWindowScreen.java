@@ -56,7 +56,7 @@ public class AfkWindowScreen extends UiScreen {
                 }
                 case "GAME" -> {
                     var gm = dev.nodevin.afk.games.Games.byTarget(w.target);
-                    int[] hd = gm == null ? null : ui.holdAt(r, 450);
+                    int[] hd = gm == null ? null : ui.holdAt(r, dev.nodevin.afk.config.ConfigManager.get().flagHoldMs);
                     if (hd != null) gm.longPress(hd[0] - r.x, hd[1] - r.y, r.w, r.h);
                     int[] t = gm == null ? null : ui.tapAt(r);
                     if (t != null) gm.click(t[0] - r.x, t[1] - r.y, r.w, r.h);

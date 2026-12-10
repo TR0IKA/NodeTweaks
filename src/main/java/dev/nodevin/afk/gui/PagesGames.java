@@ -1,5 +1,6 @@
 package dev.nodevin.afk.gui;
 
+import dev.nodevin.afk.config.ConfigManager;
 import dev.nodevin.afk.games.Game;
 import dev.nodevin.afk.games.Games;
 import dev.nodevin.afk.gui.components.Ui;
@@ -30,7 +31,7 @@ final class PagesGames {
         R row = ui.row(gm.prefH);
         R area = new R(row.x + (row.w - aw) / 2, row.y, aw, gm.prefH);
         gm.render(ui.g, ui.tr, area.x, area.y, area.w, area.h, ui.mx, ui.my);
-        int[] hold = ui.holdAt(area, 450);
+        int[] hold = ui.holdAt(area, ConfigManager.get().flagHoldMs);
         if (hold != null) gm.longPress(hold[0] - area.x, hold[1] - area.y, area.w, area.h);
         int[] tap = ui.tapAt(area);
         if (tap != null) gm.click(tap[0] - area.x, tap[1] - area.y, area.w, area.h);
@@ -39,7 +40,17 @@ final class PagesGames {
         ui.title("Статистика");
         List<String> lines = new ArrayList<>(gm.statLines());
         for (String l : lines) ui.label(l, ThemeManager.text());
-        if (gm.id.equals("minesweeper")) ui.note("Флажок: удержите клетку или включите режим «Флаг».");
+        if (gm.id.equals("minesweeper")) {
+            ui.space(4);
+            ui.title("Настройки сапёра");
+            int hm = ConfigManager.get().flagHoldMs;
+            int nh = ui.sliderInt("Удержание для флажка", hm, 150, 1500, 50, " мс");
+            if (nh != hm) {
+                ConfigManager.get().flagHoldMs = nh;
+                ConfigManager.markDirty();
+            }
+            ui.note("Флажок: удержите клетку это время или включите режим «Флаг».");
+        }
         ui.note("Статистика и прогресс игр сохраняются в отдельный файл и не пропадают при перезаходе, смене профиля и обновлении мода.");
 
         ui.space(4);

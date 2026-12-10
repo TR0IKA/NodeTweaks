@@ -30,7 +30,7 @@ public final class AutoClick extends Module {
             mc.options.useKey.setPressed(false);
             releasePending = false;
         }
-        if (mc.currentScreen != null || UseCoordinator.isBusy()) {
+        if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
             if (held) held = false; // клавишей сейчас управляет координатор использования
             return;
         }

@@ -34,7 +34,7 @@ public final class AutoTurn extends Module {
             return;
         }
         long now = System.currentTimeMillis();
-        if (now < nextAt || mc.currentScreen != null) return;
+        if (now < nextAt || !ModuleManager.screenOk(mc)) return;
         nextAt = now + c.intervalMs;
         float dir = switch (c.direction) {
             case "LEFT" -> -1f;

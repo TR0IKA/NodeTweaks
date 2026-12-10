@@ -14,6 +14,8 @@ public class Settings {
     /** Матовое стекло: непрозрачность тонировки (0–255) и её цвет. */
     public int glassAlpha = 150;
     public int glassColor = 0x1A2236;
+    /** Сапёр: сколько мс удерживать клетку, чтобы поставить флажок. */
+    public int flagHoldMs = 450;
     public boolean notifications = true;
 
     public AttackCfg attack = new AttackCfg();
@@ -299,6 +301,7 @@ public class Settings {
         accent &= 0xFFFFFF;
         glassAlpha = clamp(glassAlpha, 0, 255);
         glassColor &= 0xFFFFFF;
+        flagHoldMs = clamp(flagHoldMs, 150, 1500);
         if (attack == null) attack = new AttackCfg();
         if (chat == null) chat = new ChatCfg();
         if (food == null) food = new FoodCfg();

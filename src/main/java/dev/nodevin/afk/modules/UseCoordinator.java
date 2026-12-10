@@ -43,7 +43,7 @@ public final class UseCoordinator {
 
     public static boolean playerAllowsUse(MinecraftClient mc) {
         ClientPlayerEntity p = mc.player;
-        return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() && mc.currentScreen == null
+        return p != null && p.isAlive() && !p.isSpectator() && !p.isCreative() && ModuleManager.screenOk(mc)
                 && mc.interactionManager != null;
     }
 

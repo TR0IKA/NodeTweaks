@@ -71,7 +71,7 @@ public final class AntiIdle extends Module {
         }
 
         long now = System.currentTimeMillis();
-        if (now < nextAt || mc.currentScreen != null || UseCoordinator.isBusy()) return;
+        if (now < nextAt || !ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) return;
         AntiIdleCfg c = ConfigManager.get().antiIdle;
         nextAt = now + c.intervalMs;
 

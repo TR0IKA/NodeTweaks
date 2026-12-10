@@ -27,7 +27,7 @@ public final class AutoArmor extends Module {
             cooldown--;
             return;
         }
-        if (mc.currentScreen != null || UseCoordinator.isBusy() || p.isUsingItem()) return;
+        if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy() || p.isUsingItem()) return;
         PlayerInventory inv = p.getInventory();
         for (int i = 0; i < 36; i++) {
             ItemStack s = inv.getStack(i);

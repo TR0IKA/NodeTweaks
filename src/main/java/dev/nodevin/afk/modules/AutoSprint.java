@@ -17,7 +17,7 @@ public final class AutoSprint extends Module {
 
     @Override
     public void tick(MinecraftClient mc) {
-        if (mc.player == null || mc.currentScreen != null) return;
+        if (mc.player == null || !ModuleManager.screenOk(mc)) return;
         mc.options.sprintKey.setPressed(true);
     }
 }

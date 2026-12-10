@@ -37,7 +37,7 @@ public final class AutoJump extends Module {
         }
         JumpCfg c = ConfigManager.get().jump;
         long now = System.currentTimeMillis();
-        if (now < nextAt || mc.currentScreen != null) return;
+        if (now < nextAt || !ModuleManager.screenOk(mc)) return;
         if (c.onlyOnGround && !p.isOnGround()) return;
         if (c.skipInLiquid && (p.isTouchingWater() || p.isInLava())) return;
         if (c.skipWhileSneaking && p.isSneaking()) return;

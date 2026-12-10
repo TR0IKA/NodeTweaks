@@ -55,7 +55,8 @@ public final class Reaction extends Game {
                 l2 = "Нажмите, чтобы начать";
             }
         }
-        rect(g, x + 3, y + 3, w - 6, h - 6, color);
+        rrectV(g, x + 4, y + 4, w - 8, h - 8, 6, mix(color, 0xFFFFFFFF, 0.12f), color);
+        outline(g, x + 4, y + 4, w - 8, h - 8, 6, 0x55FFFFFF);
         textC(g, tr, l1, x + 3, y + h / 2 - 8, w - 6, 0xFFFFFFFF);
         if (!l2.isEmpty()) textC(g, tr, l2, x + 3, y + h / 2 + 4, w - 6, 0xFFDDE6FF);
     }
