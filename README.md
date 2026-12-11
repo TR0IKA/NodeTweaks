@@ -6,7 +6,13 @@ A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actio
 
 Version 3.0.0. Authors: Troika, Claude Sonnet 5.5.
 
-NodeTweaks was previously called Nodevin AFK. On first launch the old settings folder `config/nodevinafk` is copied to `config/nodetweaks`; remove the old `nodevinafk-*.jar` from `mods`.
+## What's new
+
+- **New menu:** PvP, PvE, Survival, Farming, Movement, Tweaks, Chat, Anti-AFK, Games and Settings sections. Modules on the home page are grouped by section.
+- **Smooth aiming:** the camera turns every frame without jerks. The new Aim Assist module turns it while you attack.
+- **PvP:** Shield Breaker, Sprint Reset, Target HUD.
+- **Farming:** Auto Plant, Auto Harvest, Auto Shear.
+- **Tweaks:** Auto Tool, Auto Refill, Auto Respawn, Night Vision, Info HUD, and Auto Walk in Movement.
 
 ## Requirements
 
@@ -16,8 +22,6 @@ NodeTweaks was previously called Nodevin AFK. On first launch the old settings f
 - Java 21
 - Mod Menu (optional, the menu also opens with a hotkey)
 
-Put `nodetweaks-<version>.jar` into the `mods` folder.
-
 ## Opening the menu
 
 Press **Right Shift**, or open the mod's settings from Mod Menu. Everything is configured from there; no commands are needed.
@@ -26,12 +30,13 @@ Press **Right Shift**, or open the mod's settings from Mod Menu. Everything is c
 
 | Section | Modules |
 |---|---|
-| Combat | **Auto Attack**: target categories, entity whitelist and blacklist, friends list, reach and cooldown handling, optional crits, weapon switching and aiming, camera turn on hit |
-| Protection | **Auto Shield**, **Auto Totem**, **Auto Armor**, **Guard** (stop or leave the server at low health or when a stranger gets close) |
-| Food | **Auto Food** (one chosen item, hunger threshold on a drumstick bar), **Auto Heal** |
-| Movement | **Auto Jump**, **Auto Look**, **Auto Sprint** |
-| Farming | **Auto Mine**, **Auto Use**, **Auto Fish** |
-| Chat | **Auto Chat**, **Auto Reply** (answers when your name is mentioned) |
+| PvP | **Aim Assist** (smooth aiming: angle, reach, speed, softness), **Shield Breaker** (disables shields with an axe), **Auto Shield**, **Auto Totem**, **Sprint Reset**, **Target HUD** |
+| PvE | **Auto Attack**: target categories, whitelist and blacklist, friends, crits, weapon switching, smooth aiming, camera turn on hit |
+| Survival | **Auto Food**, **Auto Heal**, **Auto Armor**, **Guard** |
+| Farming | **Auto Plant**, **Auto Harvest**, **Auto Shear**, **Auto Mine**, **Auto Use**, **Auto Fish** |
+| Movement | **Auto Jump**, **Auto Look**, **Auto Sprint**, **Auto Walk** |
+| Tweaks | **Auto Tool**, **Auto Refill**, **Auto Respawn**, **Night Vision**, **Info HUD** |
+| Chat | **Auto Chat**, **Auto Reply** |
 | Anti-AFK | **Anti-AFK Studio**, **Anti-AFK Quick** |
 | Games | **Minesweeper**, **Clicker**, **2048**, **Reaction test** |
 
@@ -52,7 +57,7 @@ A few details that are easy to miss:
 | End | Panic: turn every module off |
 | K / J / H / P | Auto Attack / Auto Chat / Auto Food / Anti-AFK Quick |
 
-All of these can be changed or cleared on the Keys page. Other modules have no key until you assign one. The mod warns you when a key is already used by another module or by the game.
+All of these can be changed or cleared in Settings → Keys. Other modules have no key until you assign one. The mod warns you when a key is already used by another module or by the game.
 
 ## Anti-AFK Studio
 
@@ -86,22 +91,6 @@ Everything lives in `config/nodetweaks/`:
 - `images/`: pictures for Studio
 
 If a file cannot be read, it is renamed to `*.broken-<time>` and defaults are loaded instead of crashing.
-
-## Building
-
-The project builds with Gradle 9.2 or newer on JDK 21:
-
-```
-gradle build
-```
-
-The jar ends up in `build/libs/`. The GitHub Actions workflow in `.github/workflows/build.yml` does the same on every push; download the result from the run's Artifacts.
-
-Dependency versions are in `gradle.properties`. If a version is reported missing, take the current one from https://fabricmc.net/develop.
-
-## Versioning
-
-Small changes bump the third number, medium ones the second, large ones the first.
 
 ## A note on servers
 

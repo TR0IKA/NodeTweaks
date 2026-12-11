@@ -38,6 +38,10 @@ public class NodeTweaks implements ClientModInitializer {
             ConfigManager.saveNow();
         });
         dev.nodevin.tweaks.util.Hud.register();
+        net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
+            if (player == net.minecraft.client.MinecraftClient.getInstance().player) dev.nodevin.tweaks.modules.SprintReset.onAttack();
+            return net.minecraft.util.ActionResult.PASS;
+        });
         // автоответ: входящие сообщения чата и системные сообщения
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register(
                 (message, signed, sender, params, ts) -> dev.nodevin.tweaks.modules.AutoReply.onMessage(message.getString()));

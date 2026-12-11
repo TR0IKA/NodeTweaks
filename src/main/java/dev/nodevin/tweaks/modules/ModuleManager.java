@@ -32,6 +32,19 @@ public final class ModuleManager {
         MODULES.add(new AutoMine());
         MODULES.add(new AutoClick());
         MODULES.add(new AutoFish());
+        MODULES.add(new AimAssist());
+        MODULES.add(new ShieldBreaker());
+        MODULES.add(new SprintReset());
+        MODULES.add(new TargetHud());
+        MODULES.add(new AutoPlant());
+        MODULES.add(new AutoHarvest());
+        MODULES.add(new AutoShear());
+        MODULES.add(new AutoTool());
+        MODULES.add(new AutoRefill());
+        MODULES.add(new AutoRespawn());
+        MODULES.add(new NightVision());
+        MODULES.add(new InfoHud());
+        MODULES.add(new AutoWalk());
     }
 
     public static List<Module> all() {

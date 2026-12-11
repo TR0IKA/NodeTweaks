@@ -1,6 +1,7 @@
 package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.combat.RotationController;
+import dev.nodevin.tweaks.combat.SmoothAim;
 import dev.nodevin.tweaks.combat.TargetFilter;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AttackCfg;
@@ -131,19 +132,10 @@ public final class AutoAttack extends Module {
 
     /** Плавно наводит камеру на видимую точку хитбокса (по умолчанию центр). true — цель в прицеле. */
     private boolean aimAt(ClientPlayerEntity p, Entity t, float speed) {
-        Vec3d eye = p.getEyePos();
         Vec3d to = sightPoint != null ? sightPoint : t.getBoundingBox().getCenter();
-        double dx = to.x - eye.x, dy = to.y - eye.y, dz = to.z - eye.z;
-        double h = Math.sqrt(dx * dx + dz * dz);
-        float yaw = (float) (MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90f;
-        float pitch = (float) -(MathHelper.atan2(dy, h) * 180.0 / Math.PI);
-        float dyaw = MathHelper.wrapDegrees(yaw - p.getYaw());
-        float dpitch = pitch - p.getPitch();
-        float sy = MathHelper.clamp(dyaw, -speed, speed);
-        float sp = MathHelper.clamp(dpitch, -speed, speed);
-        p.setYaw(p.getYaw() + sy);
-        p.setPitch(MathHelper.clamp(p.getPitch() + sp, -90f, 90f));
-        return Math.abs(dyaw - sy) < 8f && Math.abs(dpitch - sp) < 8f;
+        // настройка хранится в градусах за тик — переводим в градусы в секунду
+        SmoothAim.set(t, to, speed * 20f);
+        return SmoothAim.near(p, to, 8f);
     }
 
     private Entity findTarget(MinecraftClient mc, ClientPlayerEntity p, AttackCfg c) {

@@ -19,18 +19,16 @@ import net.minecraft.text.Text;
 public class MainScreen extends Screen {
     public enum Page {
         HOME("Главная", Items.NETHER_STAR),
-        ATTACK("Бой", Items.IRON_SWORD),
-        SURVIVAL("Защита", Items.SHIELD),
-        FOOD("Питание", Items.COOKED_BEEF),
+        PVP("PvP", Items.DIAMOND_SWORD),
+        PVE("PvE", Items.IRON_SWORD),
+        SURVIVAL("Выживание", Items.COOKED_BEEF),
+        FARM("Фарм", Items.WHEAT),
         MOVE("Движение", Items.LEATHER_BOOTS),
-        FARM("Фарм", Items.FISHING_ROD),
-        GAMES("Игры", Items.JUKEBOX),
+        TWEAKS("Твики", Items.REDSTONE),
         CHAT("Чат", Items.WRITABLE_BOOK),
         ANTIAFK("Anti-AFK", Items.CLOCK),
-        KEYS("Клавиши", Items.TRIPWIRE_HOOK),
-        PROFILES("Профили", Items.BOOKSHELF),
-        LOOK("Оформление", Items.PAINTING),
-        LOG("Журнал", Items.PAPER);
+        GAMES("Игры", Items.JUKEBOX),
+        SETTINGS("Настройки", Items.COMPARATOR);
 
         final String title;
         final ItemStack icon;
@@ -75,21 +73,27 @@ public class MainScreen extends Screen {
         flashUntil = System.currentTimeMillis() + 4000;
     }
 
-    void openModulePage(String moduleId) {
-        tab = 0;
-        page = switch (moduleId) {
-            case "autoattack" -> Page.ATTACK;
+    static Page pageOf(String moduleId) {
+        return switch (moduleId) {
+            case "aimassist", "shieldbreaker", "sprintreset", "targethud", "autoshield", "autototem" -> Page.PVP;
+            case "autoattack" -> Page.PVE;
+            case "autofood", "autorecovery", "autoarmor", "safety" -> Page.SURVIVAL;
+            case "automine", "autoclick", "autofish", "autoplant", "autoharvest", "autoshear" -> Page.FARM;
+            case "autotool", "autorefill", "autorespawn", "nightvision", "infohud" -> Page.TWEAKS;
             case "autochat", "autoreply" -> Page.CHAT;
-            case "autofood", "autorecovery" -> Page.FOOD;
-            case "autoshield", "autototem", "autoarmor", "safety" -> Page.SURVIVAL;
-            case "automine", "autoclick", "autofish" -> Page.FARM;
             case "antiafk", "antiidle" -> Page.ANTIAFK;
             default -> Page.MOVE;
         };
-        if (moduleId.equals("autorecovery")) tab = 1;
-        else if (moduleId.equals("autototem") || moduleId.equals("autoarmor")) tab = 1;
-        else if (moduleId.equals("safety")) tab = 2;
-        else if (moduleId.equals("antiidle")) tab = 2;
+    }
+
+    void openModulePage(String moduleId) {
+        page = pageOf(moduleId);
+        tab = switch (moduleId) {
+            case "autoshield", "shieldbreaker", "autorecovery" -> 1;
+            case "autototem", "sprintreset", "targethud", "autoarmor", "safety" -> 2;
+            case "antiidle" -> 1;
+            default -> 0;
+        };
     }
 
     // ------------------------------------------------------------------ screen
@@ -158,21 +162,19 @@ public class MainScreen extends Screen {
         R vp = new R(win.x + navW + 16, top, win.w - navW - 22, win.y2() - top - 6);
         ui.fill(vp.x - 5, top, 1, vp.h, ThemeManager.border());
         ui.beginPage(page.ordinal() + 1);
-        ui.beginScroll("page" + page.ordinal() + (page == Page.ATTACK ? "t" + attackTab : "t" + tab), vp);
+        ui.beginScroll("page" + page.ordinal() + (page == Page.PVE ? "t" + attackTab : "t" + tab), vp);
         switch (page) {
             case HOME -> Pages.home(ui, this);
-            case ATTACK -> Pages.attack(ui, this);
-            case CHAT -> Pages.chat(ui, this);
-            case FOOD -> Pages2.food(ui, this);
+            case PVP -> Pages2.pvp(ui, this);
+            case PVE -> Pages.attack(ui, this);
             case SURVIVAL -> Pages2.survival(ui, this);
             case FARM -> Pages2.farm(ui, this);
             case MOVE -> Pages2.move(ui, this);
+            case TWEAKS -> Pages2.tweaks(ui, this);
+            case CHAT -> Pages.chat(ui, this);
             case ANTIAFK -> Pages2.antiafk(ui, this);
             case GAMES -> PagesGames.games(ui, this);
-            case LOG -> Pages.log(ui, this);
-            case KEYS -> Pages.keys(ui, this);
-            case PROFILES -> Pages.profiles(ui, this);
-            case LOOK -> Pages.look(ui, this);
+            case SETTINGS -> Pages.settings(ui, this);
         }
         ui.space(6);
         ui.endScroll();

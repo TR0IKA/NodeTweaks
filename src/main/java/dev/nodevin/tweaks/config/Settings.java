@@ -32,6 +32,7 @@ public class Settings {
     public SafetyCfg safety = new SafetyCfg();
     public ReplyCfg reply = new ReplyCfg();
     public StudioCfg studio = new StudioCfg();
+    public TweakCfg tweaks = new TweakCfg();
     public boolean hud = true;
     public int hudCorner = 1; // 0 лев.верх, 1 прав.верх, 2 лев.низ, 3 прав.низ
     public List<String> presetModules = new ArrayList<>(List.of("autoattack", "autofood", "antiidle"));
@@ -54,7 +55,9 @@ public class Settings {
         m.put("autosprint", -1);
         m.put("antiafk", -1);
         m.put("afkwindow", 89);   // Y — открыть окно Anti-AFK
-        for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply"})
+        for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply",
+                "aimassist", "shieldbreaker", "sprintreset", "targethud", "autoplant", "autoharvest", "autoshear",
+                "autotool", "autorefill", "autorespawn", "nightvision", "infohud", "autowalk"})
             m.put(id, -1);
         m.put("panic", 269);      // End — аварийная остановка
         m.put("menu", 344);       // Right Shift
@@ -208,6 +211,19 @@ public class Settings {
         public int postAttackTicks = 3;            // пауза щита после удара
     }
 
+    public static class TweakCfg {
+        public int aimFov = 90;             // конус захвата цели, градусы
+        public float aimRange = 4.5f;
+        public int aimSpeed = 240;          // предел поворота, градусов в секунду
+        public int aimSmooth = 5;           // 1..15, меньше — мягче
+        public boolean aimOnAttack = true;
+        public boolean aimPlayers = true;
+        public boolean aimMobs = true;
+        public boolean breakerOnAttack = true;
+        public int farmRadius = 4;
+        public int farmDelayTicks = 4;
+    }
+
     public static class SafetyCfg {
         public int lowHealthHearts = 0;            // 0 = выкл
         public String lowHealthAction = "STOP";    // STOP | LEAVE
@@ -316,6 +332,13 @@ public class Settings {
         if (safety == null) safety = new SafetyCfg();
         if (reply == null) reply = new ReplyCfg();
         if (studio == null) studio = new StudioCfg();
+        if (tweaks == null) tweaks = new TweakCfg();
+        tweaks.aimFov = clamp(tweaks.aimFov, 10, 180);
+        tweaks.aimRange = clamp(tweaks.aimRange, 2f, 6f);
+        tweaks.aimSpeed = clamp(tweaks.aimSpeed, 30, 900);
+        tweaks.aimSmooth = clamp(tweaks.aimSmooth, 1, 15);
+        tweaks.farmRadius = clamp(tweaks.farmRadius, 1, 5);
+        tweaks.farmDelayTicks = clamp(tweaks.farmDelayTicks, 2, 20);
         if (studio.blocks == null) studio.blocks = new ArrayList<>();
         if (studio.title == null) studio.title = "Anti-AFK";
         if (studio.widgets == null) studio.widgets = new ArrayList<>();

@@ -14,7 +14,7 @@ import net.minecraft.item.Items;
 
 import java.util.Arrays;
 
-/** Страницы: Питание, Защита, Движение, Фарм, Anti-AFK. */
+/** Страницы: PvP, Твики, Выживание, Движение, Фарм, Anti-AFK. */
 public final class Pages2 {
     private Pages2() {}
 
@@ -26,13 +26,78 @@ public final class Pages2 {
         Pages.moduleToggle(ui, ModuleManager.get(id));
     }
 
-    // ------------------------------------------------------------------ ПИТАНИЕ
+    // ------------------------------------------------------------------ PvP
 
-    static void food(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{"Автоеда", "Лечение"}, s.tab);
+    static void pvp(Ui ui, MainScreen s) {
+        s.tab = ui.segmented(new String[]{"Прицел", "Щит", "Прочее"}, s.tab);
         ui.space(4);
-        if (s.tab == 0) autoFood(ui, s);
-        else heal(ui, s);
+        TweakCfg t = cfg().tweaks;
+        if (s.tab == 0) {
+            toggle(ui, "aimassist");
+            t.aimOnAttack = ui.toggle("Только пока вы атакуете", t.aimOnAttack);
+            t.aimPlayers = ui.toggle("Игроки (кроме друзей)", t.aimPlayers);
+            t.aimMobs = ui.toggle("Мобы из списка целей", t.aimMobs);
+            t.aimFov = ui.sliderInt("Угол захвата цели", t.aimFov, 10, 180, 5, "°");
+            t.aimRange = ui.slider("Дальность", t.aimRange, 2f, 6f, 0.1f, " бл.");
+            t.aimSpeed = ui.sliderInt("Скорость поворота", t.aimSpeed, 30, 900, 10, " °/с");
+            t.aimSmooth = ui.sliderInt("Резкость (меньше — мягче)", t.aimSmooth, 1, 15, 1, "");
+            ui.note("Автоатака по игрокам настраивается на странице PvE → «Цели».");
+        } else if (s.tab == 1) {
+            ui.title("Сбивание щита");
+            toggle(ui, "shieldbreaker");
+            t.breakerOnAttack = ui.toggle("Только пока вы атакуете", t.breakerOnAttack);
+            ui.note("Нужен топор в хотбаре. После удара возвращается прежний слот.");
+            ui.space(8);
+            ui.title("Свой щит");
+            shield(ui);
+        } else {
+            ui.title("Auto Totem");
+            toggle(ui, "autototem");
+            ui.note("Держит тотем во второй руке. Щит при включённом Auto Shield не трогает.");
+            ui.space(8);
+            ui.title("Sprint Reset");
+            toggle(ui, "sprintreset");
+            ui.note("После удара сбрасывает спринт, чтобы следующий снова отбрасывал.");
+            ui.space(8);
+            ui.title("Target HUD");
+            toggle(ui, "targethud");
+            ui.note("Имя, здоровье и дистанция цели под прицелом.");
+        }
+        ui.note("На многих серверах такие функции считаются читами и ведут к бану.");
+    }
+
+    // ------------------------------------------------------------------ ТВИКИ
+
+    static void tweaks(Ui ui, MainScreen s) {
+        String[][] list = {
+                {"autotool", "Пока ломаете блок, берёт лучший инструмент из хотбара."},
+                {"autorefill", "Закончилась стопка в руке — берёт такую же из рюкзака."},
+                {"autorespawn", "Возрождает через секунду после смерти."},
+                {"nightvision", "Видно в темноте. Эффект только на вашей стороне."},
+                {"infohud", "FPS, координаты и направление взгляда."}};
+        for (String[] e : list) {
+            toggle(ui, e[0]);
+            ui.note(e[1]);
+            ui.space(6);
+        }
+    }
+
+    // ------------------------------------------------------------------ ВЫЖИВАНИЕ
+
+    static void survival(Ui ui, MainScreen s) {
+        s.tab = ui.segmented(new String[]{"Еда", "Лечение", "Защита"}, s.tab);
+        ui.space(4);
+        switch (s.tab) {
+            case 0 -> autoFood(ui, s);
+            case 1 -> heal(ui, s);
+            default -> {
+                ui.title("Auto Armor");
+                toggle(ui, "autoarmor");
+                ui.note("Надевает броню лучшего материала из инвентаря. Чары и прочность не учитываются.");
+                ui.space(8);
+                guard(ui);
+            }
+        }
     }
 
     private static void autoFood(Ui ui, MainScreen s) {
@@ -89,18 +154,6 @@ public final class Pages2 {
         ui.note("Работают предметы с компонентом еды (золотые яблоки и т. п.). Лечение имеет приоритет над едой. Следуйте правилам вашего сервера.");
     }
 
-    // ------------------------------------------------------------------ ЗАЩИТА
-
-    static void survival(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{"Щит", "Снаряжение", "Страховка"}, s.tab);
-        ui.space(4);
-        switch (s.tab) {
-            case 0 -> shield(ui);
-            case 1 -> gear(ui);
-            default -> guard(ui);
-        }
-    }
-
     private static void shield(Ui ui) {
         ShieldCfg sh = cfg().shield;
         toggle(ui, "autoshield");
@@ -137,16 +190,6 @@ public final class Pages2 {
         ui.space(4);
         ui.note("Как мод понимает, что ударят: для снарядов считает траекторию по скорости — пролетит ли он рядом с вами за заданное число тиков. Для лучников смотрит, натянут ли лук и направлен ли он на вас.");
         ui.note("Щит должен быть в руке. Во второй руке — тогда в основной меч, инструмент или пусто.");
-    }
-
-    private static void gear(Ui ui) {
-        ui.title("Auto Totem");
-        toggle(ui, "autototem");
-        ui.note("Держит тотем бессмертия во второй руке. Если там щит и включён Auto Shield, тотем не трогает.");
-        ui.space(8);
-        ui.title("Auto Armor");
-        toggle(ui, "autoarmor");
-        ui.note("Надевает броню лучшего материала из инвентаря (незеритовая > алмазная > железная и т. д.). Чары и прочность не учитываются.");
     }
 
     private static void guard(Ui ui) {
@@ -188,11 +231,32 @@ public final class Pages2 {
         ui.title("Auto Sprint");
         toggle(ui, "autosprint");
         ui.note("Удерживает спринт: достаточно идти вперёд.");
+        ui.space(8);
+
+        ui.title("Auto Walk");
+        toggle(ui, "autowalk");
+        ui.note("Идёт вперёд без удержания кнопки.");
     }
 
     // ------------------------------------------------------------------ ФАРМ
 
     static void farm(Ui ui, MainScreen s) {
+        TweakCfg t = cfg().tweaks;
+        ui.title("Auto Plant");
+        toggle(ui, "autoplant");
+        ui.note("Сажает семена из хотбара или второй руки на свободные грядки рядом, нарост — на песок душ.");
+        ui.space(8);
+        ui.title("Auto Harvest");
+        toggle(ui, "autoharvest");
+        ui.note("Ломает только созревшие посевы. Вместе с Auto Plant получается полный цикл.");
+        t.farmRadius = ui.sliderInt("Радиус грядок", t.farmRadius, 1, 5, 1, " бл.");
+        t.farmDelayTicks = ui.sliderInt("Пауза между действиями", t.farmDelayTicks, 2, 20, 1, " тик.");
+        ui.space(8);
+        ui.title("Auto Shear");
+        toggle(ui, "autoshear");
+        ui.note("Стрижёт овец рядом ножницами из руки или хотбара.");
+        ui.space(8);
+
         MineCfg mn = cfg().mine;
         ui.title("Auto Mine");
         toggle(ui, "automine");

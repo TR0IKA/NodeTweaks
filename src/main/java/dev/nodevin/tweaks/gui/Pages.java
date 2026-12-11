@@ -98,31 +98,31 @@ public final class Pages {
         ui.text(active > 0 ? "Активно модулей: " + active : "Все модули выключены", st.x + 11, st.y + 3, ThemeManager.text());
         ui.note("Профиль: " + ProfileManager.active() + "  ·  Тема: " + ThemeManager.kind().title);
         ui.note("Сессия: ударов " + Stats.hits + " · съедено " + Stats.eaten + " · сообщений " + Stats.messages);
-        ui.space(3);
-        ui.title("Модули");
         int colsN = ui.lw >= 300 ? 2 : 1;
         int cw = (ui.lw - 3 * (colsN - 1)) / colsN;
-        ui.flowBegin();
-        for (Module m : ModuleManager.all()) {
-            R c = ui.flow(cw, 40);
-            R sw = new R(c.x2() - 34, c.y + 14, 30, 12);
-            boolean swTap = ui.tapped(sw);
-            if (swTap) m.toggle();
-            boolean hov = ui.hovered(c);
-            if (!swTap && ui.tapped(c)) s.openModulePage(m.id);
-            ui.card(c, hov);
-            ui.item(m.icon, c.x + 6, c.y + 12);
-            ui.dot(c.x + 26, c.y + 6, m.isEnabled());
-            ui.text(ui.fit(m.name, c.w - 70), c.x + 35, c.y + 5, ThemeManager.text());
-            ui.text(ui.fit(m.description, c.w - 66), c.x + 26, c.y + 23, ThemeManager.dim());
-            ui.drawSwitch(sw, ui.anim(m.id.hashCode(), m.isEnabled() ? 1 : 0));
+        for (MainScreen.Page pg : MainScreen.Page.values()) {
+            List<Module> group = new ArrayList<>();
+            for (Module m : ModuleManager.all()) if (MainScreen.pageOf(m.id) == pg) group.add(m);
+            if (group.isEmpty()) continue;
+            ui.space(3);
+            ui.title(pg.title);
+            ui.flowBegin();
+            for (Module m : group) {
+                R c = ui.flow(cw, 40);
+                R sw = new R(c.x2() - 34, c.y + 14, 30, 12);
+                boolean swTap = ui.tapped(sw);
+                if (swTap) m.toggle();
+                boolean hov = ui.hovered(c);
+                if (!swTap && ui.tapped(c)) s.openModulePage(m.id);
+                ui.card(c, hov);
+                ui.item(m.icon, c.x + 6, c.y + 12);
+                ui.dot(c.x + 26, c.y + 6, m.isEnabled());
+                ui.text(ui.fit(m.name, c.w - 70), c.x + 35, c.y + 5, ThemeManager.text());
+                ui.text(ui.fit(m.description, c.w - 66), c.x + 26, c.y + 23, ThemeManager.dim());
+                ui.drawSwitch(sw, ui.anim(m.id.hashCode(), m.isEnabled() ? 1 : 0));
+            }
+            ui.flowEnd();
         }
-        ui.flowEnd();
-        ui.space(2);
-        R[] b = ui.row(18).cols(3, 3);
-        if (ui.button(b[0], "Профили", false)) s.page = MainScreen.Page.PROFILES;
-        if (ui.button(b[1], "Внешний вид", false)) s.page = MainScreen.Page.LOOK;
-        if (ui.button(b[2], "Клавиши", false)) s.page = MainScreen.Page.KEYS;
         ui.space(2);
         R[] pr = ui.row(18).cols(2, 3);
         if (ui.button(pr[0], "Запустить пресет", true)) {
@@ -357,6 +357,19 @@ public final class Pages {
         if (list.isEmpty()) ui.note("Список пуст.");
     }
 
+    // ------------------------------------------------------------------ SETTINGS
+
+    static void settings(Ui ui, MainScreen s) {
+        s.tab = ui.segmented(new String[]{"Клавиши", "Профили", "Вид", "Журнал"}, s.tab);
+        ui.space(4);
+        switch (s.tab) {
+            case 0 -> keys(ui, s);
+            case 1 -> profiles(ui, s);
+            case 2 -> look(ui, s);
+            default -> log(ui, s);
+        }
+    }
+
     // ------------------------------------------------------------------ KEYS
 
     static void keys(Ui ui, MainScreen s) {
@@ -371,7 +384,8 @@ public final class Pages {
             ui.note("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.");
         }
         ui.space(2);
-        String[] ids = {"menu", "panic", "afkwindow", "antiafk", "autoattack", "autoshield", "autofood", "autorecovery", "autototem", "autoarmor", "safety", "autochat", "autoreply", "antiidle", "autojump", "autoturn", "autosprint", "automine", "autoclick", "autofish"};
+        List<String> ids = new ArrayList<>(List.of("menu", "panic", "afkwindow"));
+        for (Module m : ModuleManager.all()) ids.add(m.id);
         for (String id : ids) {
             int code = cfg().binds.getOrDefault(id, -1);
             R r = ui.row(24);

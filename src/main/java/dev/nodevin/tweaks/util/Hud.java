@@ -22,7 +22,10 @@ public final class Hud {
 
     private static void render(DrawContext g) {
         MinecraftClient mc = MinecraftClient.getInstance();
+        dev.nodevin.tweaks.combat.SmoothAim.frame();
         if (mc.options.hudHidden || mc.player == null) return;
+        info(g, mc);
+        target(g, mc);
         if (!ConfigManager.get().hud) return;
         List<String> lines = new ArrayList<>();
         for (Module m : ModuleManager.all()) if (m.isEnabled()) lines.add(m.name);
@@ -38,6 +41,34 @@ public final class Hud {
             draw(g, mc, l, right, w, y, 0xFFFFFFFF);
             y += lh;
         }
+    }
+
+    private static boolean on(String id) {
+        Module m = ModuleManager.get(id);
+        return m != null && m.isEnabled();
+    }
+
+    private static void info(DrawContext g, MinecraftClient mc) {
+        if (!on("infohud")) return;
+        var p = mc.player;
+        String dir = switch (p.getHorizontalFacing()) {
+            case NORTH -> "север (-Z)";
+            case SOUTH -> "юг (+Z)";
+            case WEST -> "запад (-X)";
+            default -> "восток (+X)";
+        };
+        int y = ConfigManager.get().hud && ConfigManager.get().hudCorner == 0 ? mc.getWindow().getScaledHeight() / 2 : 4;
+        draw(g, mc, "FPS: " + mc.getCurrentFps(), false, 0, y, 0xFFFFFFFF);
+        draw(g, mc, "XYZ: " + p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ(), false, 0, y + 10, 0xFFFFFFFF);
+        draw(g, mc, "Смотрите: " + dir, false, 0, y + 20, 0xFFFFFFFF);
+    }
+
+    private static void target(DrawContext g, MinecraftClient mc) {
+        if (!on("targethud") || !(mc.targetedEntity instanceof net.minecraft.entity.LivingEntity t) || !t.isAlive()) return;
+        String s = t.getName().getString() + "  " + String.format("%.1f", t.getHealth()) + " / "
+                + String.format("%.0f", t.getMaxHealth()) + "  ·  " + String.format("%.1f", mc.player.distanceTo(t)) + " бл.";
+        int x = (mc.getWindow().getScaledWidth() - mc.textRenderer.getWidth(s)) / 2;
+        g.drawText(mc.textRenderer, s, x, mc.getWindow().getScaledHeight() / 2 + 14, 0xFFFFFFFF, true);
     }
 
     private static void draw(DrawContext g, MinecraftClient mc, String s, boolean right, int w, int y, int color) {
