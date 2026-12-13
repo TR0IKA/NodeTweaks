@@ -23,9 +23,15 @@ public final class Hud {
     private static void render(DrawContext g) {
         MinecraftClient mc = MinecraftClient.getInstance();
         dev.nodevin.tweaks.combat.SmoothAim.frame();
+        dev.nodevin.tweaks.combat.RotationController.frame();
         if (mc.options.hudHidden || mc.player == null) return;
         info(g, mc);
         target(g, mc);
+        armor(g, mc);
+        if (on("aimassist") && !dev.nodevin.tweaks.modules.AimAssist.status.isEmpty())
+            g.drawText(mc.textRenderer, dev.nodevin.tweaks.modules.AimAssist.status,
+                    (mc.getWindow().getScaledWidth() - mc.textRenderer.getWidth(dev.nodevin.tweaks.modules.AimAssist.status)) / 2,
+                    mc.getWindow().getScaledHeight() / 2 + 28, 0xFFFFD866, true);
         if (!ConfigManager.get().hud) return;
         List<String> lines = new ArrayList<>();
         for (Module m : ModuleManager.all()) if (m.isEnabled()) lines.add(m.name);
@@ -61,6 +67,22 @@ public final class Hud {
         draw(g, mc, "FPS: " + mc.getCurrentFps(), false, 0, y, 0xFFFFFFFF);
         draw(g, mc, "XYZ: " + p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ(), false, 0, y + 10, 0xFFFFFFFF);
         draw(g, mc, "Смотрите: " + dir, false, 0, y + 20, 0xFFFFFFFF);
+    }
+
+    private static void armor(DrawContext g, MinecraftClient mc) {
+        if (!on("armorhud")) return;
+        net.minecraft.entity.EquipmentSlot[] slots = {net.minecraft.entity.EquipmentSlot.HEAD, net.minecraft.entity.EquipmentSlot.CHEST,
+                net.minecraft.entity.EquipmentSlot.LEGS, net.minecraft.entity.EquipmentSlot.FEET, net.minecraft.entity.EquipmentSlot.MAINHAND};
+        int x = mc.getWindow().getScaledWidth() - 56, y = mc.getWindow().getScaledHeight() / 2 - 45;
+        for (var sl : slots) {
+            var st = mc.player.getEquippedStack(sl);
+            if (st.isEmpty() || !st.isDamageable()) continue;
+            int left = st.getMaxDamage() - st.getDamage();
+            int pct = Math.round(100f * left / st.getMaxDamage());
+            g.drawItem(st, x, y);
+            g.drawText(mc.textRenderer, pct + "%", x + 18, y + 4, pct < 15 ? 0xFFFF5555 : 0xFFFFFFFF, true);
+            y += 18;
+        }
     }
 
     private static void target(DrawContext g, MinecraftClient mc) {

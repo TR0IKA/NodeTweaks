@@ -75,11 +75,11 @@ public class MainScreen extends Screen {
 
     static Page pageOf(String moduleId) {
         return switch (moduleId) {
-            case "aimassist", "shieldbreaker", "sprintreset", "targethud", "autoshield", "autototem" -> Page.PVP;
+            case "aimassist", "shieldbreaker", "automace", "sprintreset", "targethud", "autoshield", "autototem" -> Page.PVP;
             case "autoattack" -> Page.PVE;
             case "autofood", "autorecovery", "autoarmor", "safety" -> Page.SURVIVAL;
             case "automine", "autoclick", "autofish", "autoplant", "autoharvest", "autoshear" -> Page.FARM;
-            case "autotool", "autorefill", "autorespawn", "nightvision", "infohud" -> Page.TWEAKS;
+            case "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud" -> Page.TWEAKS;
             case "autochat", "autoreply" -> Page.CHAT;
             case "antiafk", "antiidle" -> Page.ANTIAFK;
             default -> Page.MOVE;
@@ -90,7 +90,9 @@ public class MainScreen extends Screen {
         page = pageOf(moduleId);
         tab = switch (moduleId) {
             case "autoshield", "shieldbreaker", "autorecovery" -> 1;
-            case "autototem", "sprintreset", "targethud", "autoarmor", "safety" -> 2;
+            case "automace" -> 2;
+            case "autototem", "sprintreset", "targethud" -> 3;
+            case "autoarmor", "safety" -> 2;
             case "antiidle" -> 1;
             default -> 0;
         };

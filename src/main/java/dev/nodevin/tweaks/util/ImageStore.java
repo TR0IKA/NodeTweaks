@@ -19,7 +19,8 @@ import java.util.stream.Stream;
  */
 public final class ImageStore {
     /** Больше этого числа клеток по длинной стороне не строим — иначе рисование слишком тяжёлое. */
-    private static final int MAX_CELLS = 160;
+    private static final int[] CELLS = {64, 112, 160};
+    private static final int[] MASK = {0xE0E0E0, 0xF0F0F0, 0xF8F8F8};
     private static final int MAX_SRC = 512;
 
     private static final class Src {
@@ -30,6 +31,7 @@ public final class ImageStore {
     private static final class Grid {
         int cols, rows, cell, dw, dh, offX, offY;
         int[] px;
+        int[] rects = new int[0]; // x1, y1, x2, y2, цвет — склеенные прямоугольники
     }
 
     private static final Map<String, Src> SRC = new HashMap<>();
@@ -103,22 +105,23 @@ public final class ImageStore {
     }
 
     private static Grid grid(String name, int w, int h, int pixel) {
-        String key = name + "|" + w + "x" + h + "|" + pixel;
+        int q = Math.max(1, Math.min(3, dev.nodevin.tweaks.config.ConfigManager.get().tweaks.imageQuality));
+        String key = name + "|" + w + "x" + h + "|" + pixel + "|" + q;
         Grid cached = GRID.get(key);
         if (cached != null) return cached;
         if (GRID.size() > 40) GRID.clear();
-        Grid g = buildGrid(source(name), w, h, pixel);
+        Grid g = buildGrid(source(name), w, h, pixel, q);
         GRID.put(key, g);
         return g;
     }
 
-    private static Grid buildGrid(Src s, int w, int h, int pixel) {
+    private static Grid buildGrid(Src s, int w, int h, int pixel, int q) {
         Grid g = new Grid();
         g.px = new int[0];
         if (s.argb == null || s.w <= 0 || s.h <= 0 || w < 1 || h < 1) return g;
         double scale = Math.min(w / (double) s.w, h / (double) s.h);
         int dw = Math.max(1, (int) Math.round(s.w * scale)), dh = Math.max(1, (int) Math.round(s.h * scale));
-        int cell = Math.max(Math.max(1, pixel), (Math.max(dw, dh) + MAX_CELLS - 1) / MAX_CELLS);
+        int cell = Math.max(Math.max(1, pixel), (Math.max(dw, dh) + CELLS[q - 1] - 1) / CELLS[q - 1]);
         int cols = (dw + cell - 1) / cell, rows = (dh + cell - 1) / cell;
         int[] out = new int[cols * rows];
         for (int j = 0; j < rows; j++) {
@@ -141,7 +144,7 @@ public final class ImageStore {
                 if (n == 0 || a == 0) continue; // 0 = прозрачно
                 int ar = (int) (a / n);
                 int c = (ar << 24) | ((int) (r / a) << 16) | ((int) (gr / a) << 8) | (int) (b / a);
-                if (cell == 1) c &= 0xFFF8F8F8; // чуть слитнее цвета — меньше вызовов рисования, на глаз незаметно
+                c = (c & 0xFF000000) | (c & MASK[q - 1]); // слитнее цвета — больше одинаковых клеток, меньше рисования
                 out[j * cols + i] = c;
             }
         }
@@ -153,7 +156,47 @@ public final class ImageStore {
         g.offX = (w - dw) / 2;
         g.offY = (h - dh) / 2;
         g.px = out;
+        g.rects = merge(out, cols, rows, cell, dw, dh);
         return g;
+    }
+
+    /** Склеивает одинаковые соседние клетки в крупные прямоугольники: рисовать надо в разы меньше. */
+    private static int[] merge(int[] px, int cols, int rows, int cell, int dw, int dh) {
+        boolean[] used = new boolean[px.length];
+        int[] r = new int[256];
+        int n = 0;
+        for (int j = 0; j < rows; j++) {
+            for (int i = 0; i < cols; i++) {
+                int idx = j * cols + i;
+                if (used[idx]) continue;
+                int c = px[idx];
+                if ((c >>> 24) < 16) {
+                    used[idx] = true;
+                    continue;
+                }
+                int k = i + 1;
+                while (k < cols && !used[j * cols + k] && px[j * cols + k] == c) k++;
+                int m = j + 1;
+                boolean ok = true;
+                while (m < rows && ok) {
+                    for (int x = i; x < k; x++) {
+                        if (used[m * cols + x] || px[m * cols + x] != c) {
+                            ok = false;
+                            break;
+                        }
+                    }
+                    if (ok) m++;
+                }
+                for (int y = j; y < m; y++) for (int x = i; x < k; x++) used[y * cols + x] = true;
+                if (n + 5 > r.length) r = java.util.Arrays.copyOf(r, r.length * 2);
+                r[n++] = i * cell;
+                r[n++] = j * cell;
+                r[n++] = Math.min(dw, k * cell);
+                r[n++] = Math.min(dh, m * cell);
+                r[n++] = c;
+            }
+        }
+        return java.util.Arrays.copyOf(r, n);
     }
 
     /**
@@ -165,22 +208,8 @@ public final class ImageStore {
         Grid gr = grid(name, w, h, pixel);
         if (gr.px.length == 0) return false;
         int ox = x + gr.offX, oy = y + gr.offY;
-        for (int j = 0; j < gr.rows; j++) {
-            int y1 = oy + j * gr.cell;
-            int y2 = Math.min(oy + gr.dh, y1 + gr.cell);
-            int i = 0;
-            while (i < gr.cols) {
-                int c = gr.px[j * gr.cols + i];
-                int k = i + 1;
-                while (k < gr.cols && gr.px[j * gr.cols + k] == c) k++;
-                if ((c >>> 24) >= 16) {
-                    int x1 = ox + i * gr.cell;
-                    int x2 = Math.min(ox + gr.dw, ox + k * gr.cell);
-                    g.fill(x1, y1, x2, y2, c);
-                }
-                i = k;
-            }
-        }
+        int[] r = gr.rects;
+        for (int i = 0; i < r.length; i += 5) g.fill(ox + r[i], oy + r[i + 1], ox + r[i + 2], oy + r[i + 3], r[i + 4]);
         return true;
     }
 

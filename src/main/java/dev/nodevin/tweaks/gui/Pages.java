@@ -212,12 +212,13 @@ public final class Pages {
         for (String f : c.friends) {
             R fc = ui.flow(Math.min(ui.lw, 110), 20);
             R fx = new R(fc.x2() - 16, fc.y + 3, 14, 14);
-            if (ui.tapped(fx)) rem = f;
+            if (ui.tapped(fc)) rem = f;
             ui.card(fc, ui.hovered(fc));
             ui.text(ui.fit(f, fc.w - 26), fc.x + 6, fc.y + 6, ThemeManager.text());
             ui.textC("×", fx, 0xFFFF6B6B);
         }
         ui.flowEnd();
+        if (!c.friends.isEmpty()) ui.note("Нажмите на ник, чтобы убрать его.");
         if (rem != null) {
             c.friends.remove(rem);
             ConfigManager.markDirty();
@@ -241,11 +242,16 @@ public final class Pages {
         for (String id : set) {
             R c = ui.flow(Math.min(ui.lw, 130), 20);
             R x = new R(c.x2() - 16, c.y + 3, 14, 14);
-            if (ui.tapped(x)) remove = id;
+            if (ui.tapped(c)) remove = id;
             entityCard(ui, c, id, false, ui.hovered(c), true);
             ui.textC("×", x, 0xFFFF6B6B);
         }
         ui.flowEnd();
+        ui.note("Нажмите на карточку, чтобы убрать её из списка.");
+        if (ui.button(ui.row(16), "Очистить список", false)) {
+            set.clear();
+            ConfigManager.markDirty();
+        }
         if (remove != null) {
             set.remove(remove);
             ConfigManager.markDirty();
@@ -259,6 +265,7 @@ public final class Pages {
             ui.note("Выключено: камера при ударах не двигается.");
             return;
         }
+        r.onManual = ui.toggle("Также при ручных ударах", r.onManual);
         int mode = ui.segmented(new String[]{"Заданное направление", "Случайное направление"},
                 "RANDOM".equals(r.mode) ? 1 : 0);
         r.mode = mode == 1 ? "RANDOM" : "FIXED";
@@ -518,6 +525,12 @@ public final class Pages {
 
     static void look(Ui ui, MainScreen s) {
         Settings c = cfg();
+        ui.title("Картинки в Студии");
+        c.tweaks.imageQuality = ui.sliderInt("Качество (1 — быстрее, 3 — чётче)", c.tweaks.imageQuality, 1, 3, 1, "");
+        ui.space(6);
+        ui.title("Модули");
+        c.tweaks.rememberModules = ui.toggle("Помнить включённые модули", c.tweaks.rememberModules);
+        ui.space(6);
         ui.title("Тема");
         for (Kind k : Kind.values()) {
             R r = ui.row(34);

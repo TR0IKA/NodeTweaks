@@ -11,14 +11,22 @@ import net.minecraft.util.Hand;
 
 import java.util.Locale;
 
-/** Если игрок под прицелом закрылся щитом — на один удар берёт топор из хотбара. */
+/** Если игрок под прицелом закрылся щитом — на один удар берёт топор из хотбара и возвращает прежний слот. */
 public final class ShieldBreaker extends Module {
-    private int cooldown;
-    private int prevSlot = -1;
-    private int restoreIn;
+    private static int prevSlot = -1;
+    private int cooldown, restoreIn;
 
     public ShieldBreaker() {
         super("shieldbreaker", "Shield Breaker", "Сбивает щит противника топором", new ItemStack(Items.IRON_AXE));
+    }
+
+    /** Идёт смена слота на топор (другие модули ждут). */
+    public static boolean busy() {
+        return prevSlot >= 0;
+    }
+
+    public static boolean shielding(PlayerEntity t) {
+        return (t.isUsingItem() && t.getActiveItem().isOf(Items.SHIELD)) || t.isBlocking();
     }
 
     @Override
@@ -26,7 +34,7 @@ public final class ShieldBreaker extends Module {
         restore(MinecraftClient.getInstance().player);
     }
 
-    private void restore(ClientPlayerEntity p) {
+    private static void restore(ClientPlayerEntity p) {
         if (p != null && prevSlot >= 0) p.getInventory().setSelectedSlot(prevSlot);
         prevSlot = -1;
     }
@@ -41,9 +49,10 @@ public final class ShieldBreaker extends Module {
             return;
         }
         if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy() || p.isUsingItem()) return;
-        if (!(mc.targetedEntity instanceof PlayerEntity t) || !t.isAlive() || !t.isBlocking()) return;
+        if (!(mc.targetedEntity instanceof PlayerEntity t) || !t.isAlive() || !shielding(t)) return;
         if (ConfigManager.get().attack.friends.contains(t.getName().getString().toLowerCase(Locale.ROOT))) return;
-        if (ConfigManager.get().tweaks.breakerOnAttack && !mc.options.attackKey.isPressed()) return;
+        // режим 1: только когда вы сами бьёте
+        if (ConfigManager.get().tweaks.breakerMode == 1 && !mc.options.attackKey.isPressed() && !p.handSwinging) return;
 
         int axe = -1;
         for (int i = 0; i < 9 && axe < 0; i++) {
@@ -59,6 +68,6 @@ public final class ShieldBreaker extends Module {
         }
         mc.interactionManager.attackEntity(p, t);
         p.swingHand(Hand.MAIN_HAND);
-        cooldown = 20;
+        cooldown = 12;
     }
 }

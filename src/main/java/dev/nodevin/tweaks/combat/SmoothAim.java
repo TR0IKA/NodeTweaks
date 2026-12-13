@@ -23,6 +23,7 @@ public final class SmoothAim {
         offset = new Vec3d(point.x - e.getX(), point.y - e.getY(), point.z - e.getZ());
         maxSpeed = speed;
         setAt = System.currentTimeMillis();
+        if (System.nanoTime() - lastFrame > 200_000_000L) frame(); // HUD не рисуется (F1) — двигаем из тика
     }
 
     public static boolean near(ClientPlayerEntity p, Vec3d point, float degrees) {
@@ -37,6 +38,10 @@ public final class SmoothAim {
         float yaw = (float) (MathHelper.atan2(dz, dx) * 180.0 / Math.PI) - 90f;
         float pitch = (float) -(MathHelper.atan2(dy, h) * 180.0 / Math.PI);
         return new float[]{MathHelper.wrapDegrees(yaw - p.getYaw()), pitch - p.getPitch()};
+    }
+
+    public static void clear() {
+        target = null;
     }
 
     /** Вызывается каждый кадр из HUD. */

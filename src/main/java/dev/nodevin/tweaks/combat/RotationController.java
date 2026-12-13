@@ -59,6 +59,12 @@ public final class RotationController {
             default -> goalPitch = angle;
         }
         phase = Phase.OUT;
+        SmoothAim.clear(); // наведение не должно тянуть камеру обратно к цели
+    }
+
+    /** Удар, который сделали вы сами (или другой модуль). */
+    public static void triggerManual() {
+        if (ConfigManager.get().attack.rotation.onManual) trigger();
     }
 
     /** Модуль выключен: вернуть камеру назад (даже если «возврат» отключён). */
@@ -70,7 +76,22 @@ public final class RotationController {
         }
     }
 
+    private static long lastFrame;
+
+    /** Каждый кадр из HUD: камера двигается плавно, как от мыши. */
+    public static void frame() {
+        long now = System.nanoTime();
+        float dt = Math.min(0.05f, (now - lastFrame) / 1_000_000_000f);
+        lastFrame = now;
+        update(MinecraftClient.getInstance(), dt);
+    }
+
+    /** Запасной ход из тика — только если кадры не приходят (например, скрыт HUD по F1). */
     public static void tick(MinecraftClient mc) {
+        if (System.nanoTime() - lastFrame > 150_000_000L) update(mc, 0.05f);
+    }
+
+    private static void update(MinecraftClient mc, float dt) {
         if (phase == Phase.IDLE) return;
         ClientPlayerEntity p = mc.player;
         if (p == null) {
@@ -82,7 +103,7 @@ public final class RotationController {
         if (phase == Phase.OUT && !r.enabled) release();
 
         if (phase == Phase.OUT) {
-            step(p, goalYaw, goalPitch, r.speed);
+            step(p, goalYaw, goalPitch, r.speed * 20f * dt);
             if (Math.abs(goalYaw - appYaw) < 0.01f && Math.abs(goalPitch - appPitch) < 0.01f) {
                 if (r.returnEnabled) phase = Phase.BACK;
                 else {
@@ -91,7 +112,7 @@ public final class RotationController {
                 }
             }
         } else {
-            step(p, 0, 0, r.returnSpeed);
+            step(p, 0, 0, r.returnSpeed * 20f * dt);
             if (Math.abs(appYaw) < 0.01f && Math.abs(appPitch) < 0.01f) {
                 phase = Phase.IDLE;
                 appYaw = appPitch = 0;
@@ -105,11 +126,11 @@ public final class RotationController {
         if (dist < 0.0001f) return;
         float k = dist <= speed ? 1f : speed / dist;
         float sy = dy * k, sp = dp * k;
-        p.setYaw(p.getYaw() + sy);
-        float oldP = p.getPitch();
-        float newP = MathHelper.clamp(oldP + sp, -90f, 90f);
-        p.setPitch(newP);
-        appYaw += sy;
+        float oldY = p.getYaw(), oldP = p.getPitch();
+        // changeLookDirection умножает на 0.15 и двигает камеру так же, как мышь, — без рывков
+        p.changeLookDirection(sy / 0.15, sp / 0.15);
+        float newP = p.getPitch();
+        appYaw += p.getYaw() - oldY;
         appPitch += newP - oldP;
         if (Math.abs(newP - oldP) < Math.abs(sp) - 0.001f) {
             // упёрлись в вертикальный предел — считаем цель достигнутой по этой оси

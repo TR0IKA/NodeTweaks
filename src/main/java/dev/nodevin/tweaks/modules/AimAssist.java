@@ -9,6 +9,8 @@ import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.decoration.ArmorStandEntity;
+import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
@@ -16,33 +18,55 @@ import net.minecraft.util.math.Vec3d;
 
 import java.util.Locale;
 
-/** Плавно доворачивает камеру к ближайшей цели, пока вы атакуете. */
+/** Плавно доворачивает камеру к ближайшей цели, пока вы атакуете (или всегда — по настройке). */
 public final class AimAssist extends Module {
+    /** Для индикатора на экране: пусто — модуль сейчас не работает. */
+    public static String status = "";
+    private static int ticks, lastAttack = -1000;
     private Entity current;
+    private int activeUntil;
 
     public AimAssist() {
         super("aimassist", "Aim Assist", "Плавно доворачивает камеру при атаке", new ItemStack(Items.SPYGLASS));
     }
 
+    public static void onAttack() {
+        lastAttack = ticks;
+    }
+
     @Override
     protected void onDisable() {
         current = null;
+        status = "";
     }
 
     @Override
     public void tick(MinecraftClient mc) {
+        ticks++;
         ClientPlayerEntity p = mc.player;
         TweakCfg t = ConfigManager.get().tweaks;
-        if (p == null || !p.isAlive() || p.isSpectator() || !ModuleManager.screenOk(mc)
-                || UseCoordinator.isBusy() || (t.aimOnAttack && !mc.options.attackKey.isPressed())) {
+        status = "";
+        if (p == null || !p.isAlive() || p.isSpectator() || !ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
             current = null;
             return;
         }
         // автоатака со своим наведением главнее
         Module aa = ModuleManager.get("autoattack");
         if (aa != null && aa.isEnabled() && ConfigManager.get().attack.aim) return;
+        if (!t.aimOnAttack) activeUntil = ticks + 1;
+        else if (mc.options.attackKey.isPressed() || p.handSwinging || ticks - lastAttack < 5) activeUntil = ticks + 15;
+        if (ticks > activeUntil) {
+            current = null;
+            return;
+        }
         if (current == null || !valid(p, current, t)) current = find(mc, p, t);
-        if (current != null) SmoothAim.set(current, current.getBoundingBox().getCenter(), t.aimSpeed);
+        if (current == null) {
+            status = "Aim: нет цели";
+            return;
+        }
+        if (dev.nodevin.tweaks.combat.RotationController.isActive()) return;
+        status = "Aim: " + current.getName().getString();
+        SmoothAim.set(current, current.getBoundingBox().getCenter(), t.aimSpeed);
     }
 
     private static Entity find(MinecraftClient mc, ClientPlayerEntity p, TweakCfg t) {
@@ -61,7 +85,7 @@ public final class AimAssist extends Module {
     }
 
     private static boolean valid(ClientPlayerEntity p, Entity e, TweakCfg t) {
-        if (e == p || !e.isAlive() || !(e instanceof LivingEntity le) || le.isDead() || e.isInvisible()) return false;
+        if (e == p || !e.isAlive() || !(e instanceof LivingEntity le) || le.isDead() || e instanceof ArmorStandEntity) return false;
         Vec3d to = e.getBoundingBox().getCenter().subtract(p.getEyePos());
         if (to.lengthSquared() > (double) t.aimRange * t.aimRange) return false;
         double cos = to.normalize().dotProduct(p.getRotationVec(1.0f));
@@ -69,7 +93,10 @@ public final class AimAssist extends Module {
         AttackCfg a = ConfigManager.get().attack;
         if (e instanceof PlayerEntity pl) {
             if (!t.aimPlayers || a.friends.contains(pl.getName().getString().toLowerCase(Locale.ROOT))) return false;
-        } else if (!t.aimMobs || !TargetFilter.allowed(e, a)) return false;
+        } else {
+            if (e instanceof TameableEntity te && te.isTamed()) return false;
+            if (!((t.aimMobs && TargetFilter.allowed(e, a)) || t.aimPassive)) return false;
+        }
         return p.canSee(e);
     }
 }

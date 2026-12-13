@@ -39,7 +39,11 @@ public class NodeTweaks implements ClientModInitializer {
         });
         dev.nodevin.tweaks.util.Hud.register();
         net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (player == net.minecraft.client.MinecraftClient.getInstance().player) dev.nodevin.tweaks.modules.SprintReset.onAttack();
+            if (player == net.minecraft.client.MinecraftClient.getInstance().player) {
+                dev.nodevin.tweaks.modules.SprintReset.onAttack();
+                dev.nodevin.tweaks.modules.AimAssist.onAttack();
+                dev.nodevin.tweaks.combat.RotationController.triggerManual();
+            }
             return net.minecraft.util.ActionResult.PASS;
         });
         // автоответ: входящие сообщения чата и системные сообщения

@@ -416,7 +416,9 @@ public final class Ui {
     }
 
     public void text(String s, int x, int y, int color) {
-        g.drawText(tr, s, x, y, color, ThemeManager.shadow());
+        int lum = (((color >> 16) & 255) * 299 + ((color >> 8) & 255) * 587 + (color & 255) * 114) / 1000;
+        // у тёмного текста тень сливается с ним (чёрный на жёлтом) — рисуем без неё
+        g.drawText(tr, s, x, y, color, ThemeManager.shadow() && lum > 110);
     }
 
     public void textC(String s, R r, int color) {

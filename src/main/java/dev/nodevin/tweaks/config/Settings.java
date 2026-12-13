@@ -57,7 +57,7 @@ public class Settings {
         m.put("afkwindow", 89);   // Y — открыть окно Anti-AFK
         for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply",
                 "aimassist", "shieldbreaker", "sprintreset", "targethud", "autoplant", "autoharvest", "autoshear",
-                "autotool", "autorefill", "autorespawn", "nightvision", "infohud", "autowalk"})
+                "automace", "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud", "autowalk"})
             m.put(id, -1);
         m.put("panic", 269);      // End — аварийная остановка
         m.put("menu", 344);       // Right Shift
@@ -88,6 +88,7 @@ public class Settings {
         public float speed = 4f;                // градусов за тик
         public float returnSpeed = 2f;          // градусов за тик
         public boolean returnEnabled = true;
+        public boolean onManual = true;         // поворачивать и при ваших ручных ударах
         public float minAngle = 5f;             // RANDOM
         public float maxAngle = 30f;
         public boolean randomDirection = true;
@@ -213,13 +214,20 @@ public class Settings {
 
     public static class TweakCfg {
         public int aimFov = 90;             // конус захвата цели, градусы
-        public float aimRange = 4.5f;
+        public float aimRange = 5f;
         public int aimSpeed = 240;          // предел поворота, градусов в секунду
         public int aimSmooth = 5;           // 1..15, меньше — мягче
         public boolean aimOnAttack = true;
         public boolean aimPlayers = true;
         public boolean aimMobs = true;
-        public boolean breakerOnAttack = true;
+        public boolean breakerOnAttack = true; // устарело
+        public int breakerMode = 0;         // 0 — сразу, 1 — только когда вы бьёте
+        public boolean aimPassive = false;
+        public String plantItem = "";
+        public float maceMinFall = 1.5f;
+        public boolean maceOnAttack = false;
+        public int imageQuality = 2;        // 1..3
+        public boolean rememberModules = true;
         public int farmRadius = 4;
         public int farmDelayTicks = 4;
     }
@@ -334,7 +342,11 @@ public class Settings {
         if (studio == null) studio = new StudioCfg();
         if (tweaks == null) tweaks = new TweakCfg();
         tweaks.aimFov = clamp(tweaks.aimFov, 10, 180);
-        tweaks.aimRange = clamp(tweaks.aimRange, 2f, 6f);
+        tweaks.aimRange = clamp(tweaks.aimRange, 2f, 8f);
+        tweaks.maceMinFall = clamp(tweaks.maceMinFall, 1f, 10f);
+        tweaks.imageQuality = clamp(tweaks.imageQuality, 1, 3);
+        if (tweaks.plantItem == null) tweaks.plantItem = "";
+        tweaks.breakerMode = clamp(tweaks.breakerMode, 0, 1);
         tweaks.aimSpeed = clamp(tweaks.aimSpeed, 30, 900);
         tweaks.aimSmooth = clamp(tweaks.aimSmooth, 1, 15);
         tweaks.farmRadius = clamp(tweaks.farmRadius, 1, 5);

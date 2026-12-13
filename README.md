@@ -4,9 +4,27 @@
 
 A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-Version 3.0.0. Authors: Troika, Claude Sonnet 5.5.
+Version 3.1.1. Authors: Troika, Claude Sonnet 5.5.
 
 ## What's new
+
+### 3.1.1
+
+- **Camera turn on hit** now works smoothly, every frame, and also on your own manual hits (can be turned off in the camera settings).
+
+### 3.1.0
+
+- **Enabled modules are remembered** and turn back on when you join a world.
+- **Auto Plant** now plants the crop you pick, only when it is in your hand and you look at farmland (soul sand for nether wart).
+- **Auto Harvest** and **Auto Shear** work on whatever you are looking at.
+- **Auto Mace:** hits with a mace from the hotbar while you fall.
+- **Armor HUD:** armor and held item durability on screen.
+- **Aim Assist** and **Shield Breaker** were reworked and are more reliable. Aim Assist shows its current target on screen.
+- Studio images draw faster, with a quality setting in Settings → Look.
+- Dark text no longer blends with its shadow on light backgrounds.
+- Entries in the PvE whitelist, blacklist and friends lists can be removed by tapping the card, and a list can be cleared at once.
+
+### 3.0.0
 
 - **New menu:** PvP, PvE, Survival, Farming, Movement, Tweaks, Chat, Anti-AFK, Games and Settings sections. Modules on the home page are grouped by section.
 - **Smooth aiming:** the camera turns every frame without jerks. The new Aim Assist module turns it while you attack.
@@ -30,12 +48,12 @@ Press **Right Shift**, or open the mod's settings from Mod Menu. Everything is c
 
 | Section | Modules |
 |---|---|
-| PvP | **Aim Assist** (smooth aiming: angle, reach, speed, softness), **Shield Breaker** (disables shields with an axe), **Auto Shield**, **Auto Totem**, **Sprint Reset**, **Target HUD** |
+| PvP | **Aim Assist** (smooth aiming: angle, reach, speed, softness), **Shield Breaker** (disables shields with an axe), **Auto Mace**, **Auto Shield**, **Auto Totem**, **Sprint Reset**, **Target HUD** |
 | PvE | **Auto Attack**: target categories, whitelist and blacklist, friends, crits, weapon switching, smooth aiming, camera turn on hit |
 | Survival | **Auto Food**, **Auto Heal**, **Auto Armor**, **Guard** |
 | Farming | **Auto Plant**, **Auto Harvest**, **Auto Shear**, **Auto Mine**, **Auto Use**, **Auto Fish** |
 | Movement | **Auto Jump**, **Auto Look**, **Auto Sprint**, **Auto Walk** |
-| Tweaks | **Auto Tool**, **Auto Refill**, **Auto Respawn**, **Night Vision**, **Info HUD** |
+| Tweaks | **Auto Tool**, **Auto Refill**, **Auto Respawn**, **Night Vision**, **Info HUD**, **Armor HUD** |
 | Chat | **Auto Chat**, **Auto Reply** |
 | Anti-AFK | **Anti-AFK Studio**, **Anti-AFK Quick** |
 | Games | **Minesweeper**, **Clicker**, **2048**, **Reaction test** |

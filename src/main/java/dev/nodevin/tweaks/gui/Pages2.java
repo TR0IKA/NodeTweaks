@@ -29,27 +29,34 @@ public final class Pages2 {
     // ------------------------------------------------------------------ PvP
 
     static void pvp(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{"Прицел", "Щит", "Прочее"}, s.tab);
+        s.tab = ui.segmented(new String[]{"Прицел", "Щит", "Булава", "Прочее"}, s.tab);
         ui.space(4);
         TweakCfg t = cfg().tweaks;
         if (s.tab == 0) {
             toggle(ui, "aimassist");
             t.aimOnAttack = ui.toggle("Только пока вы атакуете", t.aimOnAttack);
             t.aimPlayers = ui.toggle("Игроки (кроме друзей)", t.aimPlayers);
-            t.aimMobs = ui.toggle("Мобы из списка целей", t.aimMobs);
+            t.aimMobs = ui.toggle("Мобы из списка целей PvE", t.aimMobs);
+            t.aimPassive = ui.toggle("Мирные мобы тоже", t.aimPassive);
             t.aimFov = ui.sliderInt("Угол захвата цели", t.aimFov, 10, 180, 5, "°");
-            t.aimRange = ui.slider("Дальность", t.aimRange, 2f, 6f, 0.1f, " бл.");
+            t.aimRange = ui.slider("Дальность", t.aimRange, 2f, 8f, 0.5f, " бл.");
             t.aimSpeed = ui.sliderInt("Скорость поворота", t.aimSpeed, 30, 900, 10, " °/с");
             t.aimSmooth = ui.sliderInt("Резкость (меньше — мягче)", t.aimSmooth, 1, 15, 1, "");
-            ui.note("Автоатака по игрокам настраивается на странице PvE → «Цели».");
+            ui.note("Под прицелом на экране пишется «Aim: имя цели» или «нет цели». Автоатака по игрокам: PvE → «Цели».");
         } else if (s.tab == 1) {
             ui.title("Сбивание щита");
             toggle(ui, "shieldbreaker");
-            t.breakerOnAttack = ui.toggle("Только пока вы атакуете", t.breakerOnAttack);
-            ui.note("Нужен топор в хотбаре. После удара возвращается прежний слот.");
+            t.breakerMode = ui.segmented(new String[]{"Сразу как закрылся", "Когда вы бьёте"}, t.breakerMode);
+            ui.note("Нужен топор в хотбаре и игрок со щитом под прицелом. После удара возвращается прежний слот.");
             ui.space(8);
             ui.title("Свой щит");
             shield(ui);
+        } else if (s.tab == 2) {
+            ui.title("Auto Mace");
+            toggle(ui, "automace");
+            t.maceOnAttack = ui.toggle("Только когда вы бьёте", t.maceOnAttack);
+            t.maceMinFall = ui.slider("Минимальная высота падения", t.maceMinFall, 1f, 10f, 0.5f, " бл.");
+            ui.note("В падении бьёт цель под прицелом булавой из хотбара и возвращает слот. Если цель за щитом, ждёт, пока щит собьют (включите Shield Breaker).");
         } else {
             ui.title("Auto Totem");
             toggle(ui, "autototem");
@@ -74,7 +81,8 @@ public final class Pages2 {
                 {"autorefill", "Закончилась стопка в руке — берёт такую же из рюкзака."},
                 {"autorespawn", "Возрождает через секунду после смерти."},
                 {"nightvision", "Видно в темноте. Эффект только на вашей стороне."},
-                {"infohud", "FPS, координаты и направление взгляда."}};
+                {"infohud", "FPS, координаты и направление взгляда."},
+                {"armorhud", "Прочность брони и предмета в руке справа от центра экрана."}};
         for (String[] e : list) {
             toggle(ui, e[0]);
             ui.note(e[1]);
@@ -244,17 +252,30 @@ public final class Pages2 {
         TweakCfg t = cfg().tweaks;
         ui.title("Auto Plant");
         toggle(ui, "autoplant");
-        ui.note("Сажает семена из хотбара или второй руки на свободные грядки рядом, нарост — на песок душ.");
+        ui.note("Что сажать. Культура должна быть в руке, а смотреть нужно на грядку (адский нарост — на песок душ).");
+        ui.flowBegin();
+        int cw = Math.max(60, (ui.lw - 6) / 3);
+        for (String[] cr : dev.nodevin.tweaks.modules.AutoPlant.CROPS) {
+            R c = ui.flow(cw, 18);
+            boolean on = t.plantItem.equals(cr[0]);
+            if (ui.tapped(c) && !on) {
+                t.plantItem = cr[0];
+                ConfigManager.markDirty();
+                on = true;
+            }
+            ui.buttonBox(c, ui.hovered(c), on);
+            ui.textC(ui.fit(cr[1], c.w - 4), c, on ? ThemeManager.onAccent() : ThemeManager.text());
+        }
+        ui.flowEnd();
         ui.space(8);
         ui.title("Auto Harvest");
         toggle(ui, "autoharvest");
-        ui.note("Ломает только созревшие посевы. Вместе с Auto Plant получается полный цикл.");
-        t.farmRadius = ui.sliderInt("Радиус грядок", t.farmRadius, 1, 5, 1, " бл.");
-        t.farmDelayTicks = ui.sliderInt("Пауза между действиями", t.farmDelayTicks, 2, 20, 1, " тик.");
+        ui.note("Ломает созревший посев, на который вы смотрите. Недозревшие не трогает.");
+        t.farmDelayTicks = ui.sliderInt("Пауза между действиями (посадка, сбор)", t.farmDelayTicks, 2, 20, 1, " тик.");
         ui.space(8);
         ui.title("Auto Shear");
         toggle(ui, "autoshear");
-        ui.note("Стрижёт овец рядом ножницами из руки или хотбара.");
+        ui.note("Стрижёт овцу, на которую вы смотрите, если ножницы в руке.");
         ui.space(8);
 
         MineCfg mn = cfg().mine;

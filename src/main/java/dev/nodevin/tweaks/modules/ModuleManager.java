@@ -8,7 +8,9 @@ import java.util.List;
 
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
-    private static boolean wasInWorld;
+    private static boolean wasInWorld, restored;
+    private static int restoreIn;
+    private static String lastSaved = "";
 
     private ModuleManager() {}
 
@@ -34,6 +36,8 @@ public final class ModuleManager {
         MODULES.add(new AutoFish());
         MODULES.add(new AimAssist());
         MODULES.add(new ShieldBreaker());
+        MODULES.add(new AutoMace());
+        MODULES.add(new ArmorHud());
         MODULES.add(new SprintReset());
         MODULES.add(new TargetHud());
         MODULES.add(new AutoPlant());
@@ -73,9 +77,20 @@ public final class ModuleManager {
         if (!inWorld) {
             if (wasInWorld) stopAll();
             wasInWorld = false;
+            restored = false;
             return;
         }
-        wasInWorld = true;
+        if (!wasInWorld) {
+            wasInWorld = true;
+            restored = false;
+            restoreIn = 40; // даём миру загрузиться
+        }
+        if (!restored) {
+            if (--restoreIn <= 0) {
+                restoreSaved();
+                restored = true;
+            }
+        } else saveIfChanged();
         UseCoordinator.tick(mc);
         for (Module m : MODULES) {
             if (m.isEnabled()) {
@@ -87,6 +102,43 @@ public final class ModuleManager {
             }
         }
         RotationController.tick(mc);
+    }
+
+    private static java.nio.file.Path file() {
+        return net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir().resolve("nodetweaks").resolve("active-modules.txt");
+    }
+
+    private static String current() {
+        StringBuilder sb = new StringBuilder();
+        for (Module m : MODULES) if (m.isEnabled()) sb.append(m.id).append('\n');
+        return sb.toString();
+    }
+
+    private static void restoreSaved() {
+        lastSaved = "";
+        try {
+            if (dev.nodevin.tweaks.config.ConfigManager.get().tweaks.rememberModules && java.nio.file.Files.exists(file())) {
+                for (String id : java.nio.file.Files.readAllLines(file())) {
+                    Module m = get(id.trim());
+                    if (m != null) m.setEnabled(true, false);
+                }
+            }
+        } catch (Throwable t) {
+            dev.nodevin.tweaks.NodeTweaks.LOG.error("Не удалось прочитать список включённых модулей", t);
+        }
+        lastSaved = current();
+    }
+
+    private static void saveIfChanged() {
+        String now = current();
+        if (now.equals(lastSaved)) return;
+        lastSaved = now;
+        try {
+            java.nio.file.Files.createDirectories(file().getParent());
+            java.nio.file.Files.writeString(file(), now);
+        } catch (Throwable t) {
+            dev.nodevin.tweaks.NodeTweaks.LOG.error("Не удалось сохранить список включённых модулей", t);
+        }
     }
 
     public static void stopAllExcept(Module keep) {
