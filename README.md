@@ -2,131 +2,159 @@
 
 [English](README.md) | [Русский](README.ru.md)
 
-A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
+**NodeTweaks** is a client-side utility and automation mod for Minecraft Java Edition, built with Fabric. It brings together configurable gameplay modules, AFK tools, chat automation, farming helpers, interface customization, a visual editor, and mini-games.
 
-Version 3.3.0. Authors: Troika, Claude Sonnet 5.5.
+[CurseForge Page](https://www.curseforge.com/minecraft/mc-mods/nodetweaks) · [Downloads](https://www.curseforge.com/minecraft/mc-mods/nodetweaks/files)
 
-## What's new
+## Contents
 
-### 3.3.0
-
-- **English interface:** the mod follows the game language (Russian, Ukrainian, Belarusian and Kazakh give Russian, everything else English). You can also pick the language in Settings → Look.
-- **Camera turn on hit, redone:** choose any direction from 0° to 360° on a circle that shows where the camera will go, set how far to turn (up to 360°), and add a random spread for the direction and for the distance, both in degrees. Maximum turn speed is much higher.
-- **Freelook fix:** if another mod such as Freelook takes over the camera, the turn and Aim Assist cancel themselves instead of spinning the camera until you leave Freelook.
-- **Spear lunge:** now picks a spear with the Lunge enchantment, warns when hunger is 6 or lower (Lunge does not work then) and performs the jab in two steps, which is more reliable on servers.
-
-### 3.2.0
-
-- **Rebuilt menu:** every module has a card with a switch at the top, settings are grouped with plain explanations underneath, and long tab rows wrap on narrow screens.
-- **Quick action keys:** ender pearl, wind charge, firework, splash potion and spear lunge. Each action has its own key (PvP → Quick actions, or Settings → Keys). The mod takes the item from the hotbar, uses it and returns your slot.
-- **Readability fixes:** HUD text has a backing plate and the HUD blocks no longer overlap each other. Dark text no longer gets a shadow. Studio windows switch to dark text on light backgrounds. Frosted glass can no longer be made too transparent to read. Long labels, titles and words are trimmed or wrapped instead of running off the edge.
-
-### 3.1.1
-
-- **Camera turn on hit** now works smoothly, every frame, and also on your own manual hits (can be turned off in the camera settings).
-
-### 3.1.0
-
-- **Enabled modules are remembered** and turn back on when you join a world.
-- **Auto Plant** now plants the crop you pick, only when it is in your hand and you look at farmland (soul sand for nether wart).
-- **Auto Harvest** and **Auto Shear** work on whatever you are looking at.
-- **Auto Mace:** hits with a mace from the hotbar while you fall.
-- **Armor HUD:** armor and held item durability on screen.
-- **Aim Assist** and **Shield Breaker** were reworked and are more reliable. Aim Assist shows its current target on screen.
-- Studio images draw faster, with a quality setting in Settings → Look.
-- Dark text no longer blends with its shadow on light backgrounds.
-- Entries in the PvE whitelist, blacklist and friends lists can be removed by tapping the card, and a list can be cleared at once.
-
-### 3.0.0
-
-- **New menu:** PvP, PvE, Survival, Farming, Movement, Tweaks, Chat, Anti-AFK, Games and Settings sections. Modules on the home page are grouped by section.
-- **Smooth aiming:** the camera turns every frame without jerks. The new Aim Assist module turns it while you attack.
-- **PvP:** Shield Breaker, Sprint Reset, Target HUD.
-- **Farming:** Auto Plant, Auto Harvest, Auto Shear.
-- **Tweaks:** Auto Tool, Auto Refill, Auto Respawn, Night Vision, Info HUD, and Auto Walk in Movement.
+- [Requirements](#requirements)
+- [Opening the Menu](#opening-the-menu)
+- [Modules](#modules)
+- [Module Behavior](#module-behavior)
+- [Hotkeys](#hotkeys)
+- [Quick Actions](#quick-actions)
+- [Anti-AFK Studio](#anti-afk-studio)
+- [Themes and Profiles](#themes-and-profiles)
+- [Menus and Automation](#menus-and-automation)
+- [Mini-Games](#mini-games)
+- [Configuration Files](#configuration-files)
+- [Server Compatibility](#server-compatibility)
+- [License](#license)
 
 ## Requirements
 
-- Minecraft Java Edition 1.21.11
-- Fabric Loader 0.18 or newer
-- Fabric API
-- Java 21
-- Mod Menu (optional, the menu also opens with a hotkey)
+**Required:**
 
-## Opening the menu
+- [Minecraft Java Edition 1.21.11](https://www.minecraft.net/)
+- [Fabric Loader 0.18.0+](https://fabricmc.net/use/installer/)
+- [Fabric API 0.139.4+1.21.11](https://modrinth.com/mod/fabric-api)
+- [Java 21+](https://adoptium.net/temurin/releases/?version=21)
 
-Press **Right Shift**, or open the mod's settings from Mod Menu. Everything is configured from there; no commands are needed.
+**Optional:**
+
+- [Mod Menu 17.0.1+](https://modrinth.com/mod/modmenu) — optional integration. NodeTweaks can also open its menu with **Right Shift**.
+
+Make sure you download the Fabric versions for Minecraft 1.21.11.
+
+## Opening the Menu
+
+Press **Right Shift** to open the main menu. You can also open the mod's settings through Mod Menu. All modules and settings are managed through the interface; no commands are required.
 
 ## Modules
 
 | Section | Modules |
 |---|---|
-| PvP | **Aim Assist** (smooth aiming: angle, reach, speed, softness), **Shield Breaker** (disables shields with an axe), **Auto Mace**, **Auto Shield**, **Auto Totem**, **Sprint Reset**, **Target HUD** |
-| PvE | **Auto Attack**: target categories, whitelist and blacklist, friends, crits, weapon switching, smooth aiming, camera turn on hit |
-| Survival | **Auto Food**, **Auto Heal**, **Auto Armor**, **Guard** |
-| Farming | **Auto Plant**, **Auto Harvest**, **Auto Shear**, **Auto Mine**, **Auto Use**, **Auto Fish** |
-| Movement | **Auto Jump**, **Auto Look**, **Auto Sprint**, **Auto Walk** |
-| Tweaks | **Auto Tool**, **Auto Refill**, **Auto Respawn**, **Night Vision**, **Info HUD**, **Armor HUD** |
-| Chat | **Auto Chat**, **Auto Reply** |
-| Anti-AFK | **Anti-AFK Studio**, **Anti-AFK Quick** |
-| Games | **Minesweeper**, **Clicker**, **2048**, **Reaction test** |
+| **PvP** | Aim Assist, Shield Breaker, Auto Mace, Auto Shield, Auto Totem, Sprint Reset, Target HUD |
+| **PvE** | Auto Attack with target categories, whitelist and blacklist, friends list, critical-hit options, weapon switching, smooth aiming, and camera turn on hit |
+| **Survival** | Auto Food, Auto Heal, Auto Armor, Guard |
+| **Farming** | Auto Plant, Auto Harvest, Auto Shear, Auto Mine, Auto Use, Auto Fish |
+| **Movement** | Auto Jump, Auto Look, Auto Sprint, Auto Walk |
+| **Tweaks** | Auto Tool, Auto Refill, Auto Respawn, Night Vision, Info HUD, Armor HUD |
+| **Chat** | Auto Chat, Auto Reply |
+| **Anti-AFK** | Anti-AFK Studio, Anti-AFK Quick |
+| **Games** | Minesweeper, Clicker, 2048, Reaction Test |
 
-A few details that are easy to miss:
+## Module Behavior
 
-- Auto Attack only hits hostile mobs by default, and by default only the one under your crosshair (switchable; with aiming on, the camera turns to the target first). Targets standing in pits or on farms are detected even when only their feet are visible. The blacklist always wins over the whitelist.
-- Auto Food eats only the item you picked. If it is not in the inventory, nothing happens and no other food is used.
-- Auto Food and Auto Heal take priority over Auto Attack, Auto Mine and Auto Use, which pause while the player is eating. This also works while a shield is raised.
-- Auto Shield raises the shield only when a hit is likely: an arrow or fireball on a collision course or a skeleton drawing a bow at you. It lowers the shield at the moment you attack.
-- Module on/off states are not saved between launches, so the mod never starts acting by itself.
+- **Auto Attack** targets hostile mobs by default and, by default, attacks the entity under the crosshair. The crosshair-only target option can be changed. When aiming is enabled, the camera turns toward the selected target first. Targets in pits or on farms can still be detected when only their feet are visible.
+- **Whitelist and blacklist:** the lists let you control which entities can be targeted. The blacklist always takes priority over the whitelist.
+- **Auto Food** uses only the food item selected in its settings. If that item is not in the inventory, the module does nothing and does not choose another food.
+- **Auto Food and Auto Heal** take priority over Auto Attack, Auto Mine, and Auto Use. Those modules pause while the player is eating. This priority also applies while a shield is raised.
+- **Auto Shield** raises the shield when a hit is likely, such as when an arrow or fireball is on a collision course or a skeleton is aiming at the player. It lowers the shield when the player attacks.
+- **Camera turn on hit** can be configured with a direction from 0° to 360°, a turn distance of up to 360°, and separate random spread values for direction and distance.
+- **Spear Lunge** selects a spear with the Lunge enchantment. It warns when hunger is too low for the enchantment to work and performs the jab in two steps for more reliable behavior on servers.
+- Enabled/disabled module states are not saved between launches. The mod therefore does not automatically start running enabled modules when the game is launched.
 
 ## Hotkeys
 
+Default hotkeys:
+
 | Key | Action |
 |---|---|
-| Right Shift | Open the menu |
-| Y | Open the Anti-AFK window |
-| End | Panic: turn every module off |
-| K / J / H / P | Auto Attack / Auto Chat / Auto Food / Anti-AFK Quick |
+| **Right Shift** | Open the main menu |
+| **Y** | Open the Anti-AFK Studio window |
+| **End** | Panic action: turn every module off |
+| **K** | Toggle Auto Attack |
+| **J** | Toggle Auto Chat |
+| **H** | Toggle Auto Food |
+| **P** | Toggle Anti-AFK Quick |
 
-All of these can be changed or cleared in Settings → Keys. Other modules have no key until you assign one. The mod warns you when a key is already used by another module or by the game.
+You can change or clear these bindings in **Settings → Keys**. Other modules do not have a default hotkey until you assign one. NodeTweaks warns you if a key is already assigned to another module or used by the game.
+
+## Quick Actions
+
+Quick actions are available for:
+
+- Ender Pearls
+- Wind Charges
+- Firework Rockets
+- Splash Potions
+- Spear Lunge
+
+Each action can be assigned its own key in **PvP → Quick Actions** or **Settings → Keys**. When used, the mod selects the required hotbar item, performs the action, and returns to the previous slot.
 
 ## Anti-AFK Studio
 
-Studio is an editor where you build your own window out of toggles, buttons, sliders, text, images and separators. A toggle can control any module or any Anti-AFK action you created; a slider can control a number such as the attack interval or the food threshold.
+Anti-AFK Studio is a visual editor for building a custom window from toggles, buttons, sliders, text, images, and separators.
 
-- **Actions** are the things Anti-AFK does: swing, look around, jump, sneak, step, click, change hotbar slot or send a chat message, each with its own interval, random spread and icon.
-- **Icons** can be any Minecraft item or your own PNG/JPG/GIF placed in `config/nodetweaks/images/`. Pictures are drawn smoothly; pixelation is a separate per-picture option with an adjustable pixel size.
-- **Games** can be added to the window as elements, so you can play next to your toggles.
-- The finished window opens with the **Y** key and contains only what you added.
-- The window is opened only with its hotkey (or from the menu); it is not drawn over the game.
+- **Controls:** toggles can control modules or custom AFK actions. Sliders can adjust numeric settings, such as an action interval or a food threshold.
+- **Actions:** swing, look around, jump, sneak, step, click, change the selected hotbar slot, or send a chat message. Each action can have its own interval, random spread, and icon.
+- **Icons and images:** use Minecraft item icons or your own PNG, JPG, and GIF files placed in `config/nodetweaks/images/`.
+- **Image appearance:** images are rendered smoothly. Pixelation is available as a separate per-image option with an adjustable pixel size.
+- **Mini-games:** add supported mini-games to the Studio window and use them alongside your controls.
+- **Opening the window:** press **Y**. The window contains only the elements you added.
 
-## Themes and profiles
+The Studio window is opened with its hotkey or from the mod menu. It is not permanently drawn over the game.
 
-Three themes: **Minimalism** (dark, with an accent colour of your choice), **Frosted Glass** (tinted translucent panels over the game, with adjustable opacity and colour; it tints rather than blurs) and **Minecraft**. Profiles store every module setting, the theme, the accent colour and the hotkeys, and can be exported and imported through the clipboard. A profile can be linked to a server address and switches automatically when you join it.
+## Themes and Profiles
 
-## Menus and automation
+NodeTweaks includes three interface themes:
 
-Modules keep working while the mod's own windows (main menu, Studio, the Anti-AFK window) are open. Holding the mining button with a window open is done manually on the block under the crosshair.
+- **Minimalism:** a dark interface with a customizable accent color.
+- **Frosted Glass:** tinted translucent panels displayed over the game, with adjustable opacity and color. This theme applies a tint; it does not blur the game.
+- **Minecraft:** an interface styled after Minecraft.
 
-## Games
+Profiles can store module settings, the selected theme, accent color, and hotkeys. You can export and import profiles through the clipboard. A profile can also be linked to a server address and selected automatically when you join that server.
 
-The **Games** page has Minesweeper (hold a cell to place a flag — the hold time is adjustable — or use the Flag mode button; animated, with drawn flags and mines), a Clicker (with upgrades and idle income), 2048 and a reaction test. Any game can be added to the Studio window. Statistics and progress are stored in `config/nodetweaks/games.json`, so they survive restarts, profile switches and mod updates.
+## Menus and Automation
 
-## Files
+Modules continue working while NodeTweaks windows are open, including the main menu, Studio, and the Anti-AFK window.
 
-Everything lives in `config/nodetweaks/`:
+When a NodeTweaks window is open, mining a block under the crosshair requires holding the mining button manually.
 
-- `profiles/<name>.json`: one file per profile
-- `meta.json`: the active profile and server links
-- `games.json`: game statistics and progress
-- `images/`: pictures for Studio
+## Mini-Games
 
-If a file cannot be read, it is renamed to `*.broken-<time>` and defaults are loaded instead of crashing.
+The **Games** section includes:
 
-## A note on servers
+- **Minesweeper:** place a flag by holding a cell (the hold duration is configurable) or by enabling Flag mode. The game includes animated cells, flags, and mines.
+- **Clicker:** includes upgrades and idle income.
+- **2048**
+- **Reaction Test**
 
-Many servers forbid automation or limit it. You are responsible for following the rules of the servers you play on.
+Any supported game can also be added as an element in the Studio window.
+
+Game statistics and progress are stored in `config/nodetweaks/games.json`. They remain available after restarts, profile switches, and mod updates.
+
+## Configuration Files
+
+All NodeTweaks files are stored in:
+
+`config/nodetweaks/`
+
+| Path | Description |
+|---|---|
+| `profiles/<name>.json` | Individual profile settings |
+| `meta.json` | Active profile and server profile links |
+| `games.json` | Mini-game statistics and progress |
+| `images/` | Custom images used in Studio |
+
+If a configuration file cannot be read, NodeTweaks renames it with a `.broken-<time>` suffix and loads default settings instead of crashing.
+
+## Server Compatibility
+
+NodeTweaks is a client-side mod. Some features may depend on server behavior, and many servers restrict or prohibit automation. You are responsible for following the rules of the servers you play on.
 
 ## License
 
-MIT, see `LICENSE`.
+This project is distributed under the [MIT License](LICENSE).
