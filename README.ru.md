@@ -4,7 +4,7 @@
 
 **NodeTweaks** — клиентский мод для Minecraft Java Edition на Fabric. Он объединяет настраиваемые игровые модули, инструменты для AFK, автоматизацию чата и фарма, настройку интерфейса, визуальный редактор и мини-игры.
 
-[Страница CurseForge](https://www.curseforge.com/minecraft/mc-mods/nodetweaks) · [Скачать](https://www.curseforge.com/minecraft/mc-mods/nodetweaks/files)
+[Страница CurseForge](https://www.curseforge.com/minecraft/mc-mods/nodetweaks)
 
 ## Содержание
 
