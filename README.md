@@ -4,8 +4,7 @@
 
 **NodeTweaks** is a client-side utility and automation mod for Minecraft Java Edition, built with Fabric. It brings together configurable gameplay modules, AFK tools, chat automation, farming helpers, interface customization, a visual editor, and mini-games.
 
-[CurseForge Page](https://www.curseforge.com/minecraft/mc-mods/nodetweaks) · [Downloads](https://www.curseforge.com/minecraft/mc-mods/nodetweaks/files)
-
+[CurseForge Page](https://www.curseforge.com/minecraft/mc-mods/nodetweaks)
 ## Contents
 
 - [Requirements](#requirements)
