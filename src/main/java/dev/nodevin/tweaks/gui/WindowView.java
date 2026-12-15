@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.Settings.StudioCfg;
 import dev.nodevin.tweaks.config.Settings.Widget;
 import dev.nodevin.tweaks.util.StudioActions;
@@ -192,7 +193,7 @@ public final class WindowView {
             }
             case "SLIDER" -> {
                 var e = dev.nodevin.tweaks.util.SettingsRegistry.find(w.target);
-                String label = w.label.isEmpty() ? (e == null ? "Ползунок" : e.label) : w.label;
+                String label = w.label.isEmpty() ? (e == null ? I18n.t("Ползунок") : e.label) : w.label;
                 String val = e == null ? "?" : StudioActions.valueText(w);
                 int vw = tr.getWidth(val);
                 put(g, tr, tr.trimToWidth(label, w.w - vw - 6), x, y + 1, fg());
@@ -219,7 +220,7 @@ public final class WindowView {
             }
             case "GAME" -> {
                 var gm = dev.nodevin.tweaks.games.Games.byTarget(w.target);
-                if (gm == null) put(g, tr, "Игра не выбрана", x + 2, y + 2, muted());
+                if (gm == null) put(g, tr, I18n.t("Игра не выбрана"), x + 2, y + 2, muted());
                 else gm.render(g, tr, x, y, w.w, w.h, mx, my);
             }
             case "LINE" -> {

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.util;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.NodeTweaks;
 import dev.nodevin.tweaks.combat.RotationController;
 import dev.nodevin.tweaks.combat.SmoothAim;
@@ -65,15 +66,15 @@ public final class Hud {
         if (!on("infohud")) return;
         var p = mc.player;
         String dir = switch (p.getHorizontalFacing()) {
-            case NORTH -> "север (-Z)";
-            case SOUTH -> "юг (+Z)";
-            case WEST -> "запад (-X)";
-            default -> "восток (+X)";
+            case NORTH -> I18n.t("север (-Z)");
+            case SOUTH -> I18n.t("юг (+Z)");
+            case WEST -> I18n.t("запад (-X)");
+            default -> I18n.t("восток (+X)");
         };
         int y = 4 + skip;
         line(g, mc, "FPS: " + mc.getCurrentFps(), false, 0, y, 0xFFFFFFFF);
         line(g, mc, "XYZ: " + p.getBlockX() + " " + p.getBlockY() + " " + p.getBlockZ(), false, 0, y + 10, 0xFFFFFFFF);
-        line(g, mc, "Смотрите: " + dir, false, 0, y + 20, 0xFFFFFFFF);
+        line(g, mc, I18n.t("Смотрите: ") + dir, false, 0, y + 20, 0xFFFFFFFF);
     }
 
     private static void armor(DrawContext g, MinecraftClient mc, int w, int h, int topSkip, int bottomSkip) {
@@ -105,7 +106,7 @@ public final class Hud {
     private static void target(DrawContext g, MinecraftClient mc, int w, int h) {
         if (!on("targethud") || !(mc.targetedEntity instanceof LivingEntity t) || !t.isAlive()) return;
         String s = t.getName().getString() + "  " + String.format("%.1f", t.getHealth()) + " / "
-                + String.format("%.0f", t.getMaxHealth()) + "  ·  " + String.format("%.1f", mc.player.distanceTo(t)) + " бл.";
+                + String.format("%.0f", t.getMaxHealth()) + "  ·  " + String.format("%.1f", mc.player.distanceTo(t)) + I18n.t(" бл.");
         center(g, mc, s, w, h / 2 + 16, 0xFFFFFFFF);
     }
 

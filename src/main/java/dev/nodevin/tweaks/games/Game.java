@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.games;
 
+import dev.nodevin.tweaks.util.I18n;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Item;
@@ -210,6 +211,6 @@ public abstract class Game {
 
     protected static String time(long ms) {
         long s = ms / 1000;
-        return s >= 60 ? (s / 60) + "м " + (s % 60) + "с" : (ms / 100) / 10.0 + "с";
+        return s >= 60 ? (s / 60) + I18n.t("м ") + (s % 60) + I18n.t("с") : (ms / 100) / 10.0 + I18n.t("с");
     }
 }

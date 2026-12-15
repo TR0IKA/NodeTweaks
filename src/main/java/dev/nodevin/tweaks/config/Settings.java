@@ -31,6 +31,7 @@ public class Settings {
     public ShieldCfg shield = new ShieldCfg();
     public SafetyCfg safety = new SafetyCfg();
     public ReplyCfg reply = new ReplyCfg();
+    public String language = "AUTO";       // AUTO | RU | EN
     public StudioCfg studio = new StudioCfg();
     public TweakCfg tweaks = new TweakCfg();
     public boolean hud = true;
@@ -93,6 +94,10 @@ public class Settings {
         public float maxAngle = 30f;
         public boolean randomDirection = true;
         public boolean regenerate = true;       // новое направление при каждом срабатывании
+        public float dirDeg = 0f;               // направление поворота: 0 — вправо, 90 — вверх, 180 — влево, 270 — вниз
+        public float dirSpread = 0f;            // разброс направления ± градусов
+        public float angleSpread = 0f;          // разброс расстояния ± градусов
+        public boolean migrated = false;        // старые настройки (LEFT/RIGHT/UP/DOWN, режим RANDOM) уже переведены
     }
 
     public static class AttackCfg {
@@ -341,6 +346,7 @@ public class Settings {
         if (reply == null) reply = new ReplyCfg();
         if (studio == null) studio = new StudioCfg();
         if (tweaks == null) tweaks = new TweakCfg();
+        if (language == null || !(language.equals("RU") || language.equals("EN"))) language = "AUTO";
         tweaks.aimFov = clamp(tweaks.aimFov, 10, 180);
         tweaks.aimRange = clamp(tweaks.aimRange, 2f, 8f);
         tweaks.maceMinFall = clamp(tweaks.maceMinFall, 1f, 10f);
@@ -422,11 +428,28 @@ public class Settings {
         RotationCfg r = a.rotation;
         if (r.mode == null) r.mode = "FIXED";
         if (r.direction == null) r.direction = "RIGHT";
-        r.angle = clamp(r.angle, 1f, 180f);
-        r.minAngle = clamp(r.minAngle, 1f, 180f);
-        r.maxAngle = clamp(r.maxAngle, r.minAngle, 180f);
-        r.speed = clamp(r.speed, 0.5f, 30f);
-        r.returnSpeed = clamp(r.returnSpeed, 0.5f, 30f);
+        if (!r.migrated) {
+            // переводим старые настройки в новые: направление в градусах и разброс
+            r.dirDeg = switch (r.direction) {
+                case "UP" -> 90f;
+                case "LEFT" -> 180f;
+                case "DOWN" -> 270f;
+                default -> 0f;
+            };
+            if ("RANDOM".equals(r.mode)) {
+                float lo = Math.min(r.minAngle, r.maxAngle), hi = Math.max(r.minAngle, r.maxAngle);
+                r.angle = (lo + hi) / 2f;
+                r.angleSpread = (hi - lo) / 2f;
+                if (r.randomDirection) r.dirSpread = 180f;
+            }
+            r.migrated = true;
+        }
+        r.angle = clamp(r.angle, 1f, 360f);
+        r.dirDeg = ((r.dirDeg % 360f) + 360f) % 360f;
+        r.dirSpread = clamp(r.dirSpread, 0f, 180f);
+        r.angleSpread = clamp(r.angleSpread, 0f, 180f);
+        r.speed = clamp(r.speed, 0.5f, 180f);
+        r.returnSpeed = clamp(r.returnSpeed, 0.5f, 180f);
 
         if (chat.messages == null) chat.messages = new ArrayList<>();
         if (chat.mode == null) chat.mode = "SEQUENTIAL";

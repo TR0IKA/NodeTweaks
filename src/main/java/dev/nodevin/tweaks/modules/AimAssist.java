@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.combat.SmoothAim;
 import dev.nodevin.tweaks.combat.TargetFilter;
 import dev.nodevin.tweaks.config.ConfigManager;
@@ -61,7 +62,7 @@ public final class AimAssist extends Module {
         }
         if (current == null || !valid(p, current, t)) current = find(mc, p, t);
         if (current == null) {
-            status = "Aim: нет цели";
+            status = I18n.t("Aim: нет цели");
             return;
         }
         if (dev.nodevin.tweaks.combat.RotationController.isActive()) return;

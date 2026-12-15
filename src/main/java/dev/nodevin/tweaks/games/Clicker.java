@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.games;
 
+import dev.nodevin.tweaks.util.I18n;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Items;
@@ -102,7 +103,7 @@ public final class Clicker extends Game {
         circleV(g, x + 12, y + 12, 6, 0xFFFFE08A, 0xFFD9A400);
         circle(g, x + 12, y + 12, 3, 0xFFFFD34D);
         text(g, tr, fmt(GameStore.get(id, "coins")), x + 23, y + 6, 0xFFFFD34D);
-        text(g, tr, "+" + (1 + power()) + " за клик   +" + auto() + "/с", x + 8, y + 19, 0xFFA9B3C9);
+        text(g, tr, "+" + (1 + power()) + I18n.t(" за клик   +") + auto() + I18n.t("/с"), x + 8, y + 19, 0xFFA9B3C9);
 
         // монета
         int[] c = coin(w, h);
@@ -136,7 +137,7 @@ public final class Clicker extends Game {
         }
 
         // улучшения
-        String[] names = {"Сила клика", "Автоклик"};
+        String[] names = {I18n.t("Сила клика"), I18n.t("Автоклик")};
         long[] lvl = {power(), auto()};
         long[] cost = {powerCost(), autoCost()};
         long coins = GameStore.get(id, "coins");
@@ -152,8 +153,8 @@ public final class Clicker extends Game {
             else rrectV(g, bx, by, bw, bh, 4, 0x33FFFFFF, 0x1AFFFFFF);
             outline(g, bx, by, bw, bh, 4, can ? mix(0xFF4DD68C, 0xFFB6FFD6, pulse) : 0x44FFFFFF);
             if (since < 1f) rrect(g, bx, by, bw, bh, 4, alpha(0xAAFFFFFF, 1f - since));
-            textC(g, tr, names[i] + " ур." + lvl[i], bx, by + 4, bw, 0xFFFFFFFF);
-            textC(g, tr, "Цена " + fmt(cost[i]), bx, by + 14, bw, can ? 0xFFEAFFF2 : 0xFF8F98AB);
+            textC(g, tr, names[i] + I18n.t(" ур.") + lvl[i], bx, by + 4, bw, 0xFFFFFFFF);
+            textC(g, tr, I18n.t("Цена ") + fmt(cost[i]), bx, by + 14, bw, can ? 0xFFEAFFF2 : 0xFF8F98AB);
         }
     }
 
@@ -189,9 +190,9 @@ public final class Clicker extends Game {
     @Override
     public List<String> statLines() {
         List<String> out = new ArrayList<>();
-        out.add("Кликов: " + GameStore.get(id, "clicks") + "   Заработано всего: " + fmt(GameStore.get(id, "earned")));
-        out.add("Сила клика: ур. " + power() + "   Автоклик: ур. " + auto());
-        out.add("Прогресс сохраняется между запусками. Автоклик работает и когда окно закрыто.");
+        out.add(I18n.t("Кликов: ") + GameStore.get(id, "clicks") + I18n.t("   Заработано всего: ") + fmt(GameStore.get(id, "earned")));
+        out.add(I18n.t("Сила клика: ур. ") + power() + I18n.t("   Автоклик: ур. ") + auto());
+        out.add(I18n.t("Прогресс сохраняется между запусками. Автоклик работает и когда окно закрыто."));
         return out;
     }
 }

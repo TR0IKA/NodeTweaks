@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.keybind;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.MainScreen;
 import dev.nodevin.tweaks.modules.Module;
@@ -40,7 +41,7 @@ public final class KeybindManager {
             } else if (PANIC.equals(e.getKey())) {
                 if (ModuleManager.activeCount() > 0) {
                     ModuleManager.stopAll();
-                    dev.nodevin.tweaks.util.Notify.info("Аварийная остановка: все модули выключены");
+                    dev.nodevin.tweaks.util.Notify.info(I18n.t("Аварийная остановка: все модули выключены"));
                 }
             } else if (mc.player != null && dev.nodevin.tweaks.modules.ActionBinds.has(e.getKey())) {
                 dev.nodevin.tweaks.modules.ActionBinds.run(e.getKey());
@@ -57,19 +58,19 @@ public final class KeybindManager {
     }
 
     public static String keyName(int code) {
-        if (code < 0) return "не назначено";
-        if (code >= MOUSE_BASE) return "Мышь " + (code - MOUSE_BASE + 1);
+        if (code < 0) return I18n.t("не назначено");
+        if (code >= MOUSE_BASE) return I18n.t("Мышь ") + (code - MOUSE_BASE + 1);
         try {
             return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
         } catch (Throwable t) {
-            return "Клавиша " + code;
+            return I18n.t("Клавиша ") + code;
         }
     }
 
     public static String moduleTitle(String id) {
-        if (MENU.equals(id)) return "Главное меню";
-        if (PANIC.equals(id)) return "Аварийная остановка";
-        if ("afkwindow".equals(id)) return "Открыть окно Anti-AFK";
+        if (MENU.equals(id)) return I18n.t("Главное меню");
+        if (PANIC.equals(id)) return I18n.t("Аварийная остановка");
+        if ("afkwindow".equals(id)) return I18n.t("Открыть окно Anti-AFK");
         if (dev.nodevin.tweaks.modules.ActionBinds.has(id)) return dev.nodevin.tweaks.modules.ActionBinds.title(id);
         Module m = ModuleManager.get(id);
         return m == null ? id : m.name;
@@ -88,7 +89,7 @@ public final class KeybindManager {
                     : InputUtil.Type.KEYSYM.createFromCode(code);
             String tk = key.getTranslationKey();
             for (KeyBinding kb : mc.options.allKeys) {
-                if (tk.equals(kb.getBoundKeyTranslationKey())) return "управление игры";
+                if (tk.equals(kb.getBoundKeyTranslationKey())) return I18n.t("управление игры");
             }
         } catch (Throwable ignored) {
         }

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.util.Stats;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.network.ClientPlayerEntity;
@@ -37,7 +38,7 @@ public final class AutoTotem extends Module {
                 mc.interactionManager.clickSlot(p.playerScreenHandler.syncId, handlerSlot, 40, SlotActionType.SWAP, p);
                 cooldown = 6;
                 Stats.totems++;
-                Stats.log("Тотем во вторую руку");
+                Stats.log(I18n.t("Тотем во вторую руку"));
                 return;
             }
         }

@@ -4,9 +4,16 @@
 
 A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-Version 3.2.0. Authors: Troika, Claude Sonnet 5.5.
+Version 3.3.0. Authors: Troika, Claude Sonnet 5.5.
 
 ## What's new
+
+### 3.3.0
+
+- **English interface:** the mod follows the game language (Russian, Ukrainian, Belarusian and Kazakh give Russian, everything else English). You can also pick the language in Settings → Look.
+- **Camera turn on hit, redone:** choose any direction from 0° to 360° on a circle that shows where the camera will go, set how far to turn (up to 360°), and add a random spread for the direction and for the distance, both in degrees. Maximum turn speed is much higher.
+- **Freelook fix:** if another mod such as Freelook takes over the camera, the turn and Aim Assist cancel themselves instead of spinning the camera until you leave Freelook.
+- **Spear lunge:** now picks a spear with the Lunge enchantment, warns when hunger is 6 or lower (Lunge does not work then) and performs the jab in two steps, which is more reliable on servers.
 
 ### 3.2.0
 

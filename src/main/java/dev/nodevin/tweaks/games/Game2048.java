@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.games;
 
+import dev.nodevin.tweaks.util.I18n;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Items;
@@ -103,9 +104,9 @@ public final class Game2048 extends Game {
 
     @Override
     protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
-        text(g, tr, "Счёт " + score, x + 4, y + 4, 0xFFFFFFFF);
-        text(g, tr, "Рекорд " + GameStore.get(id, "best"), x + 4, y + 13, 0xFFC3CAE0);
-        button(g, tr, "Заново", x + w - 46, y + 3, 42, 14, mx, my, false);
+        text(g, tr, I18n.t("Счёт ") + score, x + 4, y + 4, 0xFFFFFFFF);
+        text(g, tr, I18n.t("Рекорд ") + GameStore.get(id, "best"), x + 4, y + 13, 0xFFC3CAE0);
+        button(g, tr, I18n.t("Заново"), x + w - 46, y + 3, 42, 14, mx, my, false);
 
         int[] bd = board(w, h);
         int gap = 2, tile = (bd[2] - gap * 5) / 4;
@@ -121,7 +122,7 @@ public final class Game2048 extends Game {
         }
         if (over) {
             rrect(g, x + bd[0], y + bd[1], bd[2], bd[2], 4, 0x99000000);
-            textC(g, tr, "Игра окончена", x + bd[0], y + bd[1] + bd[2] / 2 - 4, bd[2], 0xFFFF6B6B);
+            textC(g, tr, I18n.t("Игра окончена"), x + bd[0], y + bd[1] + bd[2] / 2 - 4, bd[2], 0xFFFF6B6B);
         }
         int bw = (w - 8 - 3 * 3) / 4;
         for (int i = 0; i < 4; i++) button(g, tr, ARROWS[i], x + 4 + i * (bw + 3), y + h - 18, bw, 14, mx, my, false);
@@ -146,10 +147,10 @@ public final class Game2048 extends Game {
     public List<String> statLines() {
         List<String> out = new ArrayList<>();
         long played = GameStore.get(id, "played");
-        out.add("Игр: " + played + "   Рекорд: " + GameStore.get(id, "best"));
+        out.add(I18n.t("Игр: ") + played + I18n.t("   Рекорд: ") + GameStore.get(id, "best"));
         long bt = GameStore.get(id, "bestTile");
-        out.add("Лучшая плитка: " + (bt > 0 ? String.valueOf(1L << bt) : "—") + (GameStore.get(id, "reached") > 0 ? "   (2048 собрана!)" : ""));
-        if (played > 0) out.add("Средний счёт: " + GameStore.get(id, "totalScore") / played);
+        out.add(I18n.t("Лучшая плитка: ") + (bt > 0 ? String.valueOf(1L << bt) : "—") + (GameStore.get(id, "reached") > 0 ? I18n.t("   (2048 собрана!)") : ""));
+        if (played > 0) out.add(I18n.t("Средний счёт: ") + GameStore.get(id, "totalScore") / played);
         return out;
     }
 

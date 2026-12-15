@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
 import dev.nodevin.tweaks.util.Stats;
@@ -18,7 +19,7 @@ import java.util.Random;
 public final class AntiAfkStudio extends Module {
     public static final String[] TYPES = {"SWING", "LOOK", "JUMP", "SNEAK", "STEP", "CLICK", "HOTBAR", "CHAT"};
     public static final String[] TYPE_NAMES = {"Взмах рукой", "Поворот взгляда", "Прыжок", "Приседание", "Шаг вперёд-назад",
-            "Клик «использовать»", "Смена слота", "Сообщение/команда"};
+            I18n.t("Клик «использовать»"), I18n.t("Смена слота"), I18n.t("Сообщение/команда")};
     private static final Random RNG = new Random();
 
     private static final Map<String, long[]> TIMERS = new HashMap<>(); // id -> {start, due}
@@ -33,7 +34,7 @@ public final class AntiAfkStudio extends Module {
         AntiAfkStudio s = instance;
         if (s == null || mc.player == null) return;
         if (!s.isEnabled()) {
-            dev.nodevin.tweaks.util.Notify.info("Сначала включите Anti-AFK Studio");
+            dev.nodevin.tweaks.util.Notify.info(I18n.t("Сначала включите Anti-AFK Studio"));
             return;
         }
         s.run(mc, mc.player, b);

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Stats;
 import net.minecraft.client.MinecraftClient;
@@ -44,7 +45,7 @@ public final class AutoArmor extends Module {
             mc.interactionManager.clickSlot(sync, invSlot, 0, SlotActionType.PICKUP, p);
             cooldown = 10;
             Stats.armor++;
-            Stats.log("Надета броня: " + s.getName().getString());
+            Stats.log(I18n.t("Надета броня: ") + s.getName().getString());
             return;
         }
     }

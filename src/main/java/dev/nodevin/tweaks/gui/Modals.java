@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.combat.EntityCatalog;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
@@ -60,11 +61,11 @@ public final class Modals {
                     y += 12;
                 }
                 R[] b = new R(a.x + 8, y, a.w - 16, 18).cols(2, 6);
-                boolean ok = ui.button(b[0], "Готово", true) || ui.enterHit;
-                boolean cancel = ui.button(b[1], "Отмена", false);
+                boolean ok = ui.button(b[0], I18n.t("Готово"), true) || ui.enterHit;
+                boolean cancel = ui.button(b[1], I18n.t("Отмена"), false);
                 if (ok) {
                     if (onOk.test(value.trim())) return true;
-                    error = "Неверное значение";
+                    error = I18n.t("Неверное значение");
                 }
                 if (cancel) return true;
                 return ui.tappedOutside(a);
@@ -87,16 +88,16 @@ public final class Modals {
                 ui.panel(a);
                 ui.text(ui.fit(title, a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R done = new R(a.x2() - 62, a.y + 5, 54, 16);
-                boolean close = ui.button(done, "Готово", true);
+                boolean close = ui.button(done, I18n.t("Готово"), true);
                 R sr = new R(a.x + 8, a.y + 26, a.w - 16 - (all != null ? 96 : 0), 16);
-                q = ui.textField(sr, q, "Поиск по названию…", 32);
+                q = ui.textField(sr, q, I18n.t("Поиск по названию…"), 32);
                 if (all != null) {
                     R[] b = new R(sr.x2() + 4, sr.y, 92, 16).cols(2, 2);
-                    if (ui.button(b[0], "Все", false)) {
+                    if (ui.button(b[0], I18n.t("Все"), false)) {
                         all.run();
                         ConfigManager.markDirty();
                     }
-                    if (ui.button(b[1], "Ни одной", false)) {
+                    if (ui.button(b[1], I18n.t("Ни одной"), false)) {
                         none.run();
                         ConfigManager.markDirty();
                     }
@@ -144,8 +145,8 @@ public final class Modals {
                 R a = centered(sw, sh, 380, 250);
                 ui.panel(a);
                 ui.text(ui.fit(title, a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
-                boolean close = ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), closeOnPick ? "Закрыть" : "Готово", !closeOnPick);
-                q = ui.textField(new R(a.x + 8, a.y + 26, a.w - 16, 16), q, "Поиск по названию…", 32);
+                boolean close = ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), closeOnPick ? I18n.t("Закрыть") : I18n.t("Готово"), !closeOnPick);
+                q = ui.textField(new R(a.x + 8, a.y + 26, a.w - 16, 16), q, I18n.t("Поиск по названию…"), 32);
                 R vp = new R(a.x + 8, a.y + 46, a.w - 16, a.h - 46 - 20);
                 ui.beginScroll(key, vp);
                 ui.flowBegin();
@@ -221,12 +222,12 @@ public final class Modals {
                 ui.panel(a);
                 if (pickIcon) return drawPicker(ui, a);
 
-                ui.text(ui.fit(isNew ? "Новый блок Anti-AFK" : "Редактирование блока", a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit(isNew ? I18n.t("Новый блок Anti-AFK") : I18n.t("Редактирование блока"), a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
                 ui.beginScroll(key, vp);
-                b.name = ui.textField(ui.row(18), b.name, "Название блока", 24);
+                b.name = ui.textField(ui.row(18), b.name, I18n.t("Название блока"), 24);
                 ui.space(2);
-                ui.text("Что делает блок", ui.lx, ui.ly, ThemeManager.dim());
+                ui.text(I18n.t("Что делает блок"), ui.lx, ui.ly, ThemeManager.dim());
                 ui.space(11);
                 String[] types = AntiAfkStudio.TYPES;
                 for (int r0 = 0; r0 < types.length; r0 += 4) {
@@ -237,8 +238,8 @@ public final class Modals {
                     }
                 }
                 ui.space(2);
-                b.intervalMs = ui.sliderInt("Интервал", Math.max(1, b.intervalMs / 1000), 1, 900, 1, " с") * 1000;
-                b.randomPct = ui.sliderInt("Случайный разброс интервала", b.randomPct, 0, 80, 5, " %");
+                b.intervalMs = ui.sliderInt(I18n.t("Интервал"), Math.max(1, b.intervalMs / 1000), 1, 900, 1, I18n.t(" с")) * 1000;
+                b.randomPct = ui.sliderInt(I18n.t("Случайный разброс интервала"), b.randomPct, 0, 80, 5, " %");
                 switch (b.type) {
                     case "LOOK" -> b.param = ui.sliderInt("Угол поворота", Math.min(60, b.param), 3, 60, 1, "°");
                     case "SNEAK" -> b.param = ui.sliderInt("Длительность", Math.min(40, b.param), 2, 40, 1, " тик.");
@@ -251,9 +252,9 @@ public final class Modals {
                 R ir = ui.row(26);
                 ui.card(ir, false);
                 StudioRenderer.drawIcon(ui.g, ir.x + 5, ir.y + 5, b.icon, 16);
-                ui.text(ui.fit(b.icon.startsWith("img:") ? "Картинка: " + b.icon.substring(4) : ItemCatalog.name(b.icon), ir.w - 130),
+                ui.text(ui.fit(b.icon.startsWith("img:") ? I18n.t("Картинка: ") + b.icon.substring(4) : ItemCatalog.name(b.icon), ir.w - 130),
                         ir.x + 28, ir.y + 9, ThemeManager.text());
-                if (ui.button(new R(ir.x2() - 96, ir.y + 4, 92, 18), "Выбрать иконку", true)) {
+                if (ui.button(new R(ir.x2() - 96, ir.y + 4, 92, 18), I18n.t("Выбрать иконку"), true)) {
                     pickIcon = true;
                     q = "";
                 }
@@ -262,11 +263,11 @@ public final class Modals {
                 int by = a.y2() - 24;
                 if (err != null) ui.text(ui.fit(err, a.w - 16), a.x + 8, by - 11, 0xFFFF6B6B);
                 R[] bs = new R(a.x + 8, by, a.w - 16, 18).cols(2, 6);
-                boolean ok = ui.button(bs[0], "Сохранить", true);
-                boolean cancel = ui.button(bs[1], "Отмена", false);
+                boolean ok = ui.button(bs[0], I18n.t("Сохранить"), true);
+                boolean cancel = ui.button(bs[1], I18n.t("Отмена"), false);
                 if (ok) {
-                    if (b.name.trim().isEmpty()) err = "Введите название";
-                    else if ("CHAT".equals(b.type) && b.text.trim().isEmpty()) err = "Введите текст сообщения";
+                    if (b.name.trim().isEmpty()) err = I18n.t("Введите название");
+                    else if ("CHAT".equals(b.type) && b.text.trim().isEmpty()) err = I18n.t("Введите текст сообщения");
                     else {
                         b.name = b.name.trim();
                         onSave.accept(b);
@@ -279,13 +280,13 @@ public final class Modals {
             }
 
             private boolean drawPicker(Ui ui, R a) {
-                ui.text("Иконка блока", a.x + 8, a.y + 8, ThemeManager.accent());
-                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), "Назад", false)) pickIcon = false;
+                ui.text(I18n.t("Иконка блока"), a.x + 8, a.y + 8, ThemeManager.accent());
+                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), I18n.t("Назад"), false)) pickIcon = false;
                 R tabs = new R(a.x + 8, a.y + 24, a.w - 16, 16);
-                iconTab = ui.segmented(tabs, new String[]{"Предметы Minecraft", "Мои картинки"}, iconTab);
+                iconTab = ui.segmented(tabs, new String[]{I18n.t("Предметы Minecraft"), I18n.t("Мои картинки")}, iconTab);
                 int top = a.y + 44;
                 if (iconTab == 0) {
-                    q = ui.textField(new R(a.x + 8, top, a.w - 16, 16), q, "Поиск по названию…", 32);
+                    q = ui.textField(new R(a.x + 8, top, a.w - 16, 16), q, I18n.t("Поиск по названию…"), 32);
                     top += 20;
                 }
                 R vp = new R(a.x + 8, top, a.w - 16, a.y2() - top - 8);
@@ -308,12 +309,12 @@ public final class Modals {
                         ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
-                    if (shown > 220) ui.note("Показаны первые 220 — уточните поиск.");
+                    if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));
                 } else {
-                    if (ui.button(ui.row(16), "Обновить список", false)) ImageStore.reload();
-                    ui.note("Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно.");
+                    if (ui.button(ui.row(16), I18n.t("Обновить список"), false)) ImageStore.reload();
+                    ui.note(I18n.t("Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно."));
                     List<String> files = ImageStore.files();
-                    if (files.isEmpty()) ui.note("Папка пока пуста.");
+                    if (files.isEmpty()) ui.note(I18n.t("Папка пока пуста."));
                     for (String f : files) {
                         R c = ui.row(22);
                         if (ui.tapped(c)) {

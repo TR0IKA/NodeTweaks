@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Notify;
 import net.minecraft.client.MinecraftClient;
@@ -25,7 +26,7 @@ public final class ActionBinds {
             new Action("act:potion", "Взрывное зелье", "Бросает взрывное зелье из хотбара."),
             new Action("act:spear", "Рывок копьём (Lunge)", "Берёт копьё, делает выпад (рывок даёт зачарование «Рывок») и возвращает слот."));
 
-    private static int spearTicks = 0, spearPrev = -1;
+    private static int spearStage = 0, spearTicks = 0, spearPrev = -1;
 
     private ActionBinds() {}
 
@@ -63,7 +64,7 @@ public final class ActionBinds {
         else {
             int slot = FarmUtil.hotbar(p, m);
             if (slot < 0) {
-                Notify.info("Нет предмета в хотбаре: " + title(id));
+                Notify.info(I18n.t("Нет предмета в хотбаре: ") + I18n.t(title(id)));
                 return;
             }
             p.getInventory().setSelectedSlot(slot);
@@ -73,30 +74,58 @@ public final class ActionBinds {
         p.getInventory().setSelectedSlot(prev);
     }
 
+    private static boolean hasLunge(ItemStack s) {
+        try {
+            return s.getEnchantments().getEnchantments().stream()
+                    .anyMatch(e -> e.getKey().map(k -> k.getValue().getPath().equals("lunge")).orElse(false));
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     private static void spear(MinecraftClient mc, ClientPlayerEntity p) {
         if (spearPrev >= 0) return; // предыдущий выпад ещё идёт
-        int slot = FarmUtil.hotbar(p, s -> !s.isEmpty() && Gear.path(s).endsWith("_spear"));
-        if (slot < 0) {
-            Notify.info("Нет копья в хотбаре");
+        // Lunge не срабатывает при сытости 6 и ниже
+        if (p.getHungerManager().getFoodLevel() <= 6 && !p.isCreative()) {
+            Notify.info(I18n.t("Рывок копьём: сытость 6 или ниже, Lunge не сработает. Поешьте."));
             return;
+        }
+        // сначала ищем копьё с зачарованием Lunge, потом любое
+        int slot = FarmUtil.hotbar(p, s -> !s.isEmpty() && Gear.path(s).endsWith("_spear") && hasLunge(s));
+        if (slot < 0) {
+            slot = FarmUtil.hotbar(p, s -> !s.isEmpty() && Gear.path(s).endsWith("_spear"));
+            if (slot < 0) {
+                Notify.info(I18n.t("Нет копья в хотбаре"));
+                return;
+            }
+            Notify.info(I18n.t("У копья нет зачарования «Рывок» (Lunge), рывка не будет"));
         }
         spearPrev = p.getInventory().getSelectedSlot();
         p.getInventory().setSelectedSlot(slot);
-        // обычный клик «атаковать»: игра обработает его в начале следующего тика уже с копьём в руке
-        KeyBinding.onKeyPressed(InputUtil.fromTranslationKey(mc.options.attackKey.getBoundKeyTranslationKey()));
-        spearTicks = 2;
+        // этап 1: слот сменён и отправлен на сервер; этап 2 (на следующем тике): обычный клик «атаковать»
+        spearStage = 1;
+        spearTicks = 0;
     }
 
-    /** Возвращает слот после выпада. */
+    /** Ведёт выпад по тикам и возвращает слот. */
     public static void tick(MinecraftClient mc) {
         if (spearPrev < 0) return;
         if (mc.player == null) {
             spearPrev = -1;
+            spearStage = 0;
+            return;
+        }
+        if (spearStage == 1) {
+            // обычный клик: игра обработает его в начале следующего тика уже с копьём в руке
+            KeyBinding.onKeyPressed(InputUtil.fromTranslationKey(mc.options.attackKey.getBoundKeyTranslationKey()));
+            spearStage = 2;
+            spearTicks = 3;
             return;
         }
         if (--spearTicks <= 0) {
             mc.player.getInventory().setSelectedSlot(spearPrev);
             spearPrev = -1;
+            spearStage = 0;
         }
     }
 }

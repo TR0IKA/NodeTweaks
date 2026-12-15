@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
 import dev.nodevin.tweaks.config.Settings.StudioCfg;
@@ -32,7 +33,7 @@ public final class WidgetModal {
             case "TEXT" -> "Текст";
             case "IMAGE" -> "Картинка";
             case "GAME" -> "Игра";
-            default -> "Линия";
+            default -> I18n.t("Линия");
         };
     }
 
@@ -79,55 +80,55 @@ public final class WidgetModal {
 
             private boolean drawEdit(Ui ui, R a) {
                 StudioCfg c = ConfigManager.get().studio;
-                ui.text(ui.fit((isNew ? "Новый элемент: " : "Элемент: ") + typeTitle(w.type), a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit((isNew ? I18n.t("Новый элемент: ") : I18n.t("Элемент: ")) + typeTitle(w.type), a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
                 ui.beginScroll(key, vp);
 
                 boolean hasLabel = !w.type.equals("LINE") && !w.type.equals("IMAGE") && !w.type.equals("GAME");
                 if (hasLabel) {
-                    ui.text(w.type.equals("TEXT") ? "Текст" : "Подпись (пусто = название цели)", ui.lx, ui.ly, ThemeManager.dim());
+                    ui.text(w.type.equals("TEXT") ? I18n.t("Текст") : I18n.t("Подпись (пусто = название цели)"), ui.lx, ui.ly, ThemeManager.dim());
                     ui.space(11);
-                    w.label = ui.textField(ui.row(18), w.label, "Подпись", 40);
+                    w.label = ui.textField(ui.row(18), w.label, I18n.t("Подпись"), 40);
                 }
                 if (w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER") || w.type.equals("GAME")) {
                     R tr = ui.row(26);
                     ui.card(tr, false);
                     ui.text(ui.fit(StudioActions.targetName(w.target), tr.w - 100), tr.x + 6, tr.y + 9,
                             StudioActions.valid(w) ? ThemeManager.text() : 0xFFFFB86B);
-                    if (ui.button(new R(tr.x2() - 90, tr.y + 4, 86, 18), w.target.isEmpty() ? (w.type.equals("GAME") ? "Выбрать игру" : "Выбрать цель") : (w.type.equals("GAME") ? "Сменить игру" : "Сменить цель"), true)) {
+                    if (ui.button(new R(tr.x2() - 90, tr.y + 4, 86, 18), w.target.isEmpty() ? (w.type.equals("GAME") ? I18n.t("Выбрать игру") : I18n.t("Выбрать цель")) : (w.type.equals("GAME") ? I18n.t("Сменить игру") : I18n.t("Сменить цель")), true)) {
                         mode = 1;
                     }
                 }
                 if (w.type.equals("TEXT")) {
                     String[] al = {"LEFT", "CENTER", "RIGHT"};
                     int idx = java.util.Arrays.asList(al).indexOf(w.align);
-                    w.align = al[ui.segmented(new String[]{"Слева", "По центру", "Справа"}, Math.max(0, idx))];
+                    w.align = al[ui.segmented(new String[]{I18n.t("Слева"), I18n.t("По центру"), I18n.t("Справа")}, Math.max(0, idx))];
                 }
                 if (w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("IMAGE")) {
                     R ir = ui.row(26);
                     ui.card(ir, false);
                     StudioRenderer.drawIcon(ui.g, ir.x + 5, ir.y + 5, w.icon, 16);
-                    String name = w.icon.isEmpty() ? "Иконка не выбрана" : w.icon.startsWith("img:") ? "Картинка: " + w.icon.substring(4) : ItemCatalog.name(w.icon);
+                    String name = w.icon.isEmpty() ? I18n.t("Иконка не выбрана") : w.icon.startsWith("img:") ? I18n.t("Картинка: ") + w.icon.substring(4) : ItemCatalog.name(w.icon);
                     ui.text(ui.fit(name, ir.w - 150), ir.x + 28, ir.y + 9, ThemeManager.text());
                     R clr = new R(ir.x2() - 22, ir.y + 4, 18, 18);
                     if (!w.icon.isEmpty() && ui.button(clr, "×", false)) w.icon = "";
-                    if (ui.button(new R(ir.x2() - 24 - 78, ir.y + 4, 76, 18), "Иконка…", true)) {
+                    if (ui.button(new R(ir.x2() - 24 - 78, ir.y + 4, 76, 18), I18n.t("Иконка…"), true)) {
                         mode = 2;
                         q = "";
                     }
                 }
                 if (w.type.equals("IMAGE") && w.icon.startsWith("img:")) {
-                    ui.title("Пикселизация");
-                    boolean pxOn = ui.toggle("Включить пикселизацию", w.pixel > 0);
-                    if (pxOn) w.pixel = ui.sliderInt("Размер пикселя", Math.max(2, w.pixel), 2, 16, 1, " px");
+                    ui.title(I18n.t("Пикселизация"));
+                    boolean pxOn = ui.toggle(I18n.t("Включить пикселизацию"), w.pixel > 0);
+                    if (pxOn) w.pixel = ui.sliderInt(I18n.t("Размер пикселя"), Math.max(2, w.pixel), 2, 16, 1, " px");
                     else w.pixel = 0;
                 }
                 if (!w.type.equals("IMAGE") && !w.type.equals("GAME")) {
-                    ui.text("Цвет", ui.lx, ui.ly, ThemeManager.dim());
+                    ui.text(I18n.t("Цвет"), ui.lx, ui.ly, ThemeManager.dim());
                     ui.space(11);
                     ui.flowBegin();
                     R def = ui.flow(54, 18);
-                    if (ui.button(def, "По умолч.", w.color < 0)) w.color = -1;
+                    if (ui.button(def, I18n.t("По умолч."), w.color < 0)) w.color = -1;
                     for (int col : ThemeManager.ACCENTS) {
                         R sw = ui.flow(22, 18);
                         if (ui.tapped(sw)) w.color = col;
@@ -136,21 +137,21 @@ public final class WidgetModal {
                     }
                     ui.flowEnd();
                 }
-                ui.title("Положение и размер");
+                ui.title(I18n.t("Положение и размер"));
                 w.x = ui.sliderInt("X", Math.min(w.x, c.width - 4), 0, Math.max(1, c.width - 4), 1, " px");
                 w.y = ui.sliderInt("Y", Math.min(w.y, c.height - 4), 0, Math.max(1, c.height - 4), 1, " px");
-                w.w = ui.sliderInt("Ширина", w.w, 8, Math.max(9, c.width), 1, " px");
-                if (!w.type.equals("LINE")) w.h = ui.sliderInt("Высота", w.h, 4, Math.max(5, c.height), 1, " px");
+                w.w = ui.sliderInt(I18n.t("Ширина"), w.w, 8, Math.max(9, c.width), 1, " px");
+                if (!w.type.equals("LINE")) w.h = ui.sliderInt(I18n.t("Высота"), w.h, 4, Math.max(5, c.height), 1, " px");
                 ui.endScroll();
 
                 int by = a.y2() - 24;
                 if (err != null) ui.text(ui.fit(err, a.w - 16), a.x + 8, by - 11, 0xFFFF6B6B);
                 R[] bs = new R(a.x + 8, by, a.w - 16, 18).cols(2, 6);
-                boolean ok = ui.button(bs[0], "Готово", true);
-                boolean cancel = ui.button(bs[1], "Отмена", false);
+                boolean ok = ui.button(bs[0], I18n.t("Готово"), true);
+                boolean cancel = ui.button(bs[1], I18n.t("Отмена"), false);
                 if (ok) {
                     boolean needsTarget = w.type.equals("SWITCH") || w.type.equals("BUTTON") || w.type.equals("SLIDER") || w.type.equals("GAME");
-                    if (needsTarget && !StudioActions.valid(w)) err = w.type.equals("GAME") ? "Выберите игру" : "Выберите, чем управляет этот элемент";
+                    if (needsTarget && !StudioActions.valid(w)) err = w.type.equals("GAME") ? I18n.t("Выберите игру") : I18n.t("Выберите, чем управляет этот элемент");
                     else {
                         onSave.accept(w);
                         ConfigManager.markDirty();
@@ -162,14 +163,14 @@ public final class WidgetModal {
             }
 
             private boolean drawTarget(Ui ui, R a) {
-                ui.text(ui.fit("Что делает «" + typeTitle(w.type) + "»", a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
-                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), "Назад", false)) mode = 0;
+                ui.text(ui.fit(I18n.t("Что делает «") + typeTitle(w.type) + "»", a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
+                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), I18n.t("Назад"), false)) mode = 0;
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 32);
                 ui.beginScroll(key + "t", vp);
                 StudioCfg c = ConfigManager.get().studio;
                 switch (w.type) {
                     case "SWITCH" -> {
-                        ui.title("Модули мода");
+                        ui.title(I18n.t("Модули мода"));
                         for (Module m : ModuleManager.all()) {
                             R r = ui.row(20);
                             boolean on = w.target.equals("module:" + m.id);
@@ -181,8 +182,8 @@ public final class WidgetModal {
                             ui.item(m.icon, r.x + 3, r.y + 2);
                             ui.text(ui.fit(m.name, r.w - 30), r.x + 24, r.y + 6, ThemeManager.text());
                         }
-                        ui.title("AFK-действия");
-                        if (c.blocks.isEmpty()) ui.note("Создайте действия на вкладке «Действия».");
+                        ui.title(I18n.t("AFK-действия"));
+                        if (c.blocks.isEmpty()) ui.note(I18n.t("Создайте действия на вкладке «Действия»."));
                         for (AfkBlock b : c.blocks) {
                             R r = ui.row(20);
                             boolean on = w.target.equals("block:" + b.id);
@@ -197,7 +198,7 @@ public final class WidgetModal {
                         }
                     }
                     case "GAME" -> {
-                        ui.title("Игры");
+                        ui.title(I18n.t("Игры"));
                         for (dev.nodevin.tweaks.games.Game gm : dev.nodevin.tweaks.games.Games.ALL) {
                             R r = ui.row(20);
                             String t = "game:" + gm.id;
@@ -211,7 +212,7 @@ public final class WidgetModal {
                         }
                     }
                     case "BUTTON" -> {
-                        ui.title("Действия");
+                        ui.title(I18n.t("Действия"));
                         String[] acts = {"action:panic", "action:preset", "action:menu", "action:studio", "action:close"};
                         for (String t : acts) {
                             R r = ui.row(20);
@@ -222,7 +223,7 @@ public final class WidgetModal {
                             card(ui, r, w.target.equals(t));
                             ui.text(ui.fit(StudioActions.targetName(t), r.w - 12), r.x + 6, r.y + 6, ThemeManager.text());
                         }
-                        ui.title("Выполнить AFK-действие один раз");
+                        ui.title(I18n.t("Выполнить AFK-действие один раз"));
                         for (AfkBlock b : c.blocks) {
                             R r = ui.row(20);
                             if (ui.tapped(r)) {
@@ -235,7 +236,7 @@ public final class WidgetModal {
                         }
                     }
                     default -> {
-                        ui.title("Настройки");
+                        ui.title(I18n.t("Настройки"));
                         for (SettingsRegistry.Entry e : SettingsRegistry.all()) {
                             String t = e.key.startsWith("blockint:") ? e.key : "setting:" + e.key;
                             R r = ui.row(20);
@@ -264,12 +265,12 @@ public final class WidgetModal {
             }
 
             private boolean drawIcon(Ui ui, R a) {
-                ui.text("Иконка", a.x + 8, a.y + 8, ThemeManager.accent());
-                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), "Назад", false)) mode = 0;
-                iconTab = ui.segmented(new R(a.x + 8, a.y + 24, a.w - 16, 16), new String[]{"Предметы Minecraft", "Мои картинки"}, iconTab);
+                ui.text(I18n.t("Иконка"), a.x + 8, a.y + 8, ThemeManager.accent());
+                if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), I18n.t("Назад"), false)) mode = 0;
+                iconTab = ui.segmented(new R(a.x + 8, a.y + 24, a.w - 16, 16), new String[]{I18n.t("Предметы Minecraft"), I18n.t("Мои картинки")}, iconTab);
                 int top = a.y + 44;
                 if (iconTab == 0) {
-                    q = ui.textField(new R(a.x + 8, top, a.w - 16, 16), q, "Поиск по названию…", 32);
+                    q = ui.textField(new R(a.x + 8, top, a.w - 16, 16), q, I18n.t("Поиск по названию…"), 32);
                     top += 20;
                 }
                 R vp = new R(a.x + 8, top, a.w - 16, a.y2() - top - 8);
@@ -292,12 +293,12 @@ public final class WidgetModal {
                         ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
-                    if (shown > 220) ui.note("Показаны первые 220 — уточните поиск.");
+                    if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));
                 } else {
-                    if (ui.button(ui.row(16), "Обновить список", false)) ImageStore.reload();
-                    ui.note("Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно, пикселизацию можно включить в настройках элемента.");
+                    if (ui.button(ui.row(16), I18n.t("Обновить список"), false)) ImageStore.reload();
+                    ui.note(I18n.t("Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно, пикселизацию можно включить в настройках элемента."));
                     List<String> files = ImageStore.files();
-                    if (files.isEmpty()) ui.note("Папка пока пуста.");
+                    if (files.isEmpty()) ui.note(I18n.t("Папка пока пуста."));
                     for (String f : files) {
                         R c = ui.row(22);
                         if (ui.tapped(c)) {

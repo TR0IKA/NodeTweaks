@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.games;
 
+import dev.nodevin.tweaks.util.I18n;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Items;
@@ -33,26 +34,26 @@ public final class Reaction extends Game {
         switch (state) {
             case WAIT -> {
                 color = 0xFFB3363A;
-                l1 = "Ждите зелёного…";
+                l1 = I18n.t("Ждите зелёного…");
             }
             case GO -> {
                 color = 0xFF2E9E5B;
-                l1 = "ЖМИТЕ!";
+                l1 = I18n.t("ЖМИТЕ!");
             }
             case RESULT -> {
                 color = 0xFF2A4D8F;
-                l1 = lastMs + " мс";
-                l2 = "Нажмите, чтобы ещё раз";
+                l1 = lastMs + I18n.t(" мс");
+                l2 = I18n.t("Нажмите, чтобы ещё раз");
             }
             case EARLY -> {
                 color = 0xFF8A5A14;
-                l1 = "Слишком рано!";
-                l2 = "Нажмите, чтобы ещё раз";
+                l1 = I18n.t("Слишком рано!");
+                l2 = I18n.t("Нажмите, чтобы ещё раз");
             }
             default -> {
                 color = 0xFF2A4D8F;
-                l1 = "Проверка реакции";
-                l2 = "Нажмите, чтобы начать";
+                l1 = I18n.t("Проверка реакции");
+                l2 = I18n.t("Нажмите, чтобы начать");
             }
         }
         rrectV(g, x + 4, y + 4, w - 8, h - 8, 6, mix(color, 0xFFFFFFFF, 0.12f), color);
@@ -92,8 +93,8 @@ public final class Reaction extends Game {
     public List<String> statLines() {
         List<String> out = new ArrayList<>();
         long n = GameStore.get(id, "attempts"), best = GameStore.get(id, "best");
-        out.add("Попыток: " + n + "   Фальстартов: " + GameStore.get(id, "early"));
-        out.add("Лучшее: " + (best > 0 ? best + " мс" : "—") + "   Среднее: " + (n > 0 ? GameStore.get(id, "sum") / n + " мс" : "—"));
+        out.add(I18n.t("Попыток: ") + n + I18n.t("   Фальстартов: ") + GameStore.get(id, "early"));
+        out.add(I18n.t("Лучшее: ") + (best > 0 ? best + I18n.t(" мс") : "—") + I18n.t("   Среднее: ") + (n > 0 ? GameStore.get(id, "sum") / n + I18n.t(" мс") : "—"));
         return out;
     }
 

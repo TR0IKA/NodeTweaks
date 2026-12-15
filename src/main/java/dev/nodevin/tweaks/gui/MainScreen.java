@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.NodeTweaks;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.Modals.Modal;
@@ -227,7 +228,7 @@ public class MainScreen extends Screen {
         ConfigManager.markDirty();
         String c = KeybindManager.conflict(id, code);
         keyWarn = c != null;
-        keyInfo = "Назначено: " + KeybindManager.keyName(code) + (c != null ? "  — совпадает: " + c : "");
+        keyInfo = I18n.t("Назначено: ") + KeybindManager.keyName(code) + (c != null ? I18n.t("  — совпадает: ") + c : "");
     }
 
     @Override

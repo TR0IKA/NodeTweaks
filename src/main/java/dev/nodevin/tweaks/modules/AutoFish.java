@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.util.Stats;
 import net.minecraft.client.MinecraftClient;
@@ -60,7 +61,7 @@ public final class AutoFish extends Module {
             nextCast = now + ConfigManager.get().fish.castDelayMs;
             if (bite) {
                 Stats.fish++;
-                Stats.logThrottled("fish", "Клёв — подсечка", 500);
+                Stats.logThrottled("fish", I18n.t("Клёв — подсечка"), 500);
             }
         }
     }

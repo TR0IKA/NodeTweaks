@@ -13,12 +13,14 @@ public final class SmoothAim {
     private static Entity target;
     private static Vec3d offset;
     private static float maxSpeed;
-    private static long setAt, lastFrame;
+    private static long setAt, lastFrame, blockedUntil;
+    private static int stuck;
 
     private SmoothAim() {}
 
     /** speed — предел скорости поворота, градусов в секунду. Вызывать каждый тик, пока нужно наводиться. */
     public static void set(Entity e, Vec3d point, float speed) {
+        if (System.currentTimeMillis() < blockedUntil) return; // перед этим камера не слушалась (например, Freelook)
         target = e;
         offset = new Vec3d(point.x - e.getX(), point.y - e.getY(), point.z - e.getZ());
         maxSpeed = speed;
@@ -65,6 +67,15 @@ public final class SmoothAim {
             sp *= max / len;
         }
         // changeLookDirection умножает значения на 0.15 — так же поворачивает камеру мышь
+        float oy = p.getYaw(), op = p.getPitch();
         p.changeLookDirection(sy / 0.15, sp / 0.15);
+        // если взгляд игрока не двигается (Freelook перехватывает поворот), не крутим камеру бесконечно
+        if (Math.abs(p.getYaw() - oy) < 0.0001f && Math.abs(p.getPitch() - op) < 0.0001f && Math.max(Math.abs(sy), Math.abs(sp)) > 0.01f) {
+            if (++stuck >= 3) {
+                target = null;
+                stuck = 0;
+                blockedUntil = System.currentTimeMillis() + 3000;
+            }
+        } else stuck = 0;
     }
 }

@@ -1,0 +1,653 @@
+Враждебные мобы	Hostile mobs
+Мирные мобы	Passive mobs
+Нейтральные мобы	Neutral mobs
+Игроки	Players
+Прочие сущности	Other entities
+Прыжок	Jump
+Взгляд	Look
+Остановить всё	Stop all
+Блок	Block
+Кликер	Clicker
+ за клик   +	 per click   +
+/с	/s
+Сила клика	Click power
+Автоклик	Auto clicker
+ ур.	 lv.
+Цена 	Cost 
+Кликов: 	Clicks: 
+   Заработано всего: 	   Total earned: 
+Сила клика: ур. 	Click power: lv. 
+   Автоклик: ур. 	   Auto clicker: lv. 
+Прогресс сохраняется между запусками. Автоклик работает и когда окно закрыто.	Progress is saved between launches. The auto clicker also works while the window is closed.
+м 	m 
+с	s
+Счёт 	Score 
+Рекорд 	Best 
+Заново	Restart
+Игра окончена	Game over
+Игр: 	Games: 
+   Рекорд: 	   Best: 
+Лучшая плитка: 	Best tile: 
+   (2048 собрана!)	   (2048 reached!)
+Средний счёт: 	Average score: 
+Лёгкий	Easy
+Средний	Medium
+Сложный	Hard
+Сапёр	Minesweeper
+Флаг: ДА	Flag: ON
+Флаг: нет	Flag: off
+Победа! 	You win! 
+Взрыв! 	Boom! 
+   Побед: 	   Wins: 
+: побед 	: wins 
+ из 	 of 
+, лучшее время 	, best time 
+Реакция	Reaction
+Ждите зелёного…	Wait for green…
+ЖМИТЕ!	CLICK!
+ мс	 ms
+Нажмите, чтобы ещё раз	Click to try again
+Слишком рано!	Too early!
+Проверка реакции	Reaction test
+Нажмите, чтобы начать	Click to start
+Попыток: 	Attempts: 
+   Фальстартов: 	   False starts: 
+Лучшее: 	Best: 
+   Среднее: 	   Average: 
+Студия	Studio
+Меню мода	Mod menu
+Закрыть	Close
+Главная	Home
+Выживание	Survival
+Фарм	Farming
+Движение	Movement
+Твики	Tweaks
+Чат	Chat
+Игры	Games
+Настройки	Settings
+Назначено: 	Assigned: 
+  — совпадает: 	  — conflicts with: 
+Готово	Done
+Отмена	Cancel
+Неверное значение	Invalid value
+Поиск по названию…	Search by name…
+Все	All
+Ни одной	None
+Новый блок Anti-AFK	New Anti-AFK block
+Редактирование блока	Edit block
+Название блока	Block name
+Что делает блок	What the block does
+Интервал	Interval
+ с	 s
+Случайный разброс интервала	Random interval spread
+Угол поворота	Turn angle
+Длительность	Duration
+ тик.	 ticks
+Длительность шага	Step duration
+Текст или /команда	Text or /command
+Картинка: 	Image: 
+Выбрать иконку	Choose icon
+Сохранить	Save
+Введите название	Enter a name
+Введите текст сообщения	Enter the message text
+Иконка блока	Block icon
+Назад	Back
+Предметы Minecraft	Minecraft items
+Мои картинки	My images
+Показаны первые 220 — уточните поиск.	First 220 shown — narrow the search.
+Обновить список	Refresh list
+Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно.	Put PNG/JPG files in config/nodetweaks/images/ — images are drawn smoothly.
+Папка пока пуста.	The folder is empty for now.
+: разрешённые типы	: allowed types
+Активно модулей: 	Active modules: 
+Все модули выключены	All modules are off
+Профиль: 	Profile: 
+  ·  Тема: 	  ·  Theme: 
+Сессия: ударов 	Session: hits 
+ · съедено 	 · eaten 
+ · сообщений 	 · messages 
+Запустить пресет	Run preset
+Запомнить включённые	Save enabled as preset
+Пресет сохранён (	Preset saved (
+ модулей)	 modules)
+Выключить все модули	Turn off all modules
+Сам бьёт подходящие цели рядом с вами. Кого бить, настраивается во вкладках «Цели» и «Списки».	Automatically hits suitable targets near you. Choose who to hit in the “Targets” and “Lists” tabs.
+Общие	General
+Цели	Targets
+Списки	Lists
+Камера	Camera
+Темп и дальность	Pace and reach
+Время между ударами	Time between hits
+Радиус обнаружения	Detection radius
+ бл.	 bl.
+Считается от глаз до хитбокса цели. Дальше удара сервера (обычно 3 блока) удар не засчитается.	Measured from the eyes to the target's hitbox. Hits beyond the server's reach (usually 3 blocks) will not count.
+Ждать перезарядку оружия	Wait for weapon cooldown
+Бьёт, только когда заполнилась шкала удара: так урон полный.	Hits only when the attack meter is full, so damage is full.
+Условия удара	Hit conditions
+Не бить сквозь стены	Don't hit through walls
+Критические удары	Critical hits
+Прыгает и бьёт на спуске.	Jumps and hits on the way down.
+Бить только цель под прицелом	Only hit the target under the crosshair
+Пауза при здоровье ≤ (0 = выкл)	Pause at health ≤ (0 = off)
+ сердец	 hearts
+Оружие	Weapon
+Бить только с оружием в руке	Only hit with a weapon in hand
+Брать лучшее оружие из хотбара	Take the best weapon from the hotbar
+Выбор цели	Target choice
+Приоритет	Priority
+Ближайшая	Nearest
+Меньше здоровья	Lowest health
+Плавно наводиться на цель	Smoothly aim at the target
+Предельная скорость наведения	Maximum aim speed
+ °/тик	 °/tick
+Автоеда и автолечение важнее: пока идёт употребление предмета, атака ждёт.	Auto Food and Auto Heal take priority: while an item is being used, attacks wait.
+Категории целей	Target categories
+По умолчанию включены только враждебные мобы.	Only hostile mobs are enabled by default.
+Разрешённые типы: 	Allowed types: 
+ (по умолчанию ни одного)	 (none by default)
+Типы: 	Types: 
+Чёрный список главнее всего. Белый список разрешает тип, даже если категория выключена.	The blacklist beats everything. The whitelist allows a type even if its category is off.
+Белый список	Whitelist
+Разрешены всегда (если нет в чёрном)	Always allowed (unless blacklisted)
+Чёрный список	Blacklist
+Не бьются никогда — приоритет над всем	Never hit — takes priority over everything
+Друзья (ники игроков)	Friends (player names)
+Эти игроки никогда не будут целью автоатаки и не вызывают срабатывание Safety.	These players are never auto-attack targets and do not trigger Safety.
++ Добавить ник	+ Add name
+Ник друга	Friend's name
+Ник игрока	Player name
+Нажмите на ник, чтобы убрать его.	Tap a name to remove it.
++ Добавить / убрать (с поиском)	+ Add / remove (with search)
+Список пуст.	The list is empty.
+Нажмите на карточку, чтобы убрать её из списка.	Tap a card to remove it from the list.
+Очистить список	Clear list
+Поворот камеры при ударе	Camera turn on hit
+Поворачивать камеру при ударе	Turn the camera on hit
+После удара камера плавно уходит в выбранную сторону и возвращается.	After a hit the camera smoothly moves in the chosen direction and comes back.
+Выключено: камера при ударах не двигается.	Off: the camera does not move on hits.
+Также при моих ударах	Also on my own hits
+Выключено: камера крутится только при ударах автоатаки.	Off: the camera only turns on auto-attack hits.
+Куда крутить	Which way to turn
+Нажмите или проведите по кругу: стрелка показывает, в какую сторону уйдёт камера.	Tap or drag around the circle: the arrow shows where the camera will go.
+Вправо	Right
+Вверх	Up
+Влево	Left
+Вниз	Down
+Направление	Direction
+Насколько повернуть	How far to turn
+Итого: 	Total: 
+вправо 	right 
+влево 	left 
+° и 	° and 
+вверх 	up 
+вниз 	down 
+Разброс	Spread
+Разброс направления ±	Direction spread ±
+Каждый раз направление чуть отклоняется на случайный угол в этих пределах. На круге показано бледными линиями.	Each time the direction deviates by a random angle within this range. Shown on the circle as faint lines.
+Разброс расстояния ±	Distance spread ±
+Насколько случайно меняется угол поворота.	How much the turn angle varies at random.
+Новое значение при каждом ударе	New value on every hit
+Выключено: случайные значения выбираются один раз и дальше повторяются.	Off: random values are picked once and then repeated.
+Скорость	Speed
+Скорость поворота	Turn speed
+Возвращать камеру назад	Return the camera back
+Скорость возвращения	Return speed
+Камера возвращается плавно, только на тот угол, который добавил мод. Если камеру перехватывает другой мод (например, Freelook), поворот сам отменяется.	The camera returns smoothly, only by the angle the mod added. If another mod takes over the camera (for example Freelook), the turn cancels itself.
+Отправка	Sending
+Задержка перед первым	Delay before the first one
+По порядку	In order
+Случайно	Random
+Случайная задержка в диапазоне	Random delay in a range
+Минимум	Minimum
+Максимум	Maximum
+Сообщения (	Messages (
+Максимум 	Maximum 
+ символов. Сообщения со знаком / отправляются как команды. На многих серверах есть антиспам — не ставьте слишком малый интервал.	 characters. Messages starting with / are sent as commands. Many servers have anti-spam, so do not set the interval too low.
+Auto Reply (ответ на упоминание ника)	Auto Reply (reply when your name is mentioned)
+Не чаще, чем раз в	No more often than once per
+Варианты ответа (	Reply options (
+Срабатывает, когда в чате встречается ваш ник. Ответ уходит через 1,5–4 секунды, как у человека.	Triggers when your name appears in chat. The reply goes out after 1.5–4 seconds, like a human.
++ Добавить сообщение	+ Add message
+Новое сообщение	New message
+Редактирование	Editing
+Изм.	Edit
+Клавиши	Keys
+Профили	Profiles
+Вид	Look
+Журнал	Log
+Горячие клавиши	Hotkeys
+Нажмите клавишу…  (Esc — отмена)	Press a key…  (Esc — cancel)
+Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.	Tap “Assign”, then press a key or a side/middle mouse button.
+Быстрые действия	Quick actions
+Включение модулей	Module toggles
+Сбросить клавиши по умолчанию	Reset keys to default
+Левая и правая кнопки мыши не назначаются — клик отменяет ожидание.	Left and right mouse buttons cannot be assigned — a click cancels the wait.
+нажмите клавишу…	press a key…
+Назначить	Assign
+! Совпадает: 	! Conflicts with: 
+Профиль хранит настройки всех модулей, тему, акцент и клавиши. Активные модули при смене профиля не выключаются.	A profile stores settings of all modules, the theme, the accent and the keys. Active modules stay on when you switch profiles.
+Активен	Active
+Выбрать	Select
+Нажмите × ещё раз, чтобы удалить «	Tap × again to delete “
+Профиль «	Profile “
+» загружен	” loaded
+Профиль удалён	Profile deleted
+Нельзя удалить последний профиль	You can't delete the last profile
+Переименовать профиль	Rename profile
+Имя профиля	Profile name
+Профиль переименован	Profile renamed
++ Новый	+ New
+Новый профиль (копия текущего)	New profile (copy of the current one)
+» создан	” created
+Экспорт	Export
+Конфигурация скопирована в буфер обмена	Configuration copied to the clipboard
+Импорт	Import
+В буфере обмена нет корректной конфигурации	There is no valid configuration in the clipboard
+Импорт: имя нового профиля	Import: name of the new profile
+» импортирован	” imported
+Сервер: 	Server: 
+ → профиль «	 → profile “
+ (профиль не привязан)	 (no profile bound)
+Привязать «	Bind “
+» привязан к серверу	” bound to the server
+Отвязать	Unbind
+Привязка снята	Binding removed
+Подключитесь к серверу, чтобы привязать к нему профиль — он будет включаться при входе.	Join a server to bind a profile to it — it will switch on when you join.
+Экспорт копирует JSON текущих настроек в буфер обмена; импорт создаёт новый профиль из буфера.	Export copies the JSON of the current settings to the clipboard; import creates a new profile from the clipboard.
+Картинки в Студии	Studio images
+Качество (1 — быстрее, 3 — чётче)	Quality (1 — faster, 3 — sharper)
+Модули	Modules
+Помнить включённые модули	Remember enabled modules
+Тема	Theme
+Тёмная, чёткая, с акцентом	Dark, crisp, with an accent
+Матовое стекло: свой цвет и прозрачность	Frosted glass: your own color and transparency
+Игровой стиль с пиксельными деталями	Game style with pixel details
+Цвет акцента	Accent color
+В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и «Матовом стекле».	In the Minecraft theme the accent is fixed (green). The chosen color applies in Minimalism and Frosted Glass.
+Матовое стекло	Frosted glass
+Непрозрачность стекла	Glass opacity
+Цвет стекла	Glass color
+Это тонировка без размытия: Minecraft не умеет размывать картинку игры под окном. Чем меньше непрозрачность, тем лучше видна игра за окном.	This is a tint without blur: Minecraft cannot blur the game picture under the window. The lower the opacity, the better the game shows through.
+Прочее	Other
+Сообщения о включении модулей	Messages when modules are enabled
+Плашка со списком включённых модулей	List of enabled modules on screen
+Л-верх	Top-left
+П-верх	Top-right
+Л-низ	Bottom-left
+П-низ	Bottom-right
+Версия мода: 	Mod version: 
+. Масштаб интерфейса можно менять в настройках видео Minecraft (Масштаб GUI).	. You can change the interface scale in Minecraft video settings (GUI Scale).
+Статистика сессии	Session statistics
+Ударов: 	Hits: 
+   Съедено: 	   Eaten: 
+   Сообщений: 	   Messages: 
+Рыбы: 	Fish: 
+   Щит: 	   Shield: 
+   Тотемов: 	   Totems: 
+   Брони: 	   Armor: 
+Сбросить статистику и журнал	Reset statistics and log
+Журнал событий	Event log
+Пока пусто.	Nothing yet.
+Наведение	Aiming
+Щит	Shield
+Булава	Mace
+Плавно доворачивает камеру к ближайшей цели. Двигает камеру каждый кадр, как мышь, поэтому без рывков.	Smoothly turns the camera toward the nearest target. It moves the camera every frame, like a mouse, so there are no jerks.
+Когда работает	When it works
+Только пока вы бьёте	Only while you attack
+Включено: наведение идёт, пока вы атакуете (хватает и одного тапа). Выключено: камера доворачивается всегда.	On: aiming works while you attack (even a single tap is enough). Off: the camera turns toward targets all the time.
+Кого выбирать	Who to pick
+Друзья из списка PvE → «Списки» не выбираются.	Friends from PvE → “Lists” are not picked.
+Берутся те мобы, которые разрешены в PvE → «Цели».	Mobs allowed in PvE → “Targets” are picked.
+Коровы, овцы и т. п. Прирученные питомцы не выбираются.	Cows, sheep and so on. Tamed pets are not picked.
+Как наводиться	How to aim
+Угол захвата	Capture angle
+Цель должна попадать в этот конус перед вами. Меньше — точнее, но цель легче потерять.	The target must fall inside this cone in front of you. Smaller is more precise, but the target is easier to lose.
+Дальность	Range
+Предельная скорость поворота	Maximum turn speed
+ °/с	 °/s
+Резкость	Sharpness
+Меньше — мягче и медленнее, больше — быстрее подтягивается к цели.	Lower is softer and slower, higher pulls toward the target faster.
+Над прицелом показывается «Aim: имя» или «нет цели», так видно, что модуль работает.	Above the crosshair it shows “Aim: name” or “no target”, so you can see the module is working.
+Если игрок под прицелом закрылся щитом, берёт топор из хотбара, бьёт и возвращает прежний слот.	If the player under the crosshair raises a shield, takes an axe from the hotbar, hits and restores the previous slot.
+Когда бить	When to hit
+Сразу как закрылся	As soon as they block
+Когда я бью	When I hit
+Нужен топор в хотбаре. Булава щит не сбивает, только топор.	You need an axe in the hotbar. A mace does not break shields, only an axe does.
+В падении бьёт цель под прицелом булавой из хотбара и возвращает прежний слот.	While falling, hits the target under the crosshair with a mace from the hotbar and restores the previous slot.
+Только когда я бью	Only when I hit
+Выключено: удар сам, как только вы падаете на цель.	Off: the hit happens by itself as soon as you fall onto the target.
+Минимальная высота падения	Minimum fall height
+Меньше 1,5 блока булава не делает удар сверху. Чем выше, тем сильнее урон.	Below 1.5 blocks a mace does not do a smash. The higher, the more damage.
+Если цель за щитом, ждёт, пока щит собьют. Включите для этого Shield Breaker.	If the target is behind a shield, waits until the shield is broken. Enable Shield Breaker for this.
+Держит тотем бессмертия во второй руке. Щит не трогает, если включён Auto Shield.	Keeps a totem of undying in the off hand. Does not touch the shield if Auto Shield is on.
+После удара сбрасывает спринт, чтобы следующий удар снова отбрасывал цель.	After a hit resets sprint, so the next hit knocks the target back again.
+Показывает имя, здоровье и расстояние до цели под прицелом.	Shows the name, health and distance of the target under the crosshair.
+На многих серверах такие функции считаются читами и ведут к бану.	On many servers such features count as cheats and lead to a ban.
+Назначьте клавишу на действие. Мод сам возьмёт нужный предмет из хотбара или второй руки, применит его и вернёт прежний слот.	Assign a key to an action. The mod takes the needed item from the hotbar or off hand, uses it and restores your previous slot.
+Если нужного предмета нет в хотбаре, на экране появится сообщение. Клавиши работают, пока не открыто меню.	If the needed item is not in the hotbar, a message appears on screen. Keys work while the menu is closed.
+Инструменты	Tools
+Экран	Screen
+Пока вы ломаете блок, берёт из хотбара самый быстрый инструмент, потом возвращает слот.	While you break a block, takes the fastest tool from the hotbar and then restores the slot.
+Стопка в руке закончилась — кладёт такую же из рюкзака.	When the stack in your hand runs out, puts in the same one from your backpack.
+Возрождает через секунду после смерти.	Respawns you a second after death.
+Видно в темноте. Эффект только у вас, сервер о нём не знает.	See in the dark. The effect is only on your side; the server does not know about it.
+FPS, координаты и куда вы смотрите, в левом верхнем углу.	FPS, coordinates and where you are looking, in the top-left corner.
+Прочность брони и предмета в руке справа. Меньше 15% — красным.	Durability of armor and the held item on the right. Below 15% — red.
+Плашку со списком включённых модулей настраивает «Настройки» → «Вид».	The list of enabled modules is set in Settings → Look.
+Еда	Food
+Лечение	Healing
+Броня	Armor
+Страховка	Safety net
+Надевает броню лучшего материала из инвентаря. Чары и прочность не сравниваются.	Equips the best armor material from your inventory. Enchantments and durability are not compared.
+Ест выбранный предмет, когда голод опускается до порога.	Eats the chosen item when hunger drops to the threshold.
+Когда есть	When to eat
+Есть, когда осталось 	Eats when 
+ из 10 единиц голода (1 единица = 2 очка). Нажмите на нужную ножку.	 of 10 hunger units are left (1 unit = 2 points). Tap the drumstick you need.
+Что есть	What to eat
+Еда не выбрана	No food chosen
+Выбрать еду	Choose food
+Сменить еду	Change food
+Выбор еды	Choose food
+Сбросить	Reset
+Если выбранной еды нет в инвентаре, мод ничего не ест. Из рюкзака предмет временно меняется местами с активным слотом.	If the chosen food is not in your inventory, the mod eats nothing. An item from the backpack is briefly swapped with the active slot.
+Как часто проверять голод	How often to check hunger
+Если поднят щит, мод сначала опускает его, ест и возвращает слот.	If a shield is raised, the mod lowers it first, eats and restores the slot.
+Использует лечебный предмет (например, золотое яблоко), когда здоровье падает до порога.	Uses a healing item (for example a golden apple) when health drops to the threshold.
+Когда лечиться	When to heal
+Лечиться при здоровье 	Heals at health 
+ из 10 сердец или ниже.	 of 10 hearts or lower.
+Пауза между использованиями	Pause between uses
+Чем лечиться	What to heal with
+Выбрать предметы (выбрано: 	Choose items (chosen: 
+Предметы для лечения	Healing items
+Подходят предметы с эффектом еды: золотые яблоки и т. п. Лечение важнее обычной еды.	Items with a food effect work: golden apples and so on. Healing is more important than ordinary food.
+Сам поднимает щит, когда в вас летит снаряд или целится лучник. Щит должен быть в руке.	Raises the shield by itself when a projectile flies at you or an archer aims. The shield must be in your hand.
+От чего защищаться	What to guard against
+Летящие снаряды	Flying projectiles
+  Стрелы и трезубцы	  Arrows and tridents
+  Фаерболы и черепа иссушителя	  Fireballs and wither skulls
+  Снежки, яйца, жемчуг	  Snowballs, eggs, pearls
+Заглядывать вперёд	Look ahead
+Мод считает траекторию снаряда на столько тиков вперёд.	The mod calculates the projectile trajectory this many ticks ahead.
+Насколько близко пролетает	How close it passes
+Лучник или арбалетчик целится в вас	An archer or crossbowman aims at you
+Дальность обнаружения	Detection range
+Конус прицеливания	Aiming cone
+Только если он вас видит	Only if they can see you
+Поведение	Behavior
+Только угрозы спереди	Only threats from the front
+Поворачиваться к угрозе лицом	Face the threat
+Держать щит после угрозы	Hold the shield after a threat
+Минимум держать	Minimum hold
+Нужен, чтобы щит не мигал вверх-вниз.	Needed so the shield does not flicker up and down.
+Свои удары	Your own hits
+Автоатака опускает щит на удар	Auto-attack lowers the shield for a hit
+Мой удар опускает щит	My hit lowers the shield
+Пауза щита после удара	Shield pause after a hit
+Выключает модули или выходит с сервера, если здоровью или вам что-то угрожает.	Turns off modules or leaves the server if your health or safety is threatened.
+Низкое здоровье	Low health
+Порог (0 — выключено)	Threshold (0 — off)
+Остановить модули	Stop modules
+Выйти с сервера	Leave the server
+Чужой игрок рядом	Stranger nearby
+Расстояние (0 — выключено)	Distance (0 — off)
+Друзья из списка PvE → «Списки» чужими не считаются.	Friends from PvE → “Lists” are not counted as strangers.
+Аварийная клавиша (по умолчанию End) выключает все модули сразу.	The panic key (End by default) turns off all modules at once.
+Поворот	Turning
+Бег и ходьба	Sprint and walk
+Прыгает сам через заданное время.	Jumps by itself after the set time.
+Только с земли	Only from the ground
+Не прыгать в воде и лаве	Don't jump in water and lava
+Не прыгать, когда приседаете	Don't jump while sneaking
+Периодически поворачивает камеру на заданный угол.	Periodically turns the camera by the set angle.
+Куда поворачивать	Which way to turn
+По очереди	Alternating
+Как часто	How often
+Угол за один поворот	Angle per turn
+Держит спринт: достаточно идти вперёд.	Holds sprint: just walk forward.
+Идёт вперёд без удержания кнопки.	Walks forward without holding the key.
+Посадка и сбор	Planting and harvesting
+Добыча	Mining
+Рыбалка и клики	Fishing and clicks
+Сажает выбранную культуру, когда она у вас в руке и вы смотрите на грядку (адский нарост: на песок душ).	Plants the chosen crop when it is in your hand and you look at farmland (nether wart: at soul sand).
+Что сажать	What to plant
+«Любые» сажает любое семя, которое держите.	“Any” plants whatever seed you hold.
+Ломает созревший посев, на который вы смотрите. Недозревшие не трогает.	Breaks the ripe crop you are looking at. Does not touch unripe ones.
+Стрижёт овцу, на которую вы смотрите, если ножницы в руке.	Shears the sheep you are looking at if shears are in your hand.
+Пауза между действиями	Pause between actions
+Один тик — 0,05 секунды. Относится к посадке и сбору.	One tick is 0.05 seconds. Applies to planting and harvesting.
+Держит кнопку «ломать». Когда начинается еда или лечение, отпускает кнопки и потом продолжает.	Holds the “break” key. When eating or healing starts, it releases the keys and then continues.
+Идти вперёд	Walk forward
+Нажимает правую кнопку мыши: фермы, раздатчики, кнопки. Во время еды клики ждут.	Presses the right mouse button: farms, dispensers, buttons. Clicks wait while eating.
+Удерживать вместо кликов	Hold instead of clicking
+Интервал между кликами	Interval between clicks
+Подсекает рыбу и забрасывает удочку снова. Удочка должна быть в основной руке.	Reels in the fish and casts the rod again. The rod must be in your main hand.
+Пауза перед забросом	Pause before casting
+Клёв определяется по резкому движению поплавка вниз. На серверах с изменённой водой может срабатывать неточно.	A bite is detected by a sharp downward movement of the bobber. On servers with altered water it may be inaccurate.
+Окно и Студия	Window and Studio
+Быстрый	Quick
+Студия — редактор, в котором вы собираете своё окно из переключателей, кнопок, ползунков, текста и картинок.	Studio is an editor where you build your own window from switches, buttons, sliders, text and images.
+Открыть Студию	Open Studio
+Открыть окно	Open window
+Сейчас в окне элементов: 	Elements in the window now: 
+, AFK-действий: 	, AFK actions: 
+Окно можно открыть клавишей (по умолчанию Y, меняется в «Настройки» → «Клавиши»).	The window can be opened with a key (Y by default, change it in Settings → Keys).
+Простой режим без окна: каждый интервал делает одно случайное действие из включённых.	Simple mode without a window: every interval it does one random action from the enabled ones.
+Какие действия делать	Which actions to do
+Взмах рукой	Hand swing
+Небольшой взгляд по сторонам	Small look around
+Приседание	Sneaking
+Шаг вперёд и назад	Step forward and back
+Для гибкой настройки используйте Студию.	Use Studio for flexible setup.
+Статистика	Statistics
+Настройки сапёра	Minesweeper settings
+Удержание для флажка	Hold to flag
+Флажок: удержите клетку это время или включите режим «Флаг».	Flag: hold a cell for this time or turn on “Flag” mode.
+Статистика и прогресс игр сохраняются в отдельный файл и не пропадают при перезаходе, смене профиля и обновлении мода.	Game statistics and progress are saved to a separate file and survive rejoining, profile switches and mod updates.
+Добавить в Студию	Add to Studio
+» добавлена в окно Студии. Окно открывается клавишей (по умолчанию Y).	” was added to the Studio window. The window opens with a key (Y by default).
+Точно сбросить?	Really reset?
+Сбросить статистику	Reset statistics
+Статистика «	Statistics “
+» сброшена	” reset
+Окно	Window
+Макет	Layout
+Действия	Actions
+Текст	Text
+Нажмите на элемент в окне, чтобы выбрать. Тяните — переместить. Тяните белый уголок — изменить размер.	Tap an element in the window to select it. Drag to move. Drag the white corner to resize.
++ Переключатель	+ Switch
++ Кнопка	+ Button
++ Ползунок	+ Slider
++ Текст	+ Text
++ Картинка	+ Image
++ Линия	+ Line
++ Игра	+ Game
+Выбрано: 	Selected: 
+Изменить	Edit
+Дубль	Duplicate
+Удалить	Delete
+Выше	Up
+Ниже	Down
+Размер окна, цвета и стиль — на вкладке «Окно».	Window size, colors and style are in the “Window” tab.
+Здесь создаются AFK-действия: что делать и как часто. Затем на вкладке «Макет» добавьте для них переключатели и ползунки.	AFK actions are created here: what to do and how often. Then add switches and sliders for them in the “Layout” tab.
++ Добавить действие	+ Add action
+Новое действие	New action
+Действий нет — добавьте первое.	No actions — add the first one.
+Заголовок	Title
+Заголовок окна	Window title
+Показывать заголовок	Show title
+Стиль	Style
+Тёмное	Dark
+Ширина	Width
+Высота	Height
+Скругление	Corner radius
+Прозрачность фона	Background opacity
+Цвет фона	Background color
+Элементы, вышедшие за новые границы окна, можно вернуть на вкладке «Макет».	Elements that went outside the new window bounds can be brought back in the “Layout” tab.
+Красный	Red
+Синий	Blue
+Жёлтый	Yellow
+Зелёный	Green
+Фиолетовый	Purple
+Бирюзовый	Turquoise
+Белый	White
+Переключатель	Switch
+Кнопка	Button
+Ползунок	Slider
+Картинка	Image
+Игра	Game
+Линия	Line
+Новый элемент: 	New element: 
+Элемент: 	Element: 
+Подпись (пусто = название цели)	Label (empty = target name)
+Подпись	Label
+Выбрать игру	Choose game
+Выбрать цель	Choose target
+Сменить игру	Change game
+Сменить цель	Change target
+Слева	Left
+По центру	Center
+Справа	Right
+Иконка не выбрана	No icon chosen
+Иконка…	Icon…
+Пикселизация	Pixelation
+Включить пикселизацию	Enable pixelation
+Размер пикселя	Pixel size
+Цвет	Color
+По умолч.	Default
+Положение и размер	Position and size
+Выберите игру	Choose a game
+Выберите, чем управляет этот элемент	Choose what this element controls
+Что делает «	What “
+Модули мода	Mod modules
+AFK-действия	AFK actions
+Создайте действия на вкладке «Действия».	Create actions in the “Actions” tab.
+Выполнить AFK-действие один раз	Run an AFK action once
+Иконка	Icon
+Положите PNG/JPG в папку config/nodetweaks/images/ — картинка рисуется плавно, пикселизацию можно включить в настройках элемента.	Put PNG/JPG files in config/nodetweaks/images/ — images are drawn smoothly, and pixelation can be turned on in the element settings.
+Игра не выбрана	No game chosen
+ВКЛ	ON
+ВЫК	OFF
+вправо	right
+вправо-вверх	right-up
+вверх	up
+влево-вверх	left-up
+влево	left
+влево-вниз	left-down
+вниз	down
+вправо-вниз	right-down
+Аварийная остановка: все модули выключены	Panic stop: all modules are off
+не назначено	not assigned
+Мышь 	Mouse 
+Клавиша 	Key 
+Главное меню	Main menu
+Аварийная остановка	Panic stop
+Открыть окно Anti-AFK	Open the Anti-AFK window
+управление игры	game controls
+Эндер-жемчуг	Ender pearl
+Бросает жемчуг туда, куда смотрите, и возвращает прежний слот.	Throws a pearl where you look and restores your previous slot.
+Заряд ветра	Wind charge
+Бросает заряд ветра. Чтобы подпрыгнуть, смотрите вниз.	Throws a wind charge. To jump up, look down.
+Фейерверк (ускорение на элитрах)	Firework (elytra boost)
+Запускает фейерверк из хотбара или второй руки.	Launches a firework from the hotbar or off hand.
+Взрывное зелье	Splash potion
+Бросает взрывное зелье из хотбара.	Throws a splash potion from the hotbar.
+Рывок копьём (Lunge)	Spear lunge
+Берёт копьё, делает выпад (рывок даёт зачарование «Рывок») и возвращает слот.	Takes the spear, jabs (the Lunge enchantment gives the dash) and restores your slot.
+Нет предмета в хотбаре: 	No item in the hotbar: 
+Рывок копьём: сытость 6 или ниже, Lunge не сработает. Поешьте.	Spear lunge: hunger is 6 or lower, Lunge will not work. Eat something.
+Нет копья в хотбаре	No spear in the hotbar
+У копья нет зачарования «Рывок» (Lunge), рывка не будет	The spear has no Lunge enchantment, so there will be no dash
+Плавно доворачивает камеру при атаке	Smoothly turns the camera while attacking
+Aim: нет цели	Aim: no target
+Поворот взгляда	Turn the view
+Шаг вперёд-назад	Step forward and back
+Клик «использовать»	“Use” click
+Смена слота	Switch slot
+Сообщение/команда	Message/command
+Сначала включите Anti-AFK Studio	Enable Anti-AFK Studio first
+Конструктор окна с несколькими анти-АФК действиями	Window builder with several anti-AFK actions
+Быстрые действия против бездействия	Quick anti-idle actions
+Прочность брони на экране	Armor durability on screen
+Надевает лучшую броню из инвентаря	Equips the best armor from the inventory
+Надета броня: 	Armor equipped: 
+Бьёт выбранные цели рядом с вами	Hits the chosen targets near you
+Отправляет сообщения в чат по таймеру	Sends chat messages on a timer
+Нажимает «использовать» по таймеру или удерживает	Presses “use” on a timer or holds it
+Сама ловит рыбу удочкой в руке	Fishes by itself with the rod in your hand
+Клёв — подсечка	Bite — hook
+Ест выбранную еду при низком голоде	Eats the chosen food when hunger is low
+Автоеда: 	Auto Food: 
+Собирает созревший урожай, на который смотрите	Harvests the ripe crop you are looking at
+Прыгает с заданным интервалом	Jumps at a set interval
+Удар булавой в падении	Mace hit while falling
+Удерживает добычу блоков, может идти вперёд	Holds block breaking, can walk forward
+Любые	Any
+Пшеница	Wheat
+Морковь	Carrot
+Картофель	Potato
+Свёкла	Beetroot
+Арбуз	Melon
+Тыква	Pumpkin
+Факельный цветок	Torchflower
+Питчер	Pitcher
+Адский нарост	Nether wart
+Сажает выбранную культуру туда, куда смотрите	Plants the chosen crop where you look
+Лечится выбранными предметами при низком здоровье	Heals with the chosen items at low health
+Пополняет предмет в руке из рюкзака	Refills the held item from the backpack
+Отвечает в чате, когда упомянули ваш ник	Replies in chat when your name is mentioned
+Автоответ: 	Auto Reply: 
+Возрождает после смерти	Respawns after death
+Стрижёт овцу, на которую смотрите	Shears the sheep you are looking at
+Поднимает щит только когда вас сейчас ударят	Raises the shield only when you are about to be hit
+Щит: летит снаряд / лучник целится	Shield: projectile incoming / archer aiming
+Удерживает спринт при ходьбе	Keeps sprint while walking
+Берёт лучший инструмент для блока	Takes the best tool for the block
+Кладёт тотем бессмертия во вторую руку	Puts a totem of undying in the off hand
+Тотем во вторую руку	Totem to the off hand
+Периодически поворачивает камеру	Periodically turns the camera
+Идёт вперёд сам	Walks forward by itself
+FPS, координаты и направление на экране	FPS, coordinates and direction on screen
+Видно в темноте	See in the dark
+Остановка/выход при низком здоровье или игроке рядом	Stop/leave on low health or a player nearby
+Игрок рядом: 	Player nearby: 
+Safety: выход с сервера — 	Safety: left the server — 
+Safety: модули остановлены — 	Safety: modules stopped — 
+Сбивает щит противника топором	Breaks the opponent's shield with an axe
+Сбрасывает спринт после удара	Resets sprint after a hit
+Здоровье и дистанция цели	Target health and distance
+север (-Z)	north (-Z)
+юг (+Z)	south (+Z)
+запад (-X)	west (-X)
+восток (+X)	east (+X)
+Смотрите: 	Facing: 
+ВЫКЛ	OFF
+Автоатака: интервал	Auto-attack: interval
+Автоатака: радиус	Auto-attack: radius
+Щит: держать после угрозы	Shield: hold after a threat
+Автоеда: порог голода	Auto Food: hunger threshold
+ ед.	 units
+Автоеда: интервал проверки	Auto Food: check interval
+Лечение: порог здоровья	Healing: health threshold
+Прыжок: интервал	Jump: interval
+Поворот: интервал	Turn: interval
+Поворот: угол	Turn: angle
+Auto Use: интервал	Auto Use: interval
+Рыбалка: пауза	Fishing: pause
+Авточат: интервал	Auto Chat: interval
+Guard: порог здоровья	Guard: health threshold
+Guard: радиус игрока	Guard: player radius
+Сапёр: удержание для флажка	Minesweeper: hold to flag
+Интервал: 	Interval: 
+не выбрано	not chosen
+(нет модуля)	(no module)
+Модуль: 	Module: 
+(блок удалён)	(block deleted)
+AFK-действие: 	AFK action: 
+(нет настройки)	(no setting)
+(нет игры)	(no game)
+Игра: 	Game: 
+Открыть меню мода	Open the mod menu
+Закрыть окно	Close the window
+Язык / Language	Язык / Language
+Авто: язык игры. Русский для ru, uk, be, kk, иначе английский.	Auto: the game language. Russian for ru, uk, be and kk, English otherwise.

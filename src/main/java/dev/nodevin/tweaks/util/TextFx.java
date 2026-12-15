@@ -16,6 +16,6 @@ public final class TextFx {
     }
 
     public static void draw(DrawContext g, TextRenderer tr, String s, int x, int y, int color) {
-        g.drawText(tr, s, x, y, color, shadow(color));
+        g.drawText(tr, I18n.t(s), x, y, color, shadow(color));
     }
 }

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ReplyCfg;
 import dev.nodevin.tweaks.util.Stats;
@@ -57,6 +58,6 @@ public final class AutoReply extends Module {
         else p.networkHandler.sendChatMessage(msg);
         lastReply = System.currentTimeMillis();
         Stats.messages++;
-        Stats.log("Автоответ: " + msg);
+        Stats.log(I18n.t("Автоответ: ") + msg);
     }
 }

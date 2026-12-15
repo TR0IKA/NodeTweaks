@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ShieldCfg;
 import dev.nodevin.tweaks.util.Gear;
@@ -106,7 +107,7 @@ public final class AutoShield extends Module {
                 pressed = true;
                 raisedAt = ticks;
                 Stats.shields++;
-                Stats.logThrottled("shield", "Щит: летит снаряд / лучник целится", 3000);
+                Stats.logThrottled("shield", I18n.t("Щит: летит снаряд / лучник целится"), 3000);
             }
             mc.options.useKey.setPressed(true);
         } else if (pressed && (suppress > 0 || ticks - raisedAt >= c.minRaiseTicks)) {

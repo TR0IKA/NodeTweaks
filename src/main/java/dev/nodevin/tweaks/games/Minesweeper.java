@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.games;
 
+import dev.nodevin.tweaks.util.I18n;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.item.Items;
@@ -184,15 +185,15 @@ public final class Minesweeper extends Game {
         long now = System.currentTimeMillis();
         int bw = (w - 10) / 3;
         button(g, tr, NAMES[diff], x + 3, y + 3, bw, 15, mx, my, false);
-        button(g, tr, flagMode ? "Флаг: ДА" : "Флаг: нет", x + 5 + bw, y + 3, bw, 15, mx, my, flagMode);
-        button(g, tr, "Заново", x + 7 + bw * 2, y + 3, bw, 15, mx, my, false);
+        button(g, tr, flagMode ? I18n.t("Флаг: ДА") : I18n.t("Флаг: нет"), x + 5 + bw, y + 3, bw, 15, mx, my, flagMode);
+        button(g, tr, I18n.t("Заново"), x + 7 + bw * 2, y + 3, bw, 15, mx, my, false);
 
         int flags = 0;
         for (boolean f : flag) if (f) flags++;
         drawMine(g, x + 9, y + 25, 3);
         text(g, tr, String.valueOf(mines - flags), x + 18, y + 22, 0xFFFFFFFF);
         long ms = !started ? 0 : (over ? endMs : now) - startMs;
-        String status = over ? (won ? "Победа! " : "Взрыв! ") + time(ms) : time(ms);
+        String status = over ? (won ? I18n.t("Победа! ") : I18n.t("Взрыв! ")) + time(ms) : time(ms);
         text(g, tr, status, x + w - tr.getWidth(status) - 5, y + 22, over ? (won ? 0xFF4DD68C : 0xFFFF6B6B) : 0xFFC3CAE0);
 
         int[] gm = geom(w, h);
@@ -306,11 +307,11 @@ public final class Minesweeper extends Game {
     public List<String> statLines() {
         List<String> out = new ArrayList<>();
         long played = GameStore.get(id, "played"), wins = GameStore.get(id, "wins");
-        out.add("Игр: " + played + "   Побед: " + wins + (played > 0 ? " (" + (wins * 100 / played) + "%)" : ""));
+        out.add(I18n.t("Игр: ") + played + I18n.t("   Побед: ") + wins + (played > 0 ? " (" + (wins * 100 / played) + "%)" : ""));
         for (int d = 0; d < 3; d++) {
             long best = GameStore.get(id, "best" + d);
-            out.add(NAMES[d] + ": побед " + GameStore.get(id, "wins" + d) + " из " + GameStore.get(id, "played" + d)
-                    + ", лучшее время " + (best > 0 ? time(best) : "—"));
+            out.add(NAMES[d] + I18n.t(": побед ") + GameStore.get(id, "wins" + d) + I18n.t(" из ") + GameStore.get(id, "played" + d)
+                    + I18n.t(", лучшее время ") + (best > 0 ? time(best) : "—"));
         }
         return out;
     }

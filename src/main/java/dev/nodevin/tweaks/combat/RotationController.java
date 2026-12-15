@@ -19,7 +19,9 @@ public final class RotationController {
     private static Phase phase = Phase.IDLE;
     private static float goalYaw, goalPitch;
     private static float appYaw, appPitch;
-    private static String cachedDir;
+    private static float cachedDir;
+    private static int stuck;
+    private static long blockedUntil;
     private static float cachedAngle = -1;
 
     private RotationController() {}
@@ -29,35 +31,23 @@ public final class RotationController {
     }
 
     public static void reseed() {
-        cachedDir = null;
+        cachedDir = 0;
         cachedAngle = -1;
     }
 
     public static void trigger() {
         RotationCfg r = ConfigManager.get().attack.rotation;
-        if (!r.enabled || phase != Phase.IDLE) return;
-        String dir;
-        float angle;
-        if ("RANDOM".equals(r.mode)) {
-            if (r.regenerate || cachedDir == null) {
-                cachedDir = r.randomDirection ? new String[]{"LEFT", "RIGHT", "UP", "DOWN"}[RNG.nextInt(4)] : r.direction;
-                float lo = Math.min(r.minAngle, r.maxAngle), hi = Math.max(r.minAngle, r.maxAngle);
-                cachedAngle = lo + RNG.nextFloat() * (hi - lo);
-            }
-            dir = cachedDir;
-            angle = cachedAngle;
-        } else {
-            dir = r.direction;
-            angle = r.angle;
+        if (!r.enabled || phase != Phase.IDLE || System.currentTimeMillis() < blockedUntil) return;
+        if (r.regenerate || cachedAngle < 0) {
+            // разброс: случайное отклонение от выбранного направления и расстояния
+            cachedDir = r.dirDeg + (RNG.nextFloat() * 2f - 1f) * r.dirSpread;
+            cachedAngle = Math.max(1f, r.angle + (RNG.nextFloat() * 2f - 1f) * r.angleSpread);
         }
-        goalYaw = 0;
-        goalPitch = 0;
-        switch (dir) {
-            case "LEFT" -> goalYaw = -angle;
-            case "RIGHT" -> goalYaw = angle;
-            case "UP" -> goalPitch = -angle;
-            default -> goalPitch = angle;
-        }
+        double rad = Math.toRadians(cachedDir);
+        goalYaw = (float) (cachedAngle * Math.cos(rad));   // вправо — плюс
+        goalPitch = (float) (-cachedAngle * Math.sin(rad)); // вверх — минус
+        appYaw = appPitch = 0;
+        stuck = 0;
         phase = Phase.OUT;
         SmoothAim.clear(); // наведение не должно тянуть камеру обратно к цели
     }
@@ -132,6 +122,18 @@ public final class RotationController {
         float newP = p.getPitch();
         appYaw += p.getYaw() - oldY;
         appPitch += newP - oldP;
+        // Freelook и подобные моды перехватывают поворот и крутят свою камеру, а взгляд игрока не меняется:
+        // если после нескольких кадров взгляд не сдвинулся, отменяем поворот, иначе камера крутилась бы без конца
+        if (Math.abs(p.getYaw() - oldY) < 0.0001f && Math.abs(newP - oldP) < 0.0001f && Math.max(Math.abs(sy), Math.abs(sp)) > 0.01f) {
+            if (++stuck >= 3) {
+                phase = Phase.IDLE;
+                appYaw = appPitch = 0;
+                stuck = 0;
+                blockedUntil = System.currentTimeMillis() + 3000;
+            }
+            return;
+        }
+        stuck = 0;
         if (Math.abs(newP - oldP) < Math.abs(sp) - 0.001f) {
             // упёрлись в вертикальный предел — считаем цель достигнутой по этой оси
             goalPitch = appPitch;

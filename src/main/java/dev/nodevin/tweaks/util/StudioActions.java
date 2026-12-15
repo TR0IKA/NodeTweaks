@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.util;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
 import dev.nodevin.tweaks.config.Settings.Widget;
@@ -64,7 +65,7 @@ public final class StudioActions {
         String t = w.target;
         if (t.equals("action:panic")) {
             ModuleManager.stopAll();
-            Notify.info("Аварийная остановка: все модули выключены");
+            Notify.info(I18n.t("Аварийная остановка: все модули выключены"));
         } else if (t.equals("action:preset")) {
             for (Module m : ModuleManager.all()) m.setEnabled(ConfigManager.get().presetModules.contains(m.id));
         } else if (t.equals("action:menu")) return "menu";
@@ -100,22 +101,22 @@ public final class StudioActions {
 
     /** Человекочитаемое имя цели для редактора. */
     public static String targetName(String t) {
-        if (t == null || t.isEmpty()) return "не выбрано";
+        if (t == null || t.isEmpty()) return I18n.t("не выбрано");
         if (t.startsWith("module:")) {
             Module m = ModuleManager.get(t.substring(7));
-            return m == null ? "(нет модуля)" : "Модуль: " + m.name;
+            return m == null ? I18n.t("(нет модуля)") : I18n.t("Модуль: ") + m.name;
         }
         if (t.startsWith("block:")) {
             AfkBlock b = block(t.substring(6));
-            return b == null ? "(блок удалён)" : "AFK-действие: " + b.name;
+            return b == null ? I18n.t("(блок удалён)") : I18n.t("AFK-действие: ") + b.name;
         }
         if (t.startsWith("setting:") || t.startsWith("blockint:")) {
             SettingsRegistry.Entry e = SettingsRegistry.find(t);
-            return e == null ? "(нет настройки)" : e.label;
+            return e == null ? I18n.t("(нет настройки)") : e.label;
         }
         if (t.startsWith("game:")) {
             var gm = dev.nodevin.tweaks.games.Games.byTarget(t);
-            return gm == null ? "(нет игры)" : "Игра: " + gm.name;
+            return gm == null ? I18n.t("(нет игры)") : I18n.t("Игра: ") + gm.name;
         }
         return switch (t) {
             case "action:panic" -> "Аварийная остановка";

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.modules;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.FoodCfg;
 import dev.nodevin.tweaks.util.ItemCatalog;
@@ -46,7 +47,7 @@ public final class AutoFood extends Module {
         // Только выбранный предмет. Если его нет — ничего не делаем и никакую другую еду не берём.
         if (UseCoordinator.start(mc, s -> s.isOf(item))) {
             dev.nodevin.tweaks.util.Stats.eaten++;
-            dev.nodevin.tweaks.util.Stats.logThrottled("eat", "Автоеда: " + ItemCatalog.name(c.item), 1000);
+            dev.nodevin.tweaks.util.Stats.logThrottled("eat", I18n.t("Автоеда: ") + ItemCatalog.name(c.item), 1000);
         }
     }
 }

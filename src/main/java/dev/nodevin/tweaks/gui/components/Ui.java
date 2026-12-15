@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui.components;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.ThemeManager;
 import dev.nodevin.tweaks.gui.ThemeManager.Kind;
@@ -412,10 +413,11 @@ public final class Ui {
     // ------------------------------------------------------------------ text
 
     public int tw(String s) {
-        return tr.getWidth(s);
+        return tr.getWidth(I18n.t(s));
     }
 
     public void text(String s, int x, int y, int color) {
+        s = I18n.t(s);
         // у тёмного текста тень сливается с ним (чёрный на жёлтом) — рисуем без неё
         g.drawText(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
     }
@@ -425,6 +427,7 @@ public final class Ui {
     }
 
     public String fit(String s, int w) {
+        s = I18n.t(s);
         return tw(s) <= w ? s : tr.trimToWidth(s, Math.max(0, w - tw("…"))) + "…";
     }
 
@@ -524,6 +527,7 @@ public final class Ui {
 
     /** Перенос по словам; слишком длинное слово режется по ширине, чтобы ничего не вылезало за край. */
     public java.util.List<String> wrap(String s, int width) {
+        s = I18n.t(s);
         java.util.List<String> out = new java.util.ArrayList<>();
         StringBuilder line = new StringBuilder();
         for (String word : s.split(" ")) {
@@ -608,7 +612,7 @@ public final class Ui {
     public void drawSwitch(R t, float a) {
         if (ThemeManager.kind() == Kind.MINECRAFT) {
             bevel(t, a > 0.5f ? 0xFF5DB33A : 0xFF555555, true);
-            textC(a > 0.5f ? "ВКЛ" : "ВЫК", t, 0xFFFFFFFF);
+            textC(a > 0.5f ? I18n.t("ВКЛ") : I18n.t("ВЫК"), t, 0xFFFFFFFF);
             return;
         }
         rrect(t.x, t.y, t.w, t.h, 6, mix(ThemeManager.kind() == Kind.GLASS ? 0x55FFFFFF : 0xFF34343B, ThemeManager.accent(), a));
@@ -838,5 +842,58 @@ public final class Ui {
         String t = Math.round(angle) + "°";
         text(t, box.x2() + 8, box.y + size / 2 - 4, ThemeManager.text());
         return angle;
+    }
+
+    /** Круг выбора направления 0..360° (0 — вправо, 90 — вверх). Бледные линии показывают разброс ±spread. */
+    public float compass(float deg, float spread, int size) {
+        int id = nextId();
+        R r = row(size);
+        R box = new R(r.x, r.y, size, size);
+        int cx = box.x + size / 2, cy = box.y + size / 2, rad = size / 2 - 3;
+        boolean drag = claim(id, box);
+        boolean tap = tapped(box);
+        if (drag || tap) {
+            int px = tap ? clickX : mx, py = tap ? clickY : my;
+            double d = Math.toDegrees(Math.atan2(-(py - cy), px - cx));
+            float nv = Math.round((d + 360.0) % 360.0);
+            if (nv != deg) {
+                deg = nv;
+                changed();
+            }
+        }
+        int ac = ThemeManager.accent();
+        // кольцо с метками сторон
+        for (int d = 0; d < 360; d += 6) {
+            double a = Math.toRadians(d);
+            int px = cx + (int) Math.round(Math.cos(a) * rad), py = cy - (int) Math.round(Math.sin(a) * rad);
+            boolean main = d % 90 == 0;
+            fill(px - (main ? 1 : 0), py - (main ? 1 : 0), main ? 3 : 2, main ? 3 : 2, main ? ThemeManager.text() : ThemeManager.border());
+        }
+        // разброс: две бледные линии
+        if (spread > 0.5f && spread < 179.5f) {
+            for (int sgn = -1; sgn <= 1; sgn += 2) {
+                double a = Math.toRadians(deg + sgn * spread);
+                for (int i = 4; i <= rad - 2; i += 2)
+                    fill(cx + (int) Math.round(Math.cos(a) * i), cy - (int) Math.round(Math.sin(a) * i), 1, 1, argb(ac, 0x90));
+            }
+        } else if (spread >= 179.5f) {
+            fill(cx - 2, cy - 2, 5, 5, argb(ac, 0x60));
+        }
+        // стрелка
+        double a = Math.toRadians(deg);
+        for (int i = 0; i <= rad - 2; i++)
+            fill(cx + (int) Math.round(Math.cos(a) * i), cy - (int) Math.round(Math.sin(a) * i), 2, 2, ac);
+        int hx = cx + (int) Math.round(Math.cos(a) * (rad - 1)), hy = cy - (int) Math.round(Math.sin(a) * (rad - 1));
+        for (int s = -1; s <= 1; s += 2) {
+            double b = a + Math.PI + s * 0.5;
+            for (int i = 0; i < 5; i++)
+                fill(hx + (int) Math.round(Math.cos(b) * i), hy - (int) Math.round(Math.sin(b) * i), 2, 2, ac);
+        }
+        fill(cx - 1, cy - 1, 3, 3, ThemeManager.text());
+        String[] names = {I18n.t("вправо"), I18n.t("вправо-вверх"), I18n.t("вверх"), I18n.t("влево-вверх"), I18n.t("влево"), I18n.t("влево-вниз"), I18n.t("вниз"), I18n.t("вправо-вниз")};
+        String word = names[Math.round(deg / 45f) % 8];
+        text(Math.round(deg) + "°", box.x2() + 8, box.y + size / 2 - 10, ThemeManager.text());
+        text(fit(word, Math.max(20, lw - size - 12)), box.x2() + 8, box.y + size / 2 + 2, ThemeManager.dim());
+        return deg;
     }
 }

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.NodeTweaks;
 import dev.nodevin.tweaks.combat.EntityCategory;
 import dev.nodevin.tweaks.combat.EntityCatalog;
@@ -82,7 +83,7 @@ public final class Pages {
 
     private static Modals.Modal categoryPicker(EntityCategory cat) {
         CategoryCfg cc = cfg().attack.cat(cat);
-        return Modals.entityPicker(cat.title + ": разрешённые типы", () -> EntityCatalog.list(cat),
+        return Modals.entityPicker(I18n.t(cat.title) + I18n.t(": разрешённые типы"), () -> EntityCatalog.list(cat),
                 id -> cc.optIn ? cc.enabledTypes.contains(id) : !cc.disabledTypes.contains(id),
                 id -> {
                     Set<String> s = cc.optIn ? cc.enabledTypes : cc.disabledTypes;
@@ -104,9 +105,9 @@ public final class Pages {
         int active = ModuleManager.activeCount();
         R st = ui.row(14);
         ui.dot(st.x, st.y + 4, active > 0);
-        ui.text(active > 0 ? "Активно модулей: " + active : "Все модули выключены", st.x + 11, st.y + 3, ThemeManager.text());
-        ui.note("Профиль: " + ProfileManager.active() + "  ·  Тема: " + ThemeManager.kind().title);
-        ui.note("Сессия: ударов " + Stats.hits + " · съедено " + Stats.eaten + " · сообщений " + Stats.messages);
+        ui.text(active > 0 ? I18n.t("Активно модулей: ") + active : I18n.t("Все модули выключены"), st.x + 11, st.y + 3, ThemeManager.text());
+        ui.note(I18n.t("Профиль: ") + ProfileManager.active() + I18n.t("  ·  Тема: ") + I18n.t(ThemeManager.kind().title));
+        ui.note(I18n.t("Сессия: ударов ") + Stats.hits + I18n.t(" · съедено ") + Stats.eaten + I18n.t(" · сообщений ") + Stats.messages);
         int colsN = ui.lw >= 300 ? 2 : 1;
         int cw = (ui.lw - 3 * (colsN - 1)) / colsN;
         for (MainScreen.Page pg : MainScreen.Page.values()) {
@@ -134,18 +135,18 @@ public final class Pages {
         }
         ui.space(2);
         R[] pr = ui.row(18).cols(2, 3);
-        if (ui.button(pr[0], "Запустить пресет", true)) {
+        if (ui.button(pr[0], I18n.t("Запустить пресет"), true)) {
             for (Module m : ModuleManager.all()) m.setEnabled(cfg().presetModules.contains(m.id));
         }
-        if (ui.button(pr[1], "Запомнить включённые", false)) {
+        if (ui.button(pr[1], I18n.t("Запомнить включённые"), false)) {
             cfg().presetModules = new ArrayList<>();
             for (Module m : ModuleManager.all()) if (m.isEnabled()) cfg().presetModules.add(m.id);
             ConfigManager.markDirty();
-            s.flash("Пресет сохранён (" + cfg().presetModules.size() + " модулей)");
+            s.flash(I18n.t("Пресет сохранён (") + cfg().presetModules.size() + I18n.t(" модулей)"));
         }
         if (s.flash != null && System.currentTimeMillis() < s.flashUntil) ui.note(s.flash);
         R[] stop = ui.row(18).cols(1, 0);
-        if (ui.button(stop[0], "Выключить все модули", false)) ModuleManager.stopAll();
+        if (ui.button(stop[0], I18n.t("Выключить все модули"), false)) ModuleManager.stopAll();
     }
 
     // ------------------------------------------------------------------ ATTACK
@@ -154,33 +155,33 @@ public final class Pages {
         Module m = ModuleManager.get("autoattack");
         AttackCfg c = cfg().attack;
         moduleToggle(ui, m);
-        ui.hint("Сам бьёт подходящие цели рядом с вами. Кого бить, настраивается во вкладках «Цели» и «Списки».");
-        s.attackTab = ui.segmented(new String[]{"Общие", "Цели", "Списки", "Камера"}, s.attackTab);
+        ui.hint(I18n.t("Сам бьёт подходящие цели рядом с вами. Кого бить, настраивается во вкладках «Цели» и «Списки»."));
+        s.attackTab = ui.segmented(new String[]{I18n.t("Общие"), I18n.t("Цели"), I18n.t("Списки"), I18n.t("Камера")}, s.attackTab);
         ui.space(4);
         switch (s.attackTab) {
             case 0 -> {
-                ui.title("Темп и дальность");
-                c.intervalMs = ui.sliderInt("Время между ударами", c.intervalMs, 50, 2000, 25, " мс");
-                c.radius = ui.slider("Радиус обнаружения", c.radius, 1f, 6f, 0.1f, " бл.");
-                ui.hint("Считается от глаз до хитбокса цели. Дальше удара сервера (обычно 3 блока) удар не засчитается.");
-                c.respectCooldown = ui.toggle("Ждать перезарядку оружия", c.respectCooldown);
-                ui.hint("Бьёт, только когда заполнилась шкала удара: так урон полный.");
-                ui.title("Условия удара");
-                c.requireSight = ui.toggle("Не бить сквозь стены", c.requireSight);
-                c.crit = ui.toggle("Критические удары", c.crit);
-                ui.hint("Прыгает и бьёт на спуске.");
-                c.onlyCrosshair = ui.toggle("Бить только цель под прицелом", c.onlyCrosshair);
-                c.pauseBelowHearts = ui.sliderInt("Пауза при здоровье ≤ (0 = выкл)", c.pauseBelowHearts, 0, 10, 1, " сердец");
-                ui.title("Оружие");
-                c.weaponOnly = ui.toggle("Бить только с оружием в руке", c.weaponOnly);
-                c.autoSwitch = ui.toggle("Брать лучшее оружие из хотбара", c.autoSwitch);
-                ui.title("Выбор цели");
-                ui.text("Приоритет", ui.lx, ui.ly, ThemeManager.dim());
+                ui.title(I18n.t("Темп и дальность"));
+                c.intervalMs = ui.sliderInt(I18n.t("Время между ударами"), c.intervalMs, 50, 2000, 25, I18n.t(" мс"));
+                c.radius = ui.slider(I18n.t("Радиус обнаружения"), c.radius, 1f, 6f, 0.1f, I18n.t(" бл."));
+                ui.hint(I18n.t("Считается от глаз до хитбокса цели. Дальше удара сервера (обычно 3 блока) удар не засчитается."));
+                c.respectCooldown = ui.toggle(I18n.t("Ждать перезарядку оружия"), c.respectCooldown);
+                ui.hint(I18n.t("Бьёт, только когда заполнилась шкала удара: так урон полный."));
+                ui.title(I18n.t("Условия удара"));
+                c.requireSight = ui.toggle(I18n.t("Не бить сквозь стены"), c.requireSight);
+                c.crit = ui.toggle(I18n.t("Критические удары"), c.crit);
+                ui.hint(I18n.t("Прыгает и бьёт на спуске."));
+                c.onlyCrosshair = ui.toggle(I18n.t("Бить только цель под прицелом"), c.onlyCrosshair);
+                c.pauseBelowHearts = ui.sliderInt(I18n.t("Пауза при здоровье ≤ (0 = выкл)"), c.pauseBelowHearts, 0, 10, 1, I18n.t(" сердец"));
+                ui.title(I18n.t("Оружие"));
+                c.weaponOnly = ui.toggle(I18n.t("Бить только с оружием в руке"), c.weaponOnly);
+                c.autoSwitch = ui.toggle(I18n.t("Брать лучшее оружие из хотбара"), c.autoSwitch);
+                ui.title(I18n.t("Выбор цели"));
+                ui.text(I18n.t("Приоритет"), ui.lx, ui.ly, ThemeManager.dim());
                 ui.space(11);
-                c.priority = ui.segmented(new String[]{"Ближайшая", "Меньше здоровья"}, "LOWEST_HEALTH".equals(c.priority) ? 1 : 0) == 1 ? "LOWEST_HEALTH" : "NEAREST";
-                c.aim = ui.toggle("Плавно наводиться на цель", c.aim);
-                if (c.aim) c.aimSpeed = ui.slider("Предельная скорость наведения", c.aimSpeed, 1f, 60f, 1f, " °/тик", "%.0f");
-                ui.note("Автоеда и автолечение важнее: пока идёт употребление предмета, атака ждёт.");
+                c.priority = ui.segmented(new String[]{I18n.t("Ближайшая"), I18n.t("Меньше здоровья")}, "LOWEST_HEALTH".equals(c.priority) ? 1 : 0) == 1 ? "LOWEST_HEALTH" : "NEAREST";
+                c.aim = ui.toggle(I18n.t("Плавно наводиться на цель"), c.aim);
+                if (c.aim) c.aimSpeed = ui.slider(I18n.t("Предельная скорость наведения"), c.aimSpeed, 1f, 60f, 1f, I18n.t(" °/тик"), "%.0f");
+                ui.note(I18n.t("Автоеда и автолечение важнее: пока идёт употребление предмета, атака ждёт."));
             }
             case 1 -> targets(ui, s, c);
             case 2 -> lists(ui, s, c);
@@ -189,32 +190,32 @@ public final class Pages {
     }
 
     private static void targets(Ui ui, MainScreen s, AttackCfg c) {
-        ui.title("Категории целей");
-        ui.note("По умолчанию включены только враждебные мобы.");
+        ui.title(I18n.t("Категории целей"));
+        ui.note(I18n.t("По умолчанию включены только враждебные мобы."));
         for (EntityCategory cat : EntityCategory.values()) {
             CategoryCfg cc = c.cat(cat);
             cc.enabled = ui.toggle(cat.title, cc.enabled);
             if (cat != EntityCategory.PLAYERS) {
                 int total = EntityCatalog.list(cat).size();
                 String l = cat == EntityCategory.OTHER
-                        ? "Разрешённые типы: " + countAllowed(cc, cat) + " из " + total + " (по умолчанию ни одного)"
-                        : "Типы: " + countAllowed(cc, cat) + " из " + total;
+                        ? I18n.t("Разрешённые типы: ") + countAllowed(cc, cat) + I18n.t(" из ") + total + I18n.t(" (по умолчанию ни одного)")
+                        : I18n.t("Типы: ") + countAllowed(cc, cat) + I18n.t(" из ") + total;
                 if (ui.button(ui.row(16), l, false)) s.modal = categoryPicker(cat);
             }
             ui.space(3);
         }
-        ui.note("Чёрный список главнее всего. Белый список разрешает тип, даже если категория выключена.");
+        ui.note(I18n.t("Чёрный список главнее всего. Белый список разрешает тип, даже если категория выключена."));
     }
 
     private static void lists(Ui ui, MainScreen s, AttackCfg c) {
-        listSection(ui, s, "Белый список", "Разрешены всегда (если нет в чёрном)", c.whitelist);
+        listSection(ui, s, I18n.t("Белый список"), I18n.t("Разрешены всегда (если нет в чёрном)"), c.whitelist);
         ui.space(6);
-        listSection(ui, s, "Чёрный список", "Не бьются никогда — приоритет над всем", c.blacklist);
+        listSection(ui, s, I18n.t("Чёрный список"), I18n.t("Не бьются никогда — приоритет над всем"), c.blacklist);
         ui.space(6);
-        ui.title("Друзья (ники игроков)");
-        ui.note("Эти игроки никогда не будут целью автоатаки и не вызывают срабатывание Safety.");
-        if (ui.button(ui.row(16), "+ Добавить ник", true)) {
-            s.modal = Modals.textDialog("Ник друга", "", "Ник игрока", 16, v -> {
+        ui.title(I18n.t("Друзья (ники игроков)"));
+        ui.note(I18n.t("Эти игроки никогда не будут целью автоатаки и не вызывают срабатывание Safety."));
+        if (ui.button(ui.row(16), I18n.t("+ Добавить ник"), true)) {
+            s.modal = Modals.textDialog(I18n.t("Ник друга"), "", I18n.t("Ник игрока"), 16, v -> {
                 if (v.isEmpty()) return false;
                 c.friends.add(v.toLowerCase(Locale.ROOT));
                 ConfigManager.markDirty();
@@ -232,7 +233,7 @@ public final class Pages {
             ui.textC("×", fx, 0xFFFF6B6B);
         }
         ui.flowEnd();
-        if (!c.friends.isEmpty()) ui.note("Нажмите на ник, чтобы убрать его.");
+        if (!c.friends.isEmpty()) ui.note(I18n.t("Нажмите на ник, чтобы убрать его."));
         if (rem != null) {
             c.friends.remove(rem);
             ConfigManager.markDirty();
@@ -242,13 +243,13 @@ public final class Pages {
     private static void listSection(Ui ui, MainScreen s, String title, String sub, Set<String> set) {
         ui.title(title);
         ui.note(sub);
-        if (ui.button(ui.row(16), "+ Добавить / убрать (с поиском)", true)) {
+        if (ui.button(ui.row(16), I18n.t("+ Добавить / убрать (с поиском)"), true)) {
             s.modal = Modals.entityPicker(title, EntityCatalog::all, set::contains, id -> {
                 if (!set.remove(id)) set.add(id);
             }, null, null);
         }
         if (set.isEmpty()) {
-            ui.note("Список пуст.");
+            ui.note(I18n.t("Список пуст."));
             return;
         }
         ui.flowBegin();
@@ -261,8 +262,8 @@ public final class Pages {
             ui.textC("×", x, 0xFFFF6B6B);
         }
         ui.flowEnd();
-        ui.note("Нажмите на карточку, чтобы убрать её из списка.");
-        if (ui.button(ui.row(16), "Очистить список", false)) {
+        ui.note(I18n.t("Нажмите на карточку, чтобы убрать её из списка."));
+        if (ui.button(ui.row(16), I18n.t("Очистить список"), false)) {
             set.clear();
             ConfigManager.markDirty();
         }
@@ -273,40 +274,43 @@ public final class Pages {
     }
 
     private static void camera(Ui ui, RotationCfg r) {
-        ui.title("Поворот камеры при ударе");
-        r.enabled = ui.toggle("Поворачивать камеру при ударе", r.enabled);
-        ui.hint("После удара камера плавно уходит в сторону на заданный угол и возвращается.");
+        ui.title(I18n.t("Поворот камеры при ударе"));
+        r.enabled = ui.toggle(I18n.t("Поворачивать камеру при ударе"), r.enabled);
+        ui.hint(I18n.t("После удара камера плавно уходит в выбранную сторону и возвращается."));
         if (!r.enabled) {
-            ui.note("Выключено: камера при ударах не двигается.");
+            ui.note(I18n.t("Выключено: камера при ударах не двигается."));
             return;
         }
-        r.onManual = ui.toggle("Также при моих ударах", r.onManual);
-        int mode = ui.segmented(new String[]{"Заданное направление", "Случайное направление"},
-                "RANDOM".equals(r.mode) ? 1 : 0);
-        r.mode = mode == 1 ? "RANDOM" : "FIXED";
-        ui.space(3);
-        String[] dirs = {"LEFT", "RIGHT", "UP", "DOWN"};
-        String[] dirNames = {"Влево", "Вправо", "Вверх", "Вниз"};
-        if (mode == 0) {
-            ui.text("Угол поворота", ui.lx, ui.ly, ThemeManager.dim());
-            ui.space(11);
-            r.angle = ui.dial(r.angle, 56);
-            r.direction = dirs[ui.segmented(dirNames, Math.max(0, Arrays.asList(dirs).indexOf(r.direction)))];
-        } else {
-            r.minAngle = ui.slider("Минимальный угол", r.minAngle, 1f, 180f, 1f, "°", "%.0f");
-            r.maxAngle = ui.slider("Максимальный угол", r.maxAngle, 1f, 180f, 1f, "°", "%.0f");
-            if (r.maxAngle < r.minAngle) r.maxAngle = r.minAngle;
-            r.randomDirection = ui.toggle("Случайное направление", r.randomDirection);
-            if (!r.randomDirection)
-                r.direction = dirs[ui.segmented(dirNames, Math.max(0, Arrays.asList(dirs).indexOf(r.direction)))];
-            r.regenerate = ui.toggle("Новое значение при каждом ударе", r.regenerate);
-        }
-        ui.space(3);
-        ui.title("Скорость");
-        r.speed = ui.slider("Скорость поворота", r.speed, 0.5f, 30f, 0.5f, " °/тик");
-        r.returnEnabled = ui.toggle("Возвращать камеру", r.returnEnabled);
-        if (r.returnEnabled) r.returnSpeed = ui.slider("Скорость возвращения", r.returnSpeed, 0.5f, 30f, 0.5f, " °/тик");
-        ui.note("Камера возвращается плавно, только на тот угол, который добавил мод. При выключении автоатаки камера всегда возвращается.");
+        r.onManual = ui.toggle(I18n.t("Также при моих ударах"), r.onManual);
+        ui.hint(I18n.t("Выключено: камера крутится только при ударах автоатаки."));
+
+        ui.title(I18n.t("Куда крутить"));
+        ui.hint(I18n.t("Нажмите или проведите по кругу: стрелка показывает, в какую сторону уйдёт камера."));
+        r.dirDeg = ui.compass(r.dirDeg, r.dirSpread, 64);
+        R[] q = ui.row(18).cols(4, 3);
+        if (ui.button(q[0], I18n.t("Вправо"), Math.round(r.dirDeg) == 0)) r.dirDeg = 0;
+        if (ui.button(q[1], I18n.t("Вверх"), Math.round(r.dirDeg) == 90)) r.dirDeg = 90;
+        if (ui.button(q[2], I18n.t("Влево"), Math.round(r.dirDeg) == 180)) r.dirDeg = 180;
+        if (ui.button(q[3], I18n.t("Вниз"), Math.round(r.dirDeg) == 270)) r.dirDeg = 270;
+        r.dirDeg = ui.slider(I18n.t("Направление"), r.dirDeg, 0f, 359f, 1f, "°", "%.0f");
+        r.angle = ui.slider(I18n.t("Насколько повернуть"), r.angle, 1f, 360f, 1f, "°", "%.0f");
+        double rad = Math.toRadians(r.dirDeg);
+        long ay = Math.round(r.angle * Math.cos(rad)), ap = Math.round(r.angle * Math.sin(rad));
+        ui.hint(I18n.t("Итого: ") + (ay >= 0 ? I18n.t("вправо ") : I18n.t("влево ")) + Math.abs(ay) + I18n.t("° и ") + (ap >= 0 ? I18n.t("вверх ") : I18n.t("вниз ")) + Math.abs(ap) + "°.");
+
+        ui.title(I18n.t("Разброс"));
+        r.dirSpread = ui.slider(I18n.t("Разброс направления ±"), r.dirSpread, 0f, 180f, 1f, "°", "%.0f");
+        ui.hint(I18n.t("Каждый раз направление чуть отклоняется на случайный угол в этих пределах. На круге показано бледными линиями."));
+        r.angleSpread = ui.slider(I18n.t("Разброс расстояния ±"), r.angleSpread, 0f, 180f, 1f, "°", "%.0f");
+        ui.hint(I18n.t("Насколько случайно меняется угол поворота."));
+        r.regenerate = ui.toggle(I18n.t("Новое значение при каждом ударе"), r.regenerate);
+        ui.hint(I18n.t("Выключено: случайные значения выбираются один раз и дальше повторяются."));
+
+        ui.title(I18n.t("Скорость"));
+        r.speed = ui.slider(I18n.t("Скорость поворота"), r.speed, 0.5f, 180f, 0.5f, I18n.t(" °/тик"));
+        r.returnEnabled = ui.toggle(I18n.t("Возвращать камеру назад"), r.returnEnabled);
+        if (r.returnEnabled) r.returnSpeed = ui.slider(I18n.t("Скорость возвращения"), r.returnSpeed, 0.5f, 180f, 0.5f, I18n.t(" °/тик"));
+        ui.note(I18n.t("Камера возвращается плавно, только на тот угол, который добавил мод. Если камеру перехватывает другой мод (например, Freelook), поворот сам отменяется."));
     }
 
     // ------------------------------------------------------------------ CHAT
@@ -315,33 +319,33 @@ public final class Pages {
         Module m = ModuleManager.get("autochat");
         ChatCfg c = cfg().chat;
         moduleToggle(ui, m);
-        ui.title("Отправка");
-        c.intervalMs = ui.sliderInt("Интервал", c.intervalMs / 1000, 1, 600, 1, " с") * 1000;
-        c.initialDelayMs = ui.sliderInt("Задержка перед первым", c.initialDelayMs / 1000, 0, 300, 1, " с") * 1000;
-        c.mode = ui.segmented(new String[]{"По порядку", "Случайно"}, "RANDOM".equals(c.mode) ? 1 : 0) == 1 ? "RANDOM" : "SEQUENTIAL";
-        c.randomDelay = ui.toggle("Случайная задержка в диапазоне", c.randomDelay);
+        ui.title(I18n.t("Отправка"));
+        c.intervalMs = ui.sliderInt(I18n.t("Интервал"), c.intervalMs / 1000, 1, 600, 1, I18n.t(" с")) * 1000;
+        c.initialDelayMs = ui.sliderInt(I18n.t("Задержка перед первым"), c.initialDelayMs / 1000, 0, 300, 1, I18n.t(" с")) * 1000;
+        c.mode = ui.segmented(new String[]{I18n.t("По порядку"), I18n.t("Случайно")}, "RANDOM".equals(c.mode) ? 1 : 0) == 1 ? "RANDOM" : "SEQUENTIAL";
+        c.randomDelay = ui.toggle(I18n.t("Случайная задержка в диапазоне"), c.randomDelay);
         if (c.randomDelay) {
-            c.minDelayMs = ui.sliderInt("Минимум", c.minDelayMs / 1000, 1, 600, 1, " с") * 1000;
-            c.maxDelayMs = ui.sliderInt("Максимум", c.maxDelayMs / 1000, 1, 600, 1, " с") * 1000;
+            c.minDelayMs = ui.sliderInt(I18n.t("Минимум"), c.minDelayMs / 1000, 1, 600, 1, I18n.t(" с")) * 1000;
+            c.maxDelayMs = ui.sliderInt(I18n.t("Максимум"), c.maxDelayMs / 1000, 1, 600, 1, I18n.t(" с")) * 1000;
             if (c.maxDelayMs < c.minDelayMs) c.maxDelayMs = c.minDelayMs;
         }
         ui.space(3);
-        ui.title("Сообщения (" + c.messages.size() + ")");
+        ui.title(I18n.t("Сообщения (") + c.messages.size() + ")");
         messageEditor(ui, s, c.messages);
-        ui.note("Максимум " + AutoChat.MAX_LEN + " символов. Сообщения со знаком / отправляются как команды. На многих серверах есть антиспам — не ставьте слишком малый интервал.");
+        ui.note(I18n.t("Максимум ") + AutoChat.MAX_LEN + I18n.t(" символов. Сообщения со знаком / отправляются как команды. На многих серверах есть антиспам — не ставьте слишком малый интервал."));
         ui.space(8);
         ReplyCfg rp = cfg().reply;
-        ui.title("Auto Reply (ответ на упоминание ника)");
+        ui.title(I18n.t("Auto Reply (ответ на упоминание ника)"));
         moduleToggle(ui, ModuleManager.get("autoreply"));
-        rp.cooldownMs = ui.sliderInt("Не чаще, чем раз в", rp.cooldownMs / 1000, 2, 600, 1, " с") * 1000;
-        ui.label("Варианты ответа (" + rp.replies.size() + "):", ThemeManager.dim());
+        rp.cooldownMs = ui.sliderInt(I18n.t("Не чаще, чем раз в"), rp.cooldownMs / 1000, 2, 600, 1, I18n.t(" с")) * 1000;
+        ui.label(I18n.t("Варианты ответа (") + rp.replies.size() + "):", ThemeManager.dim());
         messageEditor(ui, s, rp.replies);
-        ui.note("Срабатывает, когда в чате встречается ваш ник. Ответ уходит через 1,5–4 секунды, как у человека.");
+        ui.note(I18n.t("Срабатывает, когда в чате встречается ваш ник. Ответ уходит через 1,5–4 секунды, как у человека."));
     }
 
     private static void messageEditor(Ui ui, MainScreen s, List<String> list) {
-        if (ui.button(ui.row(16), "+ Добавить сообщение", true)) {
-            s.modal = Modals.textDialog("Новое сообщение", "", "Текст или /команда", AutoChat.MAX_LEN, v -> {
+        if (ui.button(ui.row(16), I18n.t("+ Добавить сообщение"), true)) {
+            s.modal = Modals.textDialog(I18n.t("Новое сообщение"), "", I18n.t("Текст или /команда"), AutoChat.MAX_LEN, v -> {
                 if (v.isEmpty()) return false;
                 list.add(v);
                 ConfigManager.markDirty();
@@ -357,7 +361,7 @@ public final class Pages {
             final int idx = i;
             if (ui.tapped(del)) remove = i;
             else if (ui.tapped(edit)) {
-                s.modal = Modals.textDialog("Редактирование", list.get(i), "Текст или /команда", AutoChat.MAX_LEN, v -> {
+                s.modal = Modals.textDialog(I18n.t("Редактирование"), list.get(i), I18n.t("Текст или /команда"), AutoChat.MAX_LEN, v -> {
                     if (v.isEmpty()) return false;
                     list.set(idx, v);
                     ConfigManager.markDirty();
@@ -368,7 +372,7 @@ public final class Pages {
             ui.text((i + 1) + ".", r.x + 5, r.y + 7, ThemeManager.dim());
             ui.text(ui.fit(list.get(i), r.w - 20 - 34 - 28), r.x + 20, r.y + 7, ThemeManager.text());
             ui.buttonBox(edit, ui.hovered(edit), false);
-            ui.textC("Изм.", edit, ThemeManager.text());
+            ui.textC(I18n.t("Изм."), edit, ThemeManager.text());
             ui.buttonBox(del, ui.hovered(del), false);
             ui.textC("×", del, 0xFFFF6B6B);
         }
@@ -376,13 +380,13 @@ public final class Pages {
             list.remove(remove);
             ConfigManager.markDirty();
         }
-        if (list.isEmpty()) ui.note("Список пуст.");
+        if (list.isEmpty()) ui.note(I18n.t("Список пуст."));
     }
 
     // ------------------------------------------------------------------ SETTINGS
 
     static void settings(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{"Клавиши", "Профили", "Вид", "Журнал"}, s.tab);
+        s.tab = ui.segmented(new String[]{I18n.t("Клавиши"), I18n.t("Профили"), I18n.t("Вид"), I18n.t("Журнал")}, s.tab);
         ui.space(4);
         switch (s.tab) {
             case 0 -> keys(ui, s);
@@ -395,31 +399,31 @@ public final class Pages {
     // ------------------------------------------------------------------ KEYS
 
     static void keys(Ui ui, MainScreen s) {
-        ui.title("Горячие клавиши");
+        ui.title(I18n.t("Горячие клавиши"));
         if (s.listening != null) {
             R r = ui.row(16);
             ui.fill(r.x, r.y, r.w, r.h, Ui.argb(ThemeManager.accent(), 0x55));
-            ui.textC("Нажмите клавишу…  (Esc — отмена)", r, ThemeManager.text());
+            ui.textC(I18n.t("Нажмите клавишу…  (Esc — отмена)"), r, ThemeManager.text());
         } else if (s.keyInfo != null) {
             ui.label(s.keyInfo, s.keyWarn ? 0xFFFFB86B : 0xFF7FE0A0);
         } else {
-            ui.note("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.");
+            ui.note(I18n.t("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши."));
         }
         ui.space(2);
         for (String id : List.of("menu", "panic", "afkwindow")) bindRow(ui, s, id);
         ui.space(4);
-        ui.title("Быстрые действия");
+        ui.title(I18n.t("Быстрые действия"));
         for (var act : dev.nodevin.tweaks.modules.ActionBinds.ALL) bindRow(ui, s, act.id());
         ui.space(4);
-        ui.title("Включение модулей");
+        ui.title(I18n.t("Включение модулей"));
         for (Module m : ModuleManager.all()) bindRow(ui, s, m.id);
         ui.space(4);
-        if (ui.button(ui.row(16), "Сбросить клавиши по умолчанию", false)) {
+        if (ui.button(ui.row(16), I18n.t("Сбросить клавиши по умолчанию"), false)) {
             Settings.defaultBinds(cfg().binds);
             for (var act : dev.nodevin.tweaks.modules.ActionBinds.ALL) cfg().binds.put(act.id(), -1);
             ConfigManager.markDirty();
         }
-        ui.note("Левая и правая кнопки мыши не назначаются — клик отменяет ожидание.");
+        ui.note(I18n.t("Левая и правая кнопки мыши не назначаются — клик отменяет ожидание."));
     }
 
     /** Строка «действие — клавиша — назначить». Используется на странице клавиш и во вкладке быстрых действий. */
@@ -435,7 +439,7 @@ public final class Pages {
         // название — сверху (или слева, если места хватает), текущая клавиша — под ним
         int nameW = narrow ? r.w - 12 : r.w - 114;
         ui.text(ui.fit(KeybindManager.moduleTitle(id), nameW), r.x + 6, r.y + (narrow ? 4 : 4), ThemeManager.text());
-        ui.text(listening ? "нажмите клавишу…" : ui.fit(KeybindManager.keyName(code), narrow ? set.x - r.x - 10 : nameW),
+        ui.text(listening ? I18n.t("нажмите клавишу…") : ui.fit(KeybindManager.keyName(code), narrow ? set.x - r.x - 10 : nameW),
                 r.x + 6, narrow ? r.y + 25 : r.y + 15, code < 0 ? ThemeManager.dim() : ThemeManager.accent());
         if (ui.tapped(clr)) {
             cfg().binds.put(id, -1);
@@ -447,22 +451,22 @@ public final class Pages {
             s.keyInfo = null;
         }
         ui.buttonBox(set, ui.hovered(set), listening);
-        ui.textC(listening ? "Отмена" : "Назначить", set, listening ? ThemeManager.onAccent() : ThemeManager.text());
+        ui.textC(listening ? I18n.t("Отмена") : I18n.t("Назначить"), set, listening ? ThemeManager.onAccent() : ThemeManager.text());
         ui.buttonBox(clr, ui.hovered(clr), false);
         ui.textC("×", clr, 0xFFFF6B6B);
         String conf = KeybindManager.conflict(id, code);
         if (conf != null) {
             R w = ui.row(10);
-            ui.text(ui.fit("! Совпадает: " + conf, w.w - 8), w.x + 4, w.y, 0xFFFFB86B);
+            ui.text(ui.fit(I18n.t("! Совпадает: ") + conf, w.w - 8), w.x + 4, w.y, 0xFFFFB86B);
         }
     }
 
     // ------------------------------------------------------------------ PROFILES
 
     static void profiles(Ui ui, MainScreen s) {
-        ui.title("Профили");
+        ui.title(I18n.t("Профили"));
         if (s.flash != null && System.currentTimeMillis() < s.flashUntil) ui.label(s.flash, 0xFF7FE0A0);
-        ui.note("Профиль хранит настройки всех модулей, тему, акцент и клавиши. Активные модули при смене профиля не выключаются.");
+        ui.note(I18n.t("Профиль хранит настройки всех модулей, тему, акцент и клавиши. Активные модули при смене профиля не выключаются."));
         String active = ProfileManager.active();
         String act = null, del = null, ren = null;
         for (String name : ProfileManager.list()) {
@@ -480,51 +484,51 @@ public final class Pages {
             if (isActive) ui.fill(r.x, r.y + 2, 2, r.h - 4, ThemeManager.accent());
             ui.text(ui.fit(name, bSel.x - r.x - 12), r.x + 8, r.y + 9, ThemeManager.text());
             ui.buttonBox(bSel, !isActive && ui.hovered(bSel), isActive);
-            ui.textC(isActive ? "Активен" : "Выбрать", bSel, isActive ? ThemeManager.onAccent() : ThemeManager.text());
+            ui.textC(isActive ? I18n.t("Активен") : I18n.t("Выбрать"), bSel, isActive ? ThemeManager.onAccent() : ThemeManager.text());
             ui.buttonBox(bRen, ui.hovered(bRen), false);
-            ui.textC("Изм.", bRen, ThemeManager.text());
+            ui.textC(I18n.t("Изм."), bRen, ThemeManager.text());
             boolean conf = name.equals(s.confirmDelete);
             ui.buttonBox(bDel, ui.hovered(bDel), conf);
             ui.textC("×", bDel, conf ? ThemeManager.onAccent() : 0xFFFF6B6B);
         }
-        if (s.confirmDelete != null) ui.note("Нажмите × ещё раз, чтобы удалить «" + s.confirmDelete + "».");
+        if (s.confirmDelete != null) ui.note(I18n.t("Нажмите × ещё раз, чтобы удалить «") + s.confirmDelete + "».");
         if (act != null) {
             ProfileManager.switchTo(act);
-            s.flash("Профиль «" + act + "» загружен");
+            s.flash(I18n.t("Профиль «") + act + I18n.t("» загружен"));
             s.confirmDelete = null;
         }
         if (del != null) {
             boolean ok = ProfileManager.delete(del);
-            s.flash(ok ? "Профиль удалён" : "Нельзя удалить последний профиль");
+            s.flash(ok ? I18n.t("Профиль удалён") : I18n.t("Нельзя удалить последний профиль"));
             s.confirmDelete = null;
         }
         if (ren != null) {
             final String old = ren;
-            s.modal = Modals.textDialog("Переименовать профиль", old, "Имя профиля", 24, v -> {
+            s.modal = Modals.textDialog(I18n.t("Переименовать профиль"), old, I18n.t("Имя профиля"), 24, v -> {
                 boolean ok = ProfileManager.rename(old, v);
-                if (ok) s.flash("Профиль переименован");
+                if (ok) s.flash(I18n.t("Профиль переименован"));
                 return ok;
             });
         }
         ui.space(4);
         R[] b = ui.row(18).cols(3, 3);
-        if (ui.button(b[0], "+ Новый", true)) {
-            s.modal = Modals.textDialog("Новый профиль (копия текущего)", "", "Имя профиля", 24, v -> {
+        if (ui.button(b[0], I18n.t("+ Новый"), true)) {
+            s.modal = Modals.textDialog(I18n.t("Новый профиль (копия текущего)"), "", I18n.t("Имя профиля"), 24, v -> {
                 boolean ok = ProfileManager.create(v);
-                if (ok) s.flash("Профиль «" + v + "» создан");
+                if (ok) s.flash(I18n.t("Профиль «") + v + I18n.t("» создан"));
                 return ok;
             });
         }
-        if (ui.button(b[1], "Экспорт", false)) {
+        if (ui.button(b[1], I18n.t("Экспорт"), false)) {
             ui.mc.keyboard.setClipboard(ProfileManager.export());
-            s.flash("Конфигурация скопирована в буфер обмена");
+            s.flash(I18n.t("Конфигурация скопирована в буфер обмена"));
         }
-        if (ui.button(b[2], "Импорт", false)) {
+        if (ui.button(b[2], I18n.t("Импорт"), false)) {
             String json = ui.mc.keyboard.getClipboard();
-            if (ConfigManager.parse(json) == null) s.flash("В буфере обмена нет корректной конфигурации");
-            else s.modal = Modals.textDialog("Импорт: имя нового профиля", "Imported", "Имя профиля", 24, v -> {
+            if (ConfigManager.parse(json) == null) s.flash(I18n.t("В буфере обмена нет корректной конфигурации"));
+            else s.modal = Modals.textDialog(I18n.t("Импорт: имя нового профиля"), "Imported", I18n.t("Имя профиля"), 24, v -> {
                 boolean ok = ProfileManager.importAs(v, json);
-                if (ok) s.flash("Профиль «" + v + "» импортирован");
+                if (ok) s.flash(I18n.t("Профиль «") + v + I18n.t("» импортирован"));
                 return ok;
             });
         }
@@ -532,33 +536,42 @@ public final class Pages {
         var entry = ui.mc.getCurrentServerEntry();
         if (entry != null) {
             String bound = ConfigManager.serverProfile(entry.address);
-            ui.note("Сервер: " + entry.address + (bound != null ? " → профиль «" + bound + "»" : " (профиль не привязан)"));
+            ui.note(I18n.t("Сервер: ") + entry.address + (bound != null ? I18n.t(" → профиль «") + bound + "»" : I18n.t(" (профиль не привязан)")));
             R[] sb = ui.row(18).cols(2, 3);
-            if (ui.button(sb[0], "Привязать «" + active + "»", true)) {
+            if (ui.button(sb[0], I18n.t("Привязать «") + active + "»", true)) {
                 ConfigManager.bindServer(entry.address, active);
-                s.flash("Профиль «" + active + "» привязан к серверу");
+                s.flash(I18n.t("Профиль «") + active + I18n.t("» привязан к серверу"));
             }
-            if (ui.button(sb[1], "Отвязать", false)) {
+            if (ui.button(sb[1], I18n.t("Отвязать"), false)) {
                 ConfigManager.bindServer(entry.address, null);
-                s.flash("Привязка снята");
+                s.flash(I18n.t("Привязка снята"));
             }
         } else {
-            ui.note("Подключитесь к серверу, чтобы привязать к нему профиль — он будет включаться при входе.");
+            ui.note(I18n.t("Подключитесь к серверу, чтобы привязать к нему профиль — он будет включаться при входе."));
         }
-        ui.note("Экспорт копирует JSON текущих настроек в буфер обмена; импорт создаёт новый профиль из буфера.");
+        ui.note(I18n.t("Экспорт копирует JSON текущих настроек в буфер обмена; импорт создаёт новый профиль из буфера."));
     }
 
     // ------------------------------------------------------------------ LOOK
 
     static void look(Ui ui, MainScreen s) {
         Settings c = cfg();
-        ui.title("Картинки в Студии");
-        c.tweaks.imageQuality = ui.sliderInt("Качество (1 — быстрее, 3 — чётче)", c.tweaks.imageQuality, 1, 3, 1, "");
+        ui.title("Язык / Language");
+        int li = "RU".equals(c.language) ? 1 : "EN".equals(c.language) ? 2 : 0;
+        int ni = ui.segmented(new String[]{"Auto", "Русский", "English"}, li);
+        if (ni != li) {
+            c.language = ni == 1 ? "RU" : ni == 2 ? "EN" : "AUTO";
+            ConfigManager.markDirty();
+        }
+        ui.hint("Авто: язык игры. Русский для ru, uk, be, kk, иначе английский.");
         ui.space(6);
-        ui.title("Модули");
-        c.tweaks.rememberModules = ui.toggle("Помнить включённые модули", c.tweaks.rememberModules);
+        ui.title(I18n.t("Картинки в Студии"));
+        c.tweaks.imageQuality = ui.sliderInt(I18n.t("Качество (1 — быстрее, 3 — чётче)"), c.tweaks.imageQuality, 1, 3, 1, "");
         ui.space(6);
-        ui.title("Тема");
+        ui.title(I18n.t("Модули"));
+        c.tweaks.rememberModules = ui.toggle(I18n.t("Помнить включённые модули"), c.tweaks.rememberModules);
+        ui.space(6);
+        ui.title(I18n.t("Тема"));
         for (Kind k : Kind.values()) {
             R r = ui.row(34);
             boolean sel = ThemeManager.kind() == k;
@@ -592,15 +605,15 @@ public final class Pages {
             }
             ui.text(k.title, r.x + 50, r.y + 8, ThemeManager.text());
             ui.text(switch (k) {
-                case MINIMALISM -> "Тёмная, чёткая, с акцентом";
-                case GLASS -> "Матовое стекло: свой цвет и прозрачность";
-                case MINECRAFT -> "Игровой стиль с пиксельными деталями";
+                case MINIMALISM -> I18n.t("Тёмная, чёткая, с акцентом");
+                case GLASS -> I18n.t("Матовое стекло: свой цвет и прозрачность");
+                case MINECRAFT -> I18n.t("Игровой стиль с пиксельными деталями");
             }, r.x + 50, r.y + 19, ThemeManager.dim());
         }
         ui.space(4);
-        ui.title("Цвет акцента");
+        ui.title(I18n.t("Цвет акцента"));
         if (!ThemeManager.usesAccent()) {
-            ui.note("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и «Матовом стекле».");
+            ui.note(I18n.t("В теме Minecraft акцент фиксированный (зелёный). Выбранный цвет применится в Minimalism и «Матовом стекле»."));
         }
         ui.flowBegin();
         for (int i = 0; i < ThemeManager.ACCENTS.length; i++) {
@@ -635,14 +648,14 @@ public final class Pages {
         ui.rrect(pvw.x, pvw.y, 16, 16, 3, 0xFF000000 | c.accent);
         if (ThemeManager.kind() == Kind.GLASS) {
             ui.space(4);
-            ui.title("Матовое стекло");
+            ui.title(I18n.t("Матовое стекло"));
             int pct = Math.round(c.glassAlpha * 100f / 255f);
-            int np = ui.sliderInt("Непрозрачность стекла", Math.max(40, pct), 40, 100, 5, " %");
+            int np = ui.sliderInt(I18n.t("Непрозрачность стекла"), Math.max(40, pct), 40, 100, 5, " %");
             if (np != pct) {
                 c.glassAlpha = Math.round(np * 255f / 100f);
                 ConfigManager.markDirty();
             }
-            ui.text("Цвет стекла", ui.lx, ui.ly, ThemeManager.dim());
+            ui.text(I18n.t("Цвет стекла"), ui.lx, ui.ly, ThemeManager.dim());
             ui.space(11);
             ui.flowBegin();
             for (int gc : ThemeManager.GLASS_COLORS) {
@@ -670,14 +683,14 @@ public final class Pages {
                 }
             }
             ui.rrect(gf.x2() + 8, gr.y + 1, 16, 16, 3, 0xFF000000 | c.glassColor);
-            ui.note("Это тонировка без размытия: Minecraft не умеет размывать картинку игры под окном. Чем меньше непрозрачность, тем лучше видна игра за окном.");
+            ui.note(I18n.t("Это тонировка без размытия: Minecraft не умеет размывать картинку игры под окном. Чем меньше непрозрачность, тем лучше видна игра за окном."));
         }
         ui.space(4);
-        ui.title("Прочее");
-        c.notifications = ui.toggle("Сообщения о включении модулей", c.notifications);
-        c.hud = ui.toggle("Плашка со списком включённых модулей", c.hud);
-        if (c.hud) c.hudCorner = ui.segmented(new String[]{"Л-верх", "П-верх", "Л-низ", "П-низ"}, c.hudCorner);
-        ui.note("Версия мода: " + NodeTweaks.VERSION + ". Масштаб интерфейса можно менять в настройках видео Minecraft (Масштаб GUI).");
+        ui.title(I18n.t("Прочее"));
+        c.notifications = ui.toggle(I18n.t("Сообщения о включении модулей"), c.notifications);
+        c.hud = ui.toggle(I18n.t("Плашка со списком включённых модулей"), c.hud);
+        if (c.hud) c.hudCorner = ui.segmented(new String[]{I18n.t("Л-верх"), I18n.t("П-верх"), I18n.t("Л-низ"), I18n.t("П-низ")}, c.hudCorner);
+        ui.note(I18n.t("Версия мода: ") + NodeTweaks.VERSION + I18n.t(". Масштаб интерфейса можно менять в настройках видео Minecraft (Масштаб GUI)."));
     }
 
     private static void g(Ui ui, R r, int top, int bottom) {
@@ -687,14 +700,14 @@ public final class Pages {
     // ------------------------------------------------------------------ LOG
 
     static void log(Ui ui, MainScreen s) {
-        ui.title("Статистика сессии");
-        ui.label("Ударов: " + Stats.hits + "   Съедено: " + Stats.eaten + "   Сообщений: " + Stats.messages, ThemeManager.text());
-        ui.label("Рыбы: " + Stats.fish + "   Щит: " + Stats.shields + "   Тотемов: " + Stats.totems + "   Брони: " + Stats.armor, ThemeManager.text());
-        if (ui.button(ui.row(16), "Сбросить статистику и журнал", false)) Stats.reset();
+        ui.title(I18n.t("Статистика сессии"));
+        ui.label(I18n.t("Ударов: ") + Stats.hits + I18n.t("   Съедено: ") + Stats.eaten + I18n.t("   Сообщений: ") + Stats.messages, ThemeManager.text());
+        ui.label(I18n.t("Рыбы: ") + Stats.fish + I18n.t("   Щит: ") + Stats.shields + I18n.t("   Тотемов: ") + Stats.totems + I18n.t("   Брони: ") + Stats.armor, ThemeManager.text());
+        if (ui.button(ui.row(16), I18n.t("Сбросить статистику и журнал"), false)) Stats.reset();
         ui.space(4);
-        ui.title("Журнал событий");
+        ui.title(I18n.t("Журнал событий"));
         List<String> lines = Stats.lines();
-        if (lines.isEmpty()) ui.note("Пока пусто.");
+        if (lines.isEmpty()) ui.note(I18n.t("Пока пусто."));
         for (String l : lines) {
             R r = ui.row(10);
             ui.text(ui.fit(l, r.w), r.x, r.y, ThemeManager.dim());

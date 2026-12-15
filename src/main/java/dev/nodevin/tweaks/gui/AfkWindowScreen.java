@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.StudioCfg;
 import dev.nodevin.tweaks.config.Settings.Widget;
@@ -69,8 +70,8 @@ public class AfkWindowScreen extends UiScreen {
         // служебные кнопки под окном
         int bw = 74, gap = 4, total = bw * 3 + gap * 2;
         int bx = (width - total) / 2, by = Math.min(height - 24, oy + c.height + 8);
-        if (ui.button(new R(bx, by, bw, 16), "Студия", false)) client.setScreen(new StudioScreen(this));
-        if (ui.button(new R(bx + bw + gap, by, bw, 16), "Меню мода", false)) client.setScreen(new MainScreen(null));
-        if (ui.button(new R(bx + (bw + gap) * 2, by, bw, 16), "Закрыть", true)) close();
+        if (ui.button(new R(bx, by, bw, 16), I18n.t("Студия"), false)) client.setScreen(new StudioScreen(this));
+        if (ui.button(new R(bx + bw + gap, by, bw, 16), I18n.t("Меню мода"), false)) client.setScreen(new MainScreen(null));
+        if (ui.button(new R(bx + (bw + gap) * 2, by, bw, 16), I18n.t("Закрыть"), true)) close();
     }
 }

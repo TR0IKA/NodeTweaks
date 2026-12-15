@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
 import dev.nodevin.tweaks.config.Settings.StudioCfg;
@@ -45,10 +46,10 @@ public class StudioScreen extends UiScreen {
         R close = new R(win.x2() - 22, win.y + 4, 16, 16);
         if (ui.button(close, "×", false)) close();
         R open = new R(win.x2() - 22 - 76, win.y + 4, 72, 16);
-        if (ui.button(open, "Окно", true) && client != null) client.setScreen(new AfkWindowScreen(this));
+        if (ui.button(open, I18n.t("Окно"), true) && client != null) client.setScreen(new AfkWindowScreen(this));
 
         R tabs = new R(win.x + 8, win.y + 24, win.w - 16, 16);
-        tab = ui.segmented(tabs, new String[]{"Макет", "Действия", "Окно"}, tab);
+        tab = ui.segmented(tabs, new String[]{I18n.t("Макет"), I18n.t("Действия"), I18n.t("Окно")}, tab);
 
         R vp = new R(win.x + 8, win.y + 44, win.w - 16, win.h - 50);
         ui.beginPage(60 + tab);
@@ -89,7 +90,7 @@ public class StudioScreen extends UiScreen {
             case "TEXT" -> {
                 w.w = full;
                 w.h = 12;
-                w.label = "Текст";
+                w.label = I18n.t("Текст");
             }
             case "GAME" -> {
                 w.w = 150;
@@ -119,9 +120,9 @@ public class StudioScreen extends UiScreen {
 
     private void layout() {
         StudioCfg c = cfg();
-        ui.note("Нажмите на элемент в окне, чтобы выбрать. Тяните — переместить. Тяните белый уголок — изменить размер.");
-        String[][] pal = {{"SWITCH", "+ Переключатель"}, {"BUTTON", "+ Кнопка"}, {"SLIDER", "+ Ползунок"},
-                {"TEXT", "+ Текст"}, {"IMAGE", "+ Картинка"}, {"LINE", "+ Линия"}, {"GAME", "+ Игра"}};
+        ui.note(I18n.t("Нажмите на элемент в окне, чтобы выбрать. Тяните — переместить. Тяните белый уголок — изменить размер."));
+        String[][] pal = {{"SWITCH", I18n.t("+ Переключатель")}, {"BUTTON", I18n.t("+ Кнопка")}, {"SLIDER", I18n.t("+ Ползунок")},
+                {"TEXT", I18n.t("+ Текст")}, {"IMAGE", I18n.t("+ Картинка")}, {"LINE", I18n.t("+ Линия")}, {"GAME", I18n.t("+ Игра")}};
         ui.flowBegin();
         for (String[] p : pal) {
             R b = ui.flow(Math.max(70, Math.min(96, (ui.lw - 6) / 3)), 16);
@@ -131,16 +132,16 @@ public class StudioScreen extends UiScreen {
 
         Widget sel = selected();
         if (sel != null) {
-            ui.label("Выбрано: " + WidgetModal.typeTitle(sel.type) + (sel.label.isEmpty() ? "" : " «" + sel.label + "»"), ThemeManager.text());
+            ui.label(I18n.t("Выбрано: ") + WidgetModal.typeTitle(sel.type) + (sel.label.isEmpty() ? "" : " «" + sel.label + "»"), ThemeManager.text());
             R[] t = ui.row(16).cols(5, 2);
-            if (ui.button(t[0], "Изменить", true)) {
+            if (ui.button(t[0], I18n.t("Изменить"), true)) {
                 int idx = c.widgets.indexOf(sel);
                 modal = WidgetModal.open(sel, false, saved -> {
                     int i = cfg().widgets.indexOf(sel);
                     if (i >= 0) cfg().widgets.set(i, saved);
                 });
             }
-            if (ui.button(t[1], "Дубль", false)) {
+            if (ui.button(t[1], I18n.t("Дубль"), false)) {
                 Widget d = WidgetModal.copyOf(sel);
                 d.id = java.util.UUID.randomUUID().toString().substring(0, 8);
                 d.x = Math.min(d.x + 8, Math.max(0, c.width - d.w));
@@ -149,18 +150,18 @@ public class StudioScreen extends UiScreen {
                 selectedId = d.id;
                 ConfigManager.markDirty();
             }
-            if (ui.button(t[2], "Удалить", false)) {
+            if (ui.button(t[2], I18n.t("Удалить"), false)) {
                 c.widgets.remove(sel);
                 selectedId = null;
                 ConfigManager.markDirty();
             }
             int i = c.widgets.indexOf(sel);
-            if (ui.button(t[3], "Выше", false) && i >= 0 && i < c.widgets.size() - 1) {
+            if (ui.button(t[3], I18n.t("Выше"), false) && i >= 0 && i < c.widgets.size() - 1) {
                 c.widgets.remove(i);
                 c.widgets.add(i + 1, sel);
                 ConfigManager.markDirty();
             }
-            if (ui.button(t[4], "Ниже", false) && i > 0) {
+            if (ui.button(t[4], I18n.t("Ниже"), false) && i > 0) {
                 c.widgets.remove(i);
                 c.widgets.add(i - 1, sel);
                 ConfigManager.markDirty();
@@ -194,7 +195,7 @@ public class StudioScreen extends UiScreen {
                 ConfigManager.markDirty();
             }
         }
-        ui.note("Размер окна, цвета и стиль — на вкладке «Окно».");
+        ui.note(I18n.t("Размер окна, цвета и стиль — на вкладке «Окно»."));
     }
 
     // ------------------------------------------------------------------ ДЕЙСТВИЯ
@@ -202,10 +203,10 @@ public class StudioScreen extends UiScreen {
     private void actions() {
         StudioCfg c = cfg();
         dev.nodevin.tweaks.gui.Pages.moduleToggle(ui, ModuleManager.get("antiafk"));
-        ui.note("Здесь создаются AFK-действия: что делать и как часто. Затем на вкладке «Макет» добавьте для них переключатели и ползунки.");
-        if (ui.button(ui.row(18), "+ Добавить действие", true)) {
+        ui.note(I18n.t("Здесь создаются AFK-действия: что делать и как часто. Затем на вкладке «Макет» добавьте для них переключатели и ползунки."));
+        if (ui.button(ui.row(18), I18n.t("+ Добавить действие"), true)) {
             AfkBlock nb = new AfkBlock();
-            nb.name = "Новое действие";
+            nb.name = I18n.t("Новое действие");
             nb.type = "SWING";
             nb.icon = "minecraft:feather";
             modal = Modals.blockEditor(nb, true, b -> {
@@ -225,7 +226,7 @@ public class StudioScreen extends UiScreen {
             ui.card(r, false);
             StudioRenderer.drawIcon(ui.g, r.x + 5, r.y + 4, b.icon, 16);
             ui.text(ui.fit(b.name, r.w - 80), r.x + 27, r.y + 4, ThemeManager.text());
-            ui.text(ui.fit(AntiAfkStudio.typeName(b.type) + " · " + (b.intervalMs / 1000) + " с", r.w - 80), r.x + 27, r.y + 14, ThemeManager.dim());
+            ui.text(ui.fit(AntiAfkStudio.typeName(b.type) + " · " + (b.intervalMs / 1000) + I18n.t(" с"), r.w - 80), r.x + 27, r.y + 14, ThemeManager.dim());
             R sw = new R(r.x2() - 34, r.y + 6, 30, 12);
             if (ui.tapped(sw)) {
                 b.enabled = !b.enabled;
@@ -233,16 +234,16 @@ public class StudioScreen extends UiScreen {
             }
             ui.drawSwitch(sw, ui.anim(("blk" + b.id).hashCode(), b.enabled ? 1 : 0));
             R[] bt = new R(r.x + 4, r.y + 24, r.w - 8, 15).cols(4, 3);
-            if (ui.button(bt[0], "Вверх", false) && i > 0) up = i;
-            if (ui.button(bt[1], "Вниз", false) && i < c.blocks.size() - 1) down = i;
+            if (ui.button(bt[0], I18n.t("Вверх"), false) && i > 0) up = i;
+            if (ui.button(bt[1], I18n.t("Вниз"), false) && i < c.blocks.size() - 1) down = i;
             final int idx = i;
-            if (ui.button(bt[2], "Изменить", true)) {
+            if (ui.button(bt[2], I18n.t("Изменить"), true)) {
                 modal = Modals.blockEditor(b, false, nb -> {
                     nb.enabled = b.enabled;
                     c.blocks.set(idx, nb);
                 });
             }
-            if (ui.button(bt[3], "Удалить", false)) remove = i;
+            if (ui.button(bt[3], I18n.t("Удалить"), false)) remove = i;
         }
         if (up > 0) {
             AfkBlock t = c.blocks.remove(up);
@@ -257,7 +258,7 @@ public class StudioScreen extends UiScreen {
             c.blocks.remove(remove);
             ConfigManager.markDirty();
         }
-        if (c.blocks.isEmpty()) ui.note("Действий нет — добавьте первое.");
+        if (c.blocks.isEmpty()) ui.note(I18n.t("Действий нет — добавьте первое."));
     }
 
     // ------------------------------------------------------------------ ОКНО
@@ -266,18 +267,18 @@ public class StudioScreen extends UiScreen {
 
     private void windowTab() {
         StudioCfg c = cfg();
-        ui.title("Заголовок");
-        c.title = ui.textField(ui.row(18), c.title, "Заголовок окна", 24);
-        c.showTitle = ui.toggle("Показывать заголовок", c.showTitle);
-        ui.title("Стиль");
+        ui.title(I18n.t("Заголовок"));
+        c.title = ui.textField(ui.row(18), c.title, I18n.t("Заголовок окна"), 24);
+        c.showTitle = ui.toggle(I18n.t("Показывать заголовок"), c.showTitle);
+        ui.title(I18n.t("Стиль"));
         String[] st = {"GLASS", "DARK", "MC"};
         int idx = java.util.Arrays.asList(st).indexOf(c.style);
-        c.style = st[ui.segmented(new String[]{"Матовое стекло", "Тёмное", "Minecraft"}, Math.max(0, idx))];
-        c.width = ui.sliderInt("Ширина", c.width, 80, 400, 2, " px");
-        c.height = ui.sliderInt("Высота", c.height, 40, 300, 2, " px");
-        c.radius = ui.sliderInt("Скругление", c.radius, 0, 10, 1, " px");
-        c.bgAlpha = ui.sliderInt("Прозрачность фона", c.bgAlpha, 0, 255, 5, "");
-        ui.text("Цвет фона", ui.lx, ui.ly, ThemeManager.dim());
+        c.style = st[ui.segmented(new String[]{I18n.t("Матовое стекло"), I18n.t("Тёмное"), "Minecraft"}, Math.max(0, idx))];
+        c.width = ui.sliderInt(I18n.t("Ширина"), c.width, 80, 400, 2, " px");
+        c.height = ui.sliderInt(I18n.t("Высота"), c.height, 40, 300, 2, " px");
+        c.radius = ui.sliderInt(I18n.t("Скругление"), c.radius, 0, 10, 1, " px");
+        c.bgAlpha = ui.sliderInt(I18n.t("Прозрачность фона"), c.bgAlpha, 0, 255, 5, "");
+        ui.text(I18n.t("Цвет фона"), ui.lx, ui.ly, ThemeManager.dim());
         ui.space(11);
         ui.flowBegin();
         for (int col : BG) {
@@ -287,7 +288,7 @@ public class StudioScreen extends UiScreen {
             ui.rrect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2, 3, 0xFF000000 | col);
         }
         ui.flowEnd();
-        ui.text("Цвет акцента", ui.lx, ui.ly, ThemeManager.dim());
+        ui.text(I18n.t("Цвет акцента"), ui.lx, ui.ly, ThemeManager.dim());
         ui.space(11);
         ui.flowBegin();
         for (int col : ThemeManager.ACCENTS) {
@@ -297,6 +298,6 @@ public class StudioScreen extends UiScreen {
             ui.rrect(sw.x + 1, sw.y + 1, sw.w - 2, sw.h - 2, 3, 0xFF000000 | col);
         }
         ui.flowEnd();
-        ui.note("Элементы, вышедшие за новые границы окна, можно вернуть на вкладке «Макет».");
+        ui.note(I18n.t("Элементы, вышедшие за новые границы окна, можно вернуть на вкладке «Макет»."));
     }
 }

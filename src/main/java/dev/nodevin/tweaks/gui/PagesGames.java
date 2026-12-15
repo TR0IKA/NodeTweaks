@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.games.Game;
 import dev.nodevin.tweaks.games.Games;
@@ -17,7 +18,7 @@ final class PagesGames {
         List<Game> all = Games.ALL;
         if (s.gameIdx < 0 || s.gameIdx >= all.size()) s.gameIdx = 0;
 
-        ui.title("Игры");
+        ui.title(I18n.t("Игры"));
         String[] names = new String[all.size()];
         for (int i = 0; i < names.length; i++) names[i] = all.get(i).name;
         int sel = ui.segmented(names, s.gameIdx);
@@ -37,35 +38,35 @@ final class PagesGames {
         if (tap != null) gm.click(tap[0] - area.x, tap[1] - area.y, area.w, area.h);
 
         ui.space(4);
-        ui.title("Статистика");
+        ui.title(I18n.t("Статистика"));
         List<String> lines = new ArrayList<>(gm.statLines());
         for (String l : lines) ui.label(l, ThemeManager.text());
         if (gm.id.equals("minesweeper")) {
             ui.space(4);
-            ui.title("Настройки сапёра");
+            ui.title(I18n.t("Настройки сапёра"));
             int hm = ConfigManager.get().flagHoldMs;
-            int nh = ui.sliderInt("Удержание для флажка", hm, 150, 1500, 50, " мс");
+            int nh = ui.sliderInt(I18n.t("Удержание для флажка"), hm, 150, 1500, 50, I18n.t(" мс"));
             if (nh != hm) {
                 ConfigManager.get().flagHoldMs = nh;
                 ConfigManager.markDirty();
             }
-            ui.note("Флажок: удержите клетку это время или включите режим «Флаг».");
+            ui.note(I18n.t("Флажок: удержите клетку это время или включите режим «Флаг»."));
         }
-        ui.note("Статистика и прогресс игр сохраняются в отдельный файл и не пропадают при перезаходе, смене профиля и обновлении мода.");
+        ui.note(I18n.t("Статистика и прогресс игр сохраняются в отдельный файл и не пропадают при перезаходе, смене профиля и обновлении мода."));
 
         ui.space(4);
         R[] b = ui.row(18).cols(2, 4);
-        if (ui.button(b[0], "Добавить в Студию", true)) {
+        if (ui.button(b[0], I18n.t("Добавить в Студию"), true)) {
             Games.addToStudio(gm);
-            s.flash("«" + gm.name + "» добавлена в окно Студии. Окно открывается клавишей (по умолчанию Y).");
+            s.flash("«" + gm.name + I18n.t("» добавлена в окно Студии. Окно открывается клавишей (по умолчанию Y)."));
         }
         String key = "game:" + gm.id;
         boolean confirm = key.equals(s.confirmDelete);
-        if (ui.button(b[1], confirm ? "Точно сбросить?" : "Сбросить статистику", false)) {
+        if (ui.button(b[1], confirm ? I18n.t("Точно сбросить?") : I18n.t("Сбросить статистику"), false)) {
             if (confirm) {
                 gm.resetStats();
                 s.confirmDelete = null;
-                s.flash("Статистика «" + gm.name + "» сброшена");
+                s.flash(I18n.t("Статистика «") + gm.name + I18n.t("» сброшена"));
             } else s.confirmDelete = key;
         }
     }
