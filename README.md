@@ -4,9 +4,15 @@
 
 A client-side Fabric mod for Minecraft Java 1.21.11 that automates routine actions: fighting, eating, chatting, farming and staying active while AFK. It has its own interface with three themes, profiles, rebindable hotkeys and a built-in editor for making your own toggle panel.
 
-Version 3.1.1. Authors: Troika, Claude Sonnet 5.5.
+Version 3.2.0. Authors: Troika, Claude Sonnet 5.5.
 
 ## What's new
+
+### 3.2.0
+
+- **Rebuilt menu:** every module has a card with a switch at the top, settings are grouped with plain explanations underneath, and long tab rows wrap on narrow screens.
+- **Quick action keys:** ender pearl, wind charge, firework, splash potion and spear lunge. Each action has its own key (PvP → Quick actions, or Settings → Keys). The mod takes the item from the hotbar, uses it and returns your slot.
+- **Readability fixes:** HUD text has a backing plate and the HUD blocks no longer overlap each other. Dark text no longer gets a shadow. Studio windows switch to dark text on light backgrounds. Frosted glass can no longer be made too transparent to read. Long labels, titles and words are trimmed or wrapped instead of running off the edge.
 
 ### 3.1.1
 

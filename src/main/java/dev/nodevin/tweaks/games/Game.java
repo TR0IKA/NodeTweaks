@@ -178,13 +178,13 @@ public abstract class Game {
     }
 
     protected static void text(DrawContext g, TextRenderer tr, String s, int x, int y, int color) {
-        g.drawText(tr, s, x, y, color, true);
+        dev.nodevin.tweaks.util.TextFx.draw(g, tr, s, x, y, color);
     }
 
     /** Текст по центру горизонтали области шириной w. */
     protected static void textC(DrawContext g, TextRenderer tr, String s, int x, int y, int w, int color) {
         String t = tr.trimToWidth(s, Math.max(1, w));
-        g.drawText(tr, t, x + (w - tr.getWidth(t)) / 2, y, color, true);
+        dev.nodevin.tweaks.util.TextFx.draw(g, tr, t, x + (w - tr.getWidth(t)) / 2, y, color);
     }
 
     protected static void button(DrawContext g, TextRenderer tr, String label, int x, int y, int w, int h,

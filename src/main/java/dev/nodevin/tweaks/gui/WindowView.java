@@ -61,6 +61,29 @@ public final class WindowView {
         return r;
     }
 
+    private static boolean light;
+
+    private static void prep(StudioCfg c) {
+        int lum = dev.nodevin.tweaks.util.TextFx.lum(c.bgColor & 0xFFFFFF);
+        light = !"MC".equals(c.style) && lum > 150 && (!"GLASS".equals(c.style) || (c.bgAlpha & 255) >= 0x80);
+    }
+
+    private static int fg() {
+        return light ? 0xFF15151A : 0xFFE6E6EC;
+    }
+
+    private static int fgHi() {
+        return light ? 0xFF000000 : 0xFFFFFFFF;
+    }
+
+    private static int muted() {
+        return light ? 0xFF55555C : 0xFF8A8A92;
+    }
+
+    private static void put(DrawContext g, TextRenderer tr, String s, int x, int y, int color) {
+        dev.nodevin.tweaks.util.TextFx.draw(g, tr, s, x, y, color);
+    }
+
     private static int accentOf(StudioCfg c, Widget w) {
         return 0xFF000000 | ((w.color >= 0 ? w.color : c.accent) & 0xFFFFFF);
     }
@@ -86,7 +109,7 @@ public final class WindowView {
 
     public static void drawFrame(DrawContext g, StudioCfg c, int x, int y) {
         int w = c.width, h = c.height, r = c.radius;
-        int base = ((c.bgAlpha & 255) << 24) | (c.bgColor & 0xFFFFFF);
+        int base = (Math.max(0x50, c.bgAlpha & 255) << 24) | (c.bgColor & 0xFFFFFF); // совсем прозрачное окно нечитаемо
         int ac = 0xFF000000 | (c.accent & 0xFFFFFF);
         switch (c.style) {
             case "DARK" -> {
@@ -112,9 +135,14 @@ public final class WindowView {
 
     public static void draw(DrawContext g, TextRenderer tr, StudioCfg c, int ox, int oy, int mx, int my,
                             String selectedId, boolean editing) {
+        prep(c);
         drawFrame(g, c, ox, oy);
         if (c.showTitle) {
-            g.drawText(tr, tr.trimToWidth(c.title, c.width - 12), ox + 7, oy + 5, 0xFF000000 | (c.accent & 0xFFFFFF), true);
+            int tc = 0xFF000000 | (c.accent & 0xFFFFFF);
+            // акцент, слишком близкий к фону по яркости, заменяем на обычный цвет текста
+            int bgl = dev.nodevin.tweaks.util.TextFx.lum(c.bgColor & 0xFFFFFF);
+            if (Math.abs(dev.nodevin.tweaks.util.TextFx.lum(tc) - bgl) < 70 || (light != dev.nodevin.tweaks.util.TextFx.lum(tc) < 110)) tc = fgHi();
+            put(g, tr, tr.trimToWidth(c.title, c.width - 12), ox + 7, oy + 5, tc);
         }
         for (Widget w : c.widgets) {
             boolean hover = mx >= ox + w.x && my >= oy + w.y && mx < ox + w.x + w.w && my < oy + w.y + w.h;
@@ -142,7 +170,7 @@ public final class WindowView {
                     tx = x + 20;
                 }
                 String label = tr.trimToWidth(w.label.isEmpty() ? StudioActions.targetName(w.target) : w.label, w.w - sw - (tx - x) - 6);
-                g.drawText(tr, label, tx, y + (w.h - 8) / 2, broken ? 0xFF8A8A92 : hover ? 0xFFFFFFFF : 0xFFE6E6EC, true);
+                put(g, tr, label, tx, y + (w.h - 8) / 2, broken ? muted() : hover ? fgHi() : fg());
                 int bx = x + w.w - sw, by = y + (w.h - sh) / 2;
                 rr(g, bx, by, sw, sh, 6, on ? ac : 0x55808090);
                 ring(g, bx, by, sw, sh, on ? 0x33FFFFFF : 0x22FFFFFF);
@@ -150,9 +178,9 @@ public final class WindowView {
                 rr(g, kx, by + 2, 8, 8, 4, 0xFFFFFFFF);
             }
             case "BUTTON" -> {
-                int fill = hover ? mix(0x40FFFFFF, (0x90 << 24) | (ac & 0xFFFFFF), 0.7f) : 0x30FFFFFF;
+                int fill = hover ? mix(light ? 0x40000000 : 0x40FFFFFF, (0x90 << 24) | (ac & 0xFFFFFF), 0.7f) : (light ? 0x22000000 : 0x30FFFFFF);
                 rr(g, x, y, w.w, w.h, Math.min(5, w.h / 2), fill);
-                ring(g, x, y, w.w, w.h, hover ? ac : 0x44FFFFFF);
+                ring(g, x, y, w.w, w.h, hover ? ac : (light ? 0x66000000 : 0x44FFFFFF));
                 g.fill(x + 3, y + 1, x + w.w - 3, y + 2, 0x50FFFFFF);
                 String label = w.label.isEmpty() ? StudioActions.targetName(w.target) : w.label;
                 int iw = w.icon.isEmpty() ? 0 : 18;
@@ -160,15 +188,15 @@ public final class WindowView {
                 int tw = tr.getWidth(t);
                 int tx = x + (w.w - tw - iw) / 2;
                 if (iw > 0) StudioRenderer.drawIcon(g, tx, y + (w.h - 16) / 2, w.icon, 16);
-                g.drawText(tr, t, tx + iw, y + (w.h - 8) / 2, broken ? 0xFF8A8A92 : 0xFFFFFFFF, true);
+                put(g, tr, t, tx + iw, y + (w.h - 8) / 2, broken ? muted() : fgHi());
             }
             case "SLIDER" -> {
                 var e = dev.nodevin.tweaks.util.SettingsRegistry.find(w.target);
                 String label = w.label.isEmpty() ? (e == null ? "Ползунок" : e.label) : w.label;
                 String val = e == null ? "?" : StudioActions.valueText(w);
                 int vw = tr.getWidth(val);
-                g.drawText(tr, tr.trimToWidth(label, w.w - vw - 6), x, y + 1, 0xFFE6E6EC, true);
-                g.drawText(tr, val, x + w.w - vw, y + 1, 0xFFFFFFFF, true);
+                put(g, tr, tr.trimToWidth(label, w.w - vw - 6), x, y + 1, fg());
+                put(g, tr, val, x + w.w - vw, y + 1, fgHi());
                 int ty = y + Math.min(w.h - 6, 14);
                 rr(g, x, ty, w.w, 4, 2, 0x55808090);
                 float t = 0;
@@ -179,23 +207,23 @@ public final class WindowView {
                 rr(g, kx, ty - 2, 8, 8, 4, 0xFFFFFFFF);
             }
             case "TEXT" -> {
-                int col = w.color >= 0 ? (0xFF000000 | w.color) : 0xFFFFFFFF;
+                int col = w.color >= 0 ? (0xFF000000 | w.color) : fgHi();
                 String t = tr.trimToWidth(w.label, w.w);
                 int tx = x;
                 if ("CENTER".equals(w.align)) tx = x + (w.w - tr.getWidth(t)) / 2;
                 else if ("RIGHT".equals(w.align)) tx = x + w.w - tr.getWidth(t);
-                g.drawText(tr, t, tx, y + Math.max(0, (w.h - 8) / 2), col, true);
+                put(g, tr, t, tx, y + Math.max(0, (w.h - 8) / 2), col);
             }
             case "IMAGE" -> {
                 StudioRenderer.drawImage(g, x, y, w.w, w.h, w.icon, w.pixel);
             }
             case "GAME" -> {
                 var gm = dev.nodevin.tweaks.games.Games.byTarget(w.target);
-                if (gm == null) g.drawText(tr, "Игра не выбрана", x + 2, y + 2, 0xFF8A8A92, true);
+                if (gm == null) put(g, tr, "Игра не выбрана", x + 2, y + 2, muted());
                 else gm.render(g, tr, x, y, w.w, w.h, mx, my);
             }
             case "LINE" -> {
-                int col = w.color >= 0 ? (0xFF000000 | w.color) : 0x55FFFFFF;
+                int col = w.color >= 0 ? (0xFF000000 | w.color) : (light ? 0x66000000 : 0x55FFFFFF);
                 g.fill(x, y + w.h / 2, x + w.w, y + w.h / 2 + 1, col);
             }
             default -> {

@@ -32,9 +32,18 @@ public final class Pages {
 
     // ------------------------------------------------------------------ shared pieces
 
+    /** Карточка модуля: значок, название, описание и переключатель. Нажатие в любом месте включает или выключает. */
     static void moduleToggle(Ui ui, Module m) {
-        boolean on = ui.toggle("Включить: " + m.name, m.isEnabled());
-        if (on != m.isEnabled()) m.setEnabled(on);
+        R r = ui.row(30);
+        R sw = new R(r.x2() - 34, r.y + 9, 28, 12);
+        if (ui.tapped(r)) m.toggle();
+        ui.card(r, ui.hovered(r));
+        ui.item(m.icon, r.x + 6, r.y + 7);
+        ui.dot(r.x + 26, r.y + 5, m.isEnabled());
+        ui.text(ui.fit(m.name, r.w - 78), r.x + 35, r.y + 4, ThemeManager.text());
+        ui.text(ui.fit(m.description, r.w - 68), r.x + 26, r.y + 17, ThemeManager.dim());
+        ui.drawSwitch(sw, ui.anim(("hdr" + m.id).hashCode(), m.isEnabled() ? 1 : 0));
+        ui.space(3);
     }
 
     public static void entityCard(Ui ui, R c, String typeId, boolean selected, boolean hover, boolean removable) {
@@ -145,6 +154,7 @@ public final class Pages {
         Module m = ModuleManager.get("autoattack");
         AttackCfg c = cfg().attack;
         moduleToggle(ui, m);
+        ui.hint("Сам бьёт подходящие цели рядом с вами. Кого бить, настраивается во вкладках «Цели» и «Списки».");
         s.attackTab = ui.segmented(new String[]{"Общие", "Цели", "Списки", "Камера"}, s.attackTab);
         ui.space(4);
         switch (s.attackTab) {
@@ -152,21 +162,25 @@ public final class Pages {
                 ui.title("Темп и дальность");
                 c.intervalMs = ui.sliderInt("Время между ударами", c.intervalMs, 50, 2000, 25, " мс");
                 c.radius = ui.slider("Радиус обнаружения", c.radius, 1f, 6f, 0.1f, " бл.");
-                c.respectCooldown = ui.toggle("Учитывать перезарядку оружия", c.respectCooldown);
+                ui.hint("Считается от глаз до хитбокса цели. Дальше удара сервера (обычно 3 блока) удар не засчитается.");
+                c.respectCooldown = ui.toggle("Ждать перезарядку оружия", c.respectCooldown);
+                ui.hint("Бьёт, только когда заполнилась шкала удара: так урон полный.");
+                ui.title("Условия удара");
                 c.requireSight = ui.toggle("Не бить сквозь стены", c.requireSight);
-                c.crit = ui.toggle("Критические удары (прыжок + удар на спуске)", c.crit);
+                c.crit = ui.toggle("Критические удары", c.crit);
+                ui.hint("Прыгает и бьёт на спуске.");
+                c.onlyCrosshair = ui.toggle("Бить только цель под прицелом", c.onlyCrosshair);
+                c.pauseBelowHearts = ui.sliderInt("Пауза при здоровье ≤ (0 = выкл)", c.pauseBelowHearts, 0, 10, 1, " сердец");
+                ui.title("Оружие");
                 c.weaponOnly = ui.toggle("Бить только с оружием в руке", c.weaponOnly);
                 c.autoSwitch = ui.toggle("Брать лучшее оружие из хотбара", c.autoSwitch);
-                c.pauseBelowHearts = ui.sliderInt("Пауза при здоровье ≤ (0 = выкл)", c.pauseBelowHearts, 0, 10, 1, " сердец");
-                ui.text("Приоритет цели", ui.lx, ui.ly, ThemeManager.dim());
+                ui.title("Выбор цели");
+                ui.text("Приоритет", ui.lx, ui.ly, ThemeManager.dim());
                 ui.space(11);
                 c.priority = ui.segmented(new String[]{"Ближайшая", "Меньше здоровья"}, "LOWEST_HEALTH".equals(c.priority) ? 1 : 0) == 1 ? "LOWEST_HEALTH" : "NEAREST";
-                c.onlyCrosshair = ui.toggle("Бить только цель под прицелом", c.onlyCrosshair);
-                c.aim = ui.toggle("Наводиться на цель", c.aim);
-                if (c.aim) c.aimSpeed = ui.slider("Скорость наведения", c.aimSpeed, 1f, 60f, 1f, " °/тик", "%.0f");
-                ui.note("Дальность считается от глаз до хитбокса цели и не больше дальности удара сервера (обычно 3 блока) — дальше сервер удар не засчитает.");
-                ui.note("Удар происходит, только когда прошёл заданный интервал И оружие перезарядилось — быстрее допустимого темпа мод не бьёт.");
-                ui.note("Автоеда и автовосстановление имеют приоритет: пока идёт употребление предмета, атака ждёт.");
+                c.aim = ui.toggle("Плавно наводиться на цель", c.aim);
+                if (c.aim) c.aimSpeed = ui.slider("Предельная скорость наведения", c.aimSpeed, 1f, 60f, 1f, " °/тик", "%.0f");
+                ui.note("Автоеда и автолечение важнее: пока идёт употребление предмета, атака ждёт.");
             }
             case 1 -> targets(ui, s, c);
             case 2 -> lists(ui, s, c);
@@ -260,12 +274,13 @@ public final class Pages {
 
     private static void camera(Ui ui, RotationCfg r) {
         ui.title("Поворот камеры при ударе");
-        r.enabled = ui.toggle("Включить поворот камеры", r.enabled);
+        r.enabled = ui.toggle("Поворачивать камеру при ударе", r.enabled);
+        ui.hint("После удара камера плавно уходит в сторону на заданный угол и возвращается.");
         if (!r.enabled) {
             ui.note("Выключено: камера при ударах не двигается.");
             return;
         }
-        r.onManual = ui.toggle("Также при ручных ударах", r.onManual);
+        r.onManual = ui.toggle("Также при моих ударах", r.onManual);
         int mode = ui.segmented(new String[]{"Заданное направление", "Случайное направление"},
                 "RANDOM".equals(r.mode) ? 1 : 0);
         r.mode = mode == 1 ? "RANDOM" : "FIXED";
@@ -391,43 +406,55 @@ public final class Pages {
             ui.note("Нажмите «Назначить», затем клавишу или боковую/среднюю кнопку мыши.");
         }
         ui.space(2);
-        List<String> ids = new ArrayList<>(List.of("menu", "panic", "afkwindow"));
-        for (Module m : ModuleManager.all()) ids.add(m.id);
-        for (String id : ids) {
-            int code = cfg().binds.getOrDefault(id, -1);
-            R r = ui.row(24);
-            ui.card(r, false);
-            ui.text(ui.fit(KeybindManager.moduleTitle(id), r.w - 150), r.x + 6, r.y + 4, ThemeManager.text());
-            boolean listening = id.equals(s.listening);
-            ui.text(listening ? "…" : ui.fit(KeybindManager.keyName(code), r.w - 150), r.x + 6, r.y + 14,
-                    code < 0 ? ThemeManager.dim() : ThemeManager.accent());
-            R clr = new R(r.x2() - 20, r.y + 4, 16, 16);
-            R set = new R(clr.x - 80, r.y + 4, 76, 16);
-            if (ui.tapped(clr)) {
-                cfg().binds.put(id, -1);
-                ConfigManager.markDirty();
-                s.keyInfo = null;
-            }
-            if (ui.tapped(set)) {
-                s.listening = listening ? null : id;
-                s.keyInfo = null;
-            }
-            ui.buttonBox(set, ui.hovered(set), listening);
-            ui.textC(listening ? "Отмена" : "Назначить", set, listening ? ThemeManager.onAccent() : ThemeManager.text());
-            ui.buttonBox(clr, ui.hovered(clr), false);
-            ui.textC("×", clr, 0xFFFF6B6B);
-            String conf = KeybindManager.conflict(id, code);
-            if (conf != null) {
-                R w = ui.row(10);
-                ui.text("! Совпадает: " + conf, w.x + 4, w.y, 0xFFFFB86B);
-            }
-        }
+        for (String id : List.of("menu", "panic", "afkwindow")) bindRow(ui, s, id);
+        ui.space(4);
+        ui.title("Быстрые действия");
+        for (var act : dev.nodevin.tweaks.modules.ActionBinds.ALL) bindRow(ui, s, act.id());
+        ui.space(4);
+        ui.title("Включение модулей");
+        for (Module m : ModuleManager.all()) bindRow(ui, s, m.id);
         ui.space(4);
         if (ui.button(ui.row(16), "Сбросить клавиши по умолчанию", false)) {
             Settings.defaultBinds(cfg().binds);
+            for (var act : dev.nodevin.tweaks.modules.ActionBinds.ALL) cfg().binds.put(act.id(), -1);
             ConfigManager.markDirty();
         }
         ui.note("Левая и правая кнопки мыши не назначаются — клик отменяет ожидание.");
+    }
+
+    /** Строка «действие — клавиша — назначить». Используется на странице клавиш и во вкладке быстрых действий. */
+    static void bindRow(Ui ui, MainScreen s, String id) {
+        int code = cfg().binds.getOrDefault(id, -1);
+        boolean narrow = ui.lw < 250;
+        R r = ui.row(narrow ? 40 : 26);
+        ui.card(r, false);
+        int by = narrow ? r.y + 21 : r.y + 5;
+        R clr = new R(r.x2() - 20, by, 16, 16);
+        R set = new R(clr.x - 80, by, 76, 16);
+        boolean listening = id.equals(s.listening);
+        // название — сверху (или слева, если места хватает), текущая клавиша — под ним
+        int nameW = narrow ? r.w - 12 : r.w - 114;
+        ui.text(ui.fit(KeybindManager.moduleTitle(id), nameW), r.x + 6, r.y + (narrow ? 4 : 4), ThemeManager.text());
+        ui.text(listening ? "нажмите клавишу…" : ui.fit(KeybindManager.keyName(code), narrow ? set.x - r.x - 10 : nameW),
+                r.x + 6, narrow ? r.y + 25 : r.y + 15, code < 0 ? ThemeManager.dim() : ThemeManager.accent());
+        if (ui.tapped(clr)) {
+            cfg().binds.put(id, -1);
+            ConfigManager.markDirty();
+            s.keyInfo = null;
+        }
+        if (ui.tapped(set)) {
+            s.listening = listening ? null : id;
+            s.keyInfo = null;
+        }
+        ui.buttonBox(set, ui.hovered(set), listening);
+        ui.textC(listening ? "Отмена" : "Назначить", set, listening ? ThemeManager.onAccent() : ThemeManager.text());
+        ui.buttonBox(clr, ui.hovered(clr), false);
+        ui.textC("×", clr, 0xFFFF6B6B);
+        String conf = KeybindManager.conflict(id, code);
+        if (conf != null) {
+            R w = ui.row(10);
+            ui.text(ui.fit("! Совпадает: " + conf, w.w - 8), w.x + 4, w.y, 0xFFFFB86B);
+        }
     }
 
     // ------------------------------------------------------------------ PROFILES
@@ -610,7 +637,7 @@ public final class Pages {
             ui.space(4);
             ui.title("Матовое стекло");
             int pct = Math.round(c.glassAlpha * 100f / 255f);
-            int np = ui.sliderInt("Непрозрачность стекла", pct, 0, 100, 5, " %");
+            int np = ui.sliderInt("Непрозрачность стекла", Math.max(40, pct), 40, 100, 5, " %");
             if (np != pct) {
                 c.glassAlpha = Math.round(np * 255f / 100f);
                 ConfigManager.markDirty();

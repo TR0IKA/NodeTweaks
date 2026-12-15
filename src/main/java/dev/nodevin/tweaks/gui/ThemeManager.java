@@ -49,7 +49,7 @@ public final class ThemeManager {
     /** Тонировка матового стекла: цвет и непрозрачность из настроек. */
     public static int glassTint() {
         var c = ConfigManager.get();
-        return ((c.glassAlpha & 255) << 24) | (c.glassColor & 0xFFFFFF);
+        return (Math.max(0x66, c.glassAlpha & 255) << 24) | (c.glassColor & 0xFFFFFF); // слишком прозрачное стекло делает текст нечитаемым
     }
 
     public static final int[] GLASS_COLORS = {0x1A2236, 0x000000, 0x2B2B30, 0x10281E, 0x2A1214, 0x2A1A40, 0x0F2A3A, 0xE8EEF8};

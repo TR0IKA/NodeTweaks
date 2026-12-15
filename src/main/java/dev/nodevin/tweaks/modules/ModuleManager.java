@@ -85,6 +85,7 @@ public final class ModuleManager {
             restored = false;
             restoreIn = 40; // даём миру загрузиться
         }
+        ActionBinds.tick(mc);
         if (!restored) {
             if (--restoreIn <= 0) {
                 restoreSaved();

@@ -51,7 +51,7 @@ public final class Modals {
                 }
                 R a = centered(sw, sh, 280, error == null ? 84 : 96);
                 ui.panel(a);
-                ui.text(title, a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit(title, a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R f = new R(a.x + 8, a.y + 24, a.w - 16, 18);
                 value = ui.textField(f, value, hint, maxLen);
                 int y = a.y + 48;
@@ -85,7 +85,7 @@ public final class Modals {
             public boolean draw(Ui ui, int sw, int sh) {
                 R a = centered(sw, sh, 400, 260);
                 ui.panel(a);
-                ui.text(title, a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit(title, a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R done = new R(a.x2() - 62, a.y + 5, 54, 16);
                 boolean close = ui.button(done, "Готово", true);
                 R sr = new R(a.x + 8, a.y + 26, a.w - 16 - (all != null ? 96 : 0), 16);
@@ -143,7 +143,7 @@ public final class Modals {
             public boolean draw(Ui ui, int sw, int sh) {
                 R a = centered(sw, sh, 380, 250);
                 ui.panel(a);
-                ui.text(title, a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit(title, a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 boolean close = ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), closeOnPick ? "Закрыть" : "Готово", !closeOnPick);
                 q = ui.textField(new R(a.x + 8, a.y + 26, a.w - 16, 16), q, "Поиск по названию…", 32);
                 R vp = new R(a.x + 8, a.y + 46, a.w - 16, a.h - 46 - 20);
@@ -221,7 +221,7 @@ public final class Modals {
                 ui.panel(a);
                 if (pickIcon) return drawPicker(ui, a);
 
-                ui.text(isNew ? "Новый блок Anti-AFK" : "Редактирование блока", a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit(isNew ? "Новый блок Anti-AFK" : "Редактирование блока", a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
                 ui.beginScroll(key, vp);
                 b.name = ui.textField(ui.row(18), b.name, "Название блока", 24);

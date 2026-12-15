@@ -416,9 +416,8 @@ public final class Ui {
     }
 
     public void text(String s, int x, int y, int color) {
-        int lum = (((color >> 16) & 255) * 299 + ((color >> 8) & 255) * 587 + (color & 255) * 114) / 1000;
         // у тёмного текста тень сливается с ним (чёрный на жёлтом) — рисуем без неё
-        g.drawText(tr, s, x, y, color, ThemeManager.shadow() && lum > 110);
+        g.drawText(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
     }
 
     public void textC(String s, R r, int color) {
@@ -494,7 +493,7 @@ public final class Ui {
 
     public void endScroll() {
         Scroll s = curScroll;
-        s.contentH = ly - scrollStartY;
+        s.contentH = ly - scrollStartY + 8; // небольшой запас снизу, чтобы последний элемент не прилипал к краю
         R vp = curVp;
         // перетаскивание фона для прокрутки (тач)
         if (inputEnabled && down && moved && activeId == 0 && vp.has(pressX, pressY)) {
@@ -518,30 +517,55 @@ public final class Ui {
 
     public void title(String s) {
         R r = row(14);
+        s = fit(s, r.w - 8);
         text(s, r.x, r.y + 3, ThemeManager.accent());
         fill(r.x + tw(s) + 5, r.y + 7, Math.max(0, r.w - tw(s) - 5), 1, ThemeManager.border());
     }
 
-    public void label(String s, int color) {
-        // перенос по словам
-        String[] words = s.split(" ");
+    /** Перенос по словам; слишком длинное слово режется по ширине, чтобы ничего не вылезало за край. */
+    public java.util.List<String> wrap(String s, int width) {
+        java.util.List<String> out = new java.util.ArrayList<>();
         StringBuilder line = new StringBuilder();
-        for (String w : words) {
-            String t = line.length() == 0 ? w : line + " " + w;
-            if (tw(t) > lw && line.length() > 0) {
-                R r = row(11);
-                text(line.toString(), r.x, r.y + 1, color);
-                line = new StringBuilder(w);
+        for (String word : s.split(" ")) {
+            while (tw(word) > width && width > 8) {
+                String head = tr.trimToWidth(word, width);
+                if (head.isEmpty()) break;
+                if (line.length() > 0) {
+                    out.add(line.toString());
+                    line = new StringBuilder();
+                }
+                out.add(head);
+                word = word.substring(head.length());
+            }
+            String t = line.length() == 0 ? word : line + " " + word;
+            if (tw(t) > width && line.length() > 0) {
+                out.add(line.toString());
+                line = new StringBuilder(word);
             } else line = new StringBuilder(t);
         }
-        if (line.length() > 0) {
+        if (line.length() > 0) out.add(line.toString());
+        return out;
+    }
+
+    public void label(String s, int color) {
+        for (String l : wrap(s, lw)) {
             R r = row(11);
-            text(line.toString(), r.x, r.y + 1, color);
+            text(l, r.x, r.y + 1, color);
         }
     }
 
     public void note(String s) {
         label(s, ThemeManager.dim());
+    }
+
+    /** Пояснение под настройкой: серым, плотно к ней и с небольшим отступом после. */
+    public void hint(String s) {
+        ly -= 2;
+        for (String l : wrap(s, lw)) {
+            R r = row(10);
+            text(l, r.x, r.y, ThemeManager.dim());
+        }
+        ly += 3;
     }
 
     public boolean button(String label) {
@@ -584,7 +608,7 @@ public final class Ui {
     public void drawSwitch(R t, float a) {
         if (ThemeManager.kind() == Kind.MINECRAFT) {
             bevel(t, a > 0.5f ? 0xFF5DB33A : 0xFF555555, true);
-            textC(a > 0.5f ? "ВКЛ" : "ВЫКЛ", t, 0xFFFFFFFF);
+            textC(a > 0.5f ? "ВКЛ" : "ВЫК", t, 0xFFFFFFFF);
             return;
         }
         rrect(t.x, t.y, t.w, t.h, 6, mix(ThemeManager.kind() == Kind.GLASS ? 0x55FFFFFF : 0xFF34343B, ThemeManager.accent(), a));
@@ -618,8 +642,8 @@ public final class Ui {
                 changed();
             }
         }
-        text(label, r.x, r.y + 1, mixText());
         String val = String.format(fmt, v) + (suffix == null ? "" : suffix);
+        text(fit(label, r.w - tw(val) - 8), r.x, r.y + 1, mixText());
         text(val, r.x2() - tw(val), r.y + 1, ThemeManager.text());
         float t = (v - min) / (max - min);
         int ac = ThemeManager.accent();
@@ -638,12 +662,16 @@ public final class Ui {
     }
 
     public int segmented(R r, String[] labels, int sel) {
+        return segRow(r, labels, 0, sel);
+    }
+
+    private int segRow(R r, String[] labels, int base, int sel) {
         int n = labels.length;
         R[] cols = r.cols(n, 2);
         for (int i = 0; i < n; i++) {
-            boolean on = i == sel;
+            boolean on = base + i == sel;
             if (tapped(cols[i]) && !on) {
-                sel = i;
+                sel = base + i;
                 changed();
                 on = true;
             }
@@ -655,8 +683,18 @@ public final class Ui {
         return sel;
     }
 
+    /** Переключатель вкладок: если подписи не помещаются в одну строку, переносится на несколько. */
     public int segmented(String[] labels, int sel) {
-        return segmented(row(18), labels, sel);
+        int n = labels.length, need = 0;
+        for (String l : labels) need = Math.max(need, tw(l) + 10);
+        int per = Math.max(1, Math.min(n, (lw + 2) / (need + 2)));
+        int rows = (n + per - 1) / per;
+        per = (n + rows - 1) / rows;
+        for (int i = 0; i < n; i += per) {
+            String[] part = java.util.Arrays.copyOfRange(labels, i, Math.min(n, i + per));
+            sel = segRow(row(18), part, i, sel);
+        }
+        return sel;
     }
 
     /** Поле ввода. enterHit становится true, если нажат Enter в этом поле. */

@@ -91,8 +91,14 @@ public class MainScreen extends Screen {
         tab = switch (moduleId) {
             case "autoshield", "shieldbreaker", "autorecovery" -> 1;
             case "automace" -> 2;
-            case "autototem", "sprintreset", "targethud" -> 3;
-            case "autoarmor", "safety" -> 2;
+            case "autototem", "sprintreset", "targethud" -> 4;
+            case "autoarmor" -> 2;
+            case "safety" -> 3;
+            case "autoturn" -> 1;
+            case "autosprint", "autowalk" -> 2;
+            case "automine" -> 1;
+            case "autoclick", "autofish" -> 2;
+            case "infohud", "armorhud" -> 1;
             case "antiidle" -> 1;
             default -> 0;
         };
@@ -130,13 +136,15 @@ public class MainScreen extends Screen {
         // шапка
         drawLogo(win.x + 6, win.y + 5, 18);
         ui.text("NodeTweaks", win.x + 28, win.y + 6, ThemeManager.text());
-        ui.text("v" + NodeTweaks.VERSION, win.x + 28 + ui.tw("NodeTweaks") + 5, win.y + 6, ThemeManager.dim());
+        boolean compact = win.w < 340;
+        // на узком экране панель навигации — одни значки, поэтому название раздела пишем в шапке
+        ui.text(compact ? ui.fit(page.title, win.w - 28 - ui.tw("NodeTweaks") - 40) : "v" + NodeTweaks.VERSION,
+                win.x + 28 + ui.tw("NodeTweaks") + 5, win.y + 6, ThemeManager.dim());
         R x = new R(win.x2() - 22, win.y + 5, 16, 16);
         if (ui.button(x, "×", false)) close();
         ui.fill(win.x + 4, win.y + 26, win.w - 8, 1, ThemeManager.border());
 
         // навигация
-        boolean compact = win.w < 340;
         int navW = compact ? 28 : 92;
         int top = win.y + 30;
         R navVp = new R(win.x + 4, top, navW + 7, win.y2() - top - 6);

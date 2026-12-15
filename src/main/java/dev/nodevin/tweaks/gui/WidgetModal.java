@@ -79,7 +79,7 @@ public final class WidgetModal {
 
             private boolean drawEdit(Ui ui, R a) {
                 StudioCfg c = ConfigManager.get().studio;
-                ui.text((isNew ? "Новый элемент: " : "Элемент: ") + typeTitle(w.type), a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit((isNew ? "Новый элемент: " : "Элемент: ") + typeTitle(w.type), a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 24 - 30);
                 ui.beginScroll(key, vp);
 
@@ -162,7 +162,7 @@ public final class WidgetModal {
             }
 
             private boolean drawTarget(Ui ui, R a) {
-                ui.text("Что делает «" + typeTitle(w.type) + "»", a.x + 8, a.y + 8, ThemeManager.accent());
+                ui.text(ui.fit("Что делает «" + typeTitle(w.type) + "»", a.w - 16), a.x + 8, a.y + 8, ThemeManager.accent());
                 if (ui.button(new R(a.x2() - 62, a.y + 5, 54, 16), "Назад", false)) mode = 0;
                 R vp = new R(a.x + 8, a.y + 24, a.w - 16, a.h - 32);
                 ui.beginScroll(key + "t", vp);
@@ -220,7 +220,7 @@ public final class WidgetModal {
                                 mode = 0;
                             }
                             card(ui, r, w.target.equals(t));
-                            ui.text(StudioActions.targetName(t), r.x + 6, r.y + 6, ThemeManager.text());
+                            ui.text(ui.fit(StudioActions.targetName(t), r.w - 12), r.x + 6, r.y + 6, ThemeManager.text());
                         }
                         ui.title("Выполнить AFK-действие один раз");
                         for (AfkBlock b : c.blocks) {

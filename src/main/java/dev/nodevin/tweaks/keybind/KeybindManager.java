@@ -42,6 +42,8 @@ public final class KeybindManager {
                     ModuleManager.stopAll();
                     dev.nodevin.tweaks.util.Notify.info("Аварийная остановка: все модули выключены");
                 }
+            } else if (mc.player != null && dev.nodevin.tweaks.modules.ActionBinds.has(e.getKey())) {
+                dev.nodevin.tweaks.modules.ActionBinds.run(e.getKey());
             } else if (mc.player != null) {
                 Module m = ModuleManager.get(e.getKey());
                 if (m != null) m.toggle();
@@ -68,6 +70,7 @@ public final class KeybindManager {
         if (MENU.equals(id)) return "Главное меню";
         if (PANIC.equals(id)) return "Аварийная остановка";
         if ("afkwindow".equals(id)) return "Открыть окно Anti-AFK";
+        if (dev.nodevin.tweaks.modules.ActionBinds.has(id)) return dev.nodevin.tweaks.modules.ActionBinds.title(id);
         Module m = ModuleManager.get(id);
         return m == null ? id : m.name;
     }
