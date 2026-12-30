@@ -36,6 +36,20 @@ jobs:
             git push || echo "push skipped"
           fi
 
+      # Одноразовый скрипт правок: применяется, коммитится и удаляется.
+      - name: Apply update script (если есть)
+        if: github.event_name != 'pull_request'
+        run: |
+          if [ -f apply_update.py ]; then
+            python3 apply_update.py
+            rm apply_update.py
+            git config user.name "github-actions"
+            git config user.email "actions@users.noreply.github.com"
+            git add -A
+            git commit -m "Apply update"
+            git push
+          fi
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -53,4 +67,17 @@ jobs:
           name: nodetweaks
           path: build/libs/nodetweaks-*.jar
           if-no-files-found: error
-          
+
+      # Релиз с версией из gradle.properties. Если такой уже есть, шаг пропускается.
+      - name: Release
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(grep '^mod_version' gradle.properties | cut -d= -f2 | tr -d ' \r')
+          if gh release view "v$V" >/dev/null 2>&1; then
+            echo "Релиз v$V уже есть"
+          else
+            gh release create "v$V" build/libs/nodetweaks-"$V".jar \
+              --title "NodeTweaks $V" --target "$(git rev-parse HEAD)" --generate-notes
+          fi
