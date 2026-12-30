@@ -79,7 +79,7 @@ public class MainScreen extends Screen {
             case "aimassist", "shieldbreaker", "automace", "sprintreset", "targethud", "autoshield", "autototem" -> Page.PVP;
             case "autoattack" -> Page.PVE;
             case "autofood", "autorecovery", "autoarmor", "safety" -> Page.SURVIVAL;
-            case "automine", "autoclick", "autofish", "autoplant", "autoharvest", "autoshear" -> Page.FARM;
+            case "automine", "autoclick", "autofish", "autoplant", "autoharvest", "autoshear", "autovault" -> Page.FARM;
             case "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud" -> Page.TWEAKS;
             case "autochat", "autoreply" -> Page.CHAT;
             case "antiafk", "antiidle" -> Page.ANTIAFK;
@@ -101,6 +101,7 @@ public class MainScreen extends Screen {
             case "autoclick", "autofish" -> 2;
             case "infohud", "armorhud" -> 1;
             case "antiidle" -> 1;
+            case "autovault" -> 3;
             default -> 0;
         };
     }

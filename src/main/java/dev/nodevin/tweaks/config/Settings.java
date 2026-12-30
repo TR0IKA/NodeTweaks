@@ -58,7 +58,7 @@ public class Settings {
         m.put("afkwindow", 89);   // Y — открыть окно Anti-AFK
         for (String id : new String[]{"automine", "autoclick", "autofish", "autototem", "autoarmor", "autoshield", "safety", "autoreply",
                 "aimassist", "shieldbreaker", "sprintreset", "targethud", "autoplant", "autoharvest", "autoshear",
-                "automace", "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud", "autowalk"})
+                "autovault", "automace", "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud", "autowalk"})
             m.put(id, -1);
         m.put("panic", 269);      // End — аварийная остановка
         m.put("menu", 344);       // Right Shift
@@ -229,6 +229,7 @@ public class Settings {
         public int breakerMode = 0;         // 0 — сразу, 1 — только когда вы бьёте
         public boolean aimPassive = false;
         public String plantItem = "";
+        public String vaultItem = "minecraft:heavy_core";
         public float maceMinFall = 1.5f;
         public boolean maceOnAttack = false;
         public int imageQuality = 2;        // 1..3
@@ -352,6 +353,7 @@ public class Settings {
         tweaks.maceMinFall = clamp(tweaks.maceMinFall, 1f, 10f);
         tweaks.imageQuality = clamp(tweaks.imageQuality, 1, 3);
         if (tweaks.plantItem == null) tweaks.plantItem = "";
+        if (tweaks.vaultItem == null) tweaks.vaultItem = "minecraft:heavy_core";
         tweaks.breakerMode = clamp(tweaks.breakerMode, 0, 1);
         tweaks.aimSpeed = clamp(tweaks.aimSpeed, 30, 900);
         tweaks.aimSmooth = clamp(tweaks.aimSmooth, 1, 15);

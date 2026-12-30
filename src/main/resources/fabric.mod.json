@@ -4,7 +4,7 @@
   "version": "${version}",
   "name": "NodeTweaks",
   "description": "Клиентский мод автоматизации: автоатака, авточат, автоеда и дополнительные модули с собственным интерфейсом.",
-  "authors": [ "Troika", "Claude Sonnet 5.5" ],
+  "authors": [ "Troika", "Claude Sonnet 5.5", "Claude Sonnet 5.6" ],
   "contact": { "homepage": "https://github.com/TR0IKA/NodeTweaks" },
   "license": "MIT",
   "icon": "assets/nodetweaks/icon.png",

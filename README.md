@@ -1,5 +1,7 @@
 # NodeTweaks
 
+**Version:** 3.4.0
+
 [English](README.md) | [Русский](README.ru.md)
 
 **NodeTweaks** is a client-side utility and automation mod for Minecraft Java Edition, built with Fabric. It brings together configurable gameplay modules, AFK tools, chat automation, farming helpers, interface customization, a visual editor, and mini-games.
@@ -47,7 +49,7 @@ Press **Right Shift** to open the main menu. You can also open the mod's setting
 | **PvP** | Aim Assist, Shield Breaker, Auto Mace, Auto Shield, Auto Totem, Sprint Reset, Target HUD |
 | **PvE** | Auto Attack with target categories, whitelist and blacklist, friends list, critical-hit options, weapon switching, smooth aiming, and camera turn on hit |
 | **Survival** | Auto Food, Auto Heal, Auto Armor, Guard |
-| **Farming** | Auto Plant, Auto Harvest, Auto Shear, Auto Mine, Auto Use, Auto Fish |
+| **Farming** | Auto Plant, Auto Harvest, Auto Shear, Auto Mine, Auto Use, Auto Fish, Auto Vault |
 | **Movement** | Auto Jump, Auto Look, Auto Sprint, Auto Walk |
 | **Tweaks** | Auto Tool, Auto Refill, Auto Respawn, Night Vision, Info HUD, Armor HUD |
 | **Chat** | Auto Chat, Auto Reply |
@@ -63,7 +65,8 @@ Press **Right Shift** to open the main menu. You can also open the mod's setting
 - **Auto Shield** raises the shield when a hit is likely, such as when an arrow or fireball is on a collision course or a skeleton is aiming at the player. It lowers the shield when the player attacks.
 - **Camera turn on hit** can be configured with a direction from 0° to 360°, a turn distance of up to 360°, and separate random spread values for direction and distance.
 - **Spear Lunge** selects a spear with the Lunge enchantment. It warns when hunger is too low for the enchantment to work and performs the jab in two steps for more reliable behavior on servers.
-- Enabled/disabled module states are not saved between launches. The mod therefore does not automatically start running enabled modules when the game is launched.
+- Enabled modules are remembered and restored after you join a world. This can be turned off in the settings.
+- **Auto Vault** inserts a trial key when the vault under your crosshair displays the item you chose. Ominous vaults use an ominous key. In vanilla the displayed item is cosmetic and does not change the reward or your odds; this only matters on servers that hand out the displayed item.
 
 ## Hotkeys
 
@@ -153,6 +156,12 @@ If a configuration file cannot be read, NodeTweaks renames it with a `.broken-<t
 ## Server Compatibility
 
 NodeTweaks is a client-side mod. Some features may depend on server behavior, and many servers restrict or prohibit automation. You are responsible for following the rules of the servers you play on.
+
+## Authors
+
+- Troika
+- Claude Sonnet 5.5
+- Claude Sonnet 5.6
 
 ## License
 

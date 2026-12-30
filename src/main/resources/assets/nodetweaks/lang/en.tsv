@@ -651,3 +651,10 @@ AFK-действие: 	AFK action:
 Закрыть окно	Close the window
 Язык / Language	Язык / Language
 Авто: язык игры. Русский для ru, uk, be, kk, иначе английский.	Auto: the game language. Russian for ru, uk, be and kk, English otherwise.
+Сейфы	Vaults
+Вставляет ключ, когда сейф показывает выбранный предмет	Inserts a key when the vault shows the chosen item
+Смотрите на сейф: когда он покажет выбранный предмет, мод вставит ключ. Ключ берётся из рук или хотбара.	Look at a vault: when it shows the chosen item, the mod inserts a key. The key is taken from your hands or hotbar.
+В обычной игре показанный предмет не влияет на награду. Шанс получить его не растёт, а ключ тратится.	In vanilla the shown item does not affect the reward. Your odds do not improve, and the key is used up.
+Какой предмет ждать	Item to wait for
+Выбрано:	Selected:
+Зачарованные книги не различаются по зачарованию.	Enchanted books are not told apart by enchantment.

@@ -7,6 +7,8 @@ import dev.nodevin.tweaks.gui.components.Ui;
 import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.modules.ActionBinds;
 import dev.nodevin.tweaks.modules.AutoPlant;
+import net.minecraft.item.Item;
+import dev.nodevin.tweaks.modules.AutoVault;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import dev.nodevin.tweaks.util.ItemCatalog;
 import net.minecraft.item.ItemStack;
@@ -290,7 +292,7 @@ public final class Pages2 {
     // ------------------------------------------------------------------ ФАРМ
 
     static void farm(Ui ui, MainScreen s) {
-        s.tab = ui.segmented(new String[]{I18n.t("Посадка и сбор"), I18n.t("Добыча"), I18n.t("Рыбалка и клики")}, s.tab);
+        s.tab = ui.segmented(new String[]{I18n.t("Посадка и сбор"), I18n.t("Добыча"), I18n.t("Рыбалка и клики"), I18n.t("Сейфы")}, s.tab);
         ui.space(4);
         if (s.tab == 0) {
             TweakCfg t = cfg().tweaks;
@@ -326,7 +328,7 @@ public final class Pages2 {
             module(ui, "automine");
             ui.hint(I18n.t("Держит кнопку «ломать». Когда начинается еда или лечение, отпускает кнопки и потом продолжает."));
             mn.walkForward = ui.toggle(I18n.t("Идти вперёд"), mn.walkForward);
-        } else {
+        } else if (s.tab == 2) {
             ClickCfg ck = cfg().click;
             module(ui, "autoclick");
             ui.hint(I18n.t("Нажимает правую кнопку мыши: фермы, раздатчики, кнопки. Во время еды клики ждут."));
@@ -338,7 +340,35 @@ public final class Pages2 {
             ui.hint(I18n.t("Подсекает рыбу и забрасывает удочку снова. Удочка должна быть в основной руке."));
             fs.castDelayMs = ui.sliderInt(I18n.t("Пауза перед забросом"), fs.castDelayMs, 200, 5000, 100, I18n.t(" мс"));
             ui.note(I18n.t("Клёв определяется по резкому движению поплавка вниз. На серверах с изменённой водой может срабатывать неточно."));
+        } else {
+            vault(ui);
         }
+    }
+
+    private static void vault(Ui ui) {
+        TweakCfg t = cfg().tweaks;
+        module(ui, "autovault");
+        ui.hint(I18n.t("Смотрите на сейф: когда он покажет выбранный предмет, мод вставит ключ. Ключ берётся из рук или хотбара."));
+        ui.note(I18n.t("В обычной игре показанный предмет не влияет на награду. Шанс получить его не растёт, а ключ тратится."));
+        ui.title(I18n.t("Какой предмет ждать"));
+        ui.flowBegin();
+        for (String id : AutoVault.ITEMS) {
+            Item item = ItemCatalog.byId(id);
+            if (item == null) continue;
+            R c = ui.flow(22, 22);
+            boolean on = id.equals(t.vaultItem);
+            if (ui.tapped(c) && !on) {
+                t.vaultItem = id;
+                ConfigManager.markDirty();
+                on = true;
+            }
+            ui.buttonBox(c, ui.hovered(c), on);
+            ui.item(item.getDefaultStack(), c.x + 3, c.y + 3);
+        }
+        ui.flowEnd();
+        Item chosen = ItemCatalog.byId(t.vaultItem);
+        if (chosen != null) ui.hint(I18n.t("Выбрано:") + " " + chosen.getName().getString());
+        ui.hint(I18n.t("Зачарованные книги не различаются по зачарованию."));
     }
 
     // ------------------------------------------------------------------ ANTI-AFK

@@ -43,6 +43,7 @@ public final class ModuleManager {
         MODULES.add(new AutoPlant());
         MODULES.add(new AutoHarvest());
         MODULES.add(new AutoShear());
+        MODULES.add(new AutoVault());
         MODULES.add(new AutoTool());
         MODULES.add(new AutoRefill());
         MODULES.add(new AutoRespawn());
