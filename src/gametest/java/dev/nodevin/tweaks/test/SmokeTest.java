@@ -29,11 +29,7 @@ public class SmokeTest implements FabricClientGameTest {
 
             context.setScreen(() -> new MainScreen(null));
             context.waitTicks(5);
-            Object[] pages = context.computeOnClient(mc -> {
-                Field f = MainScreen.class.getDeclaredField("page");
-                f.setAccessible(true);
-                return f.getType().getEnumConstants();
-            });
+            Object[] pages = pages();
             for (Object page : pages) {
                 for (int tab = 0; tab < 5; tab++) {
                     int t = tab;
@@ -61,9 +57,25 @@ public class SmokeTest implements FabricClientGameTest {
         }
     }
 
-    private static void set(Object target, String name, Object value) throws ReflectiveOperationException {
-        Field f = MainScreen.class.getDeclaredField(name);
-        f.setAccessible(true);
-        f.set(target, value);
+    private static Field field(String name) {
+        try {
+            Field f = MainScreen.class.getDeclaredField(name);
+            f.setAccessible(true);
+            return f;
+        } catch (ReflectiveOperationException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static Object[] pages() {
+        return field("page").getType().getEnumConstants();
+    }
+
+    private static void set(Object target, String name, Object value) {
+        try {
+            field(name).set(target, value);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError(e);
+        }
     }
 }
