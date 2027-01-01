@@ -2,7 +2,7 @@ package dev.nodevin.tweaks.combat;
 
 import dev.nodevin.tweaks.config.Settings.AttackCfg;
 import dev.nodevin.tweaks.config.Settings.CategoryCfg;
-import net.minecraft.entity.Entity;
+import net.minecraft.world.entity.Entity;
 
 /**
  * Порядок решений:
@@ -15,7 +15,7 @@ public final class TargetFilter {
     private TargetFilter() {}
 
     public static boolean allowed(Entity e, AttackCfg c) {
-        if (e instanceof net.minecraft.entity.player.PlayerEntity pl
+        if (e instanceof net.minecraft.world.entity.player.Player pl
                 && c.friends.contains(pl.getName().getString().toLowerCase(java.util.Locale.ROOT))) return false;
         String id = EntityCatalog.id(e.getType());
         if (c.blacklist.contains(id)) return false;

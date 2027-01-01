@@ -40,12 +40,12 @@ public class NodeTweaks implements ClientModInitializer {
         });
         dev.nodevin.tweaks.util.Hud.register();
         net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.register((player, world, hand, entity, hit) -> {
-            if (player == net.minecraft.client.MinecraftClient.getInstance().player) {
+            if (player == net.minecraft.client.Minecraft.getInstance().player) {
                 dev.nodevin.tweaks.modules.SprintReset.onAttack();
                 dev.nodevin.tweaks.modules.AimAssist.onAttack();
                 dev.nodevin.tweaks.combat.RotationController.triggerManual();
             }
-            return net.minecraft.util.ActionResult.PASS;
+            return net.minecraft.world.InteractionResult.PASS;
         });
         // автоответ: входящие сообщения чата и системные сообщения
         net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.CHAT.register(
@@ -56,12 +56,12 @@ public class NodeTweaks implements ClientModInitializer {
                 });
         // профиль, привязанный к серверу, включается при входе
         net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN.register((handler, sender, client) -> {
-            var entry = client.getCurrentServerEntry();
+            var entry = client.getCurrentServer();
             if (entry == null) return;
-            String bound = ConfigManager.serverProfile(entry.address);
+            String bound = ConfigManager.serverProfile(entry.ip);
             if (bound != null && dev.nodevin.tweaks.profile.ProfileManager.list().contains(bound)) {
                 dev.nodevin.tweaks.profile.ProfileManager.switchTo(bound);
-                dev.nodevin.tweaks.util.Stats.log("Профиль «" + bound + "» для сервера " + entry.address);
+                dev.nodevin.tweaks.util.Stats.log("Профиль «" + bound + "» для сервера " + entry.ip);
             }
         });
         LOG.info("NodeTweaks {} загружен", VERSION);

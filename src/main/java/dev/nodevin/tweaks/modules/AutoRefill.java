@@ -1,11 +1,11 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Когда стопка в руке закончилась, кладёт такой же предмет из рюкзака. */
 public final class AutoRefill extends Module {
@@ -22,18 +22,18 @@ public final class AutoRefill extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null || mc.currentScreen != null || UseCoordinator.isBusy()) {
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.gameMode == null || mc.screen != null || UseCoordinator.isBusy()) {
             last = null;
             return;
         }
         int sel = p.getInventory().getSelectedSlot();
-        ItemStack cur = p.getInventory().getStack(sel);
+        ItemStack cur = p.getInventory().getItem(sel);
         if (cur.isEmpty() && sel == lastSlot && last != null) {
             for (int i = 9; i < 36; i++) {
-                if (p.getInventory().getStack(i).isOf(last)) {
-                    mc.interactionManager.clickSlot(p.playerScreenHandler.syncId, i, sel, SlotActionType.SWAP, p);
+                if (p.getInventory().getItem(i).is(last)) {
+                    mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, i, sel, ClickType.SWAP, p);
                     break;
                 }
             }

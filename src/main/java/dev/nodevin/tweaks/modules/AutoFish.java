@@ -3,12 +3,12 @@ package dev.nodevin.tweaks.modules;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.projectile.FishingBobberEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.Hand;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.projectile.FishingHook;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Автоподсечка: когда поплавок резко уходит вниз (клёв) — вытаскивает удочку и забрасывает снова.
@@ -31,21 +31,21 @@ public final class AutoFish extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null || !ModuleManager.screenOk(mc)) return;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.gameMode == null || !ModuleManager.screenOk(mc)) return;
         if (UseCoordinator.isBusy()) return;
-        if (!p.getMainHandStack().isOf(Items.FISHING_ROD)) return;
+        if (!p.getMainHandItem().is(Items.FISHING_ROD)) return;
 
-        FishingBobberEntity hook = p.fishHook;
+        FishingHook hook = p.fishing;
         long now = System.currentTimeMillis();
         if (hook == null) {
             if (wasHooked) {
                 wasHooked = false;
             }
             if (now >= nextCast) {
-                mc.interactionManager.interactItem(p, Hand.MAIN_HAND); // заброс
-                p.swingHand(Hand.MAIN_HAND);
+                mc.gameMode.useItem(p, InteractionHand.MAIN_HAND); // заброс
+                p.swing(InteractionHand.MAIN_HAND);
                 ticksSinceCast = 0;
                 nextCast = now + 5000; // страховка, если заброс не удался
             }
@@ -53,11 +53,11 @@ public final class AutoFish extends Module {
         }
         wasHooked = true;
         ticksSinceCast++;
-        boolean bite = ticksSinceCast > 30 && hook.isTouchingWater() && hook.getVelocity().y < -0.05;
+        boolean bite = ticksSinceCast > 30 && hook.isInWater() && hook.getDeltaMovement().y < -0.05;
         boolean stuck = ticksSinceCast > 20 * 60; // долго без клёва — перебросить
         if (bite || stuck) {
-            mc.interactionManager.interactItem(p, Hand.MAIN_HAND); // подсечка
-            p.swingHand(Hand.MAIN_HAND);
+            mc.gameMode.useItem(p, InteractionHand.MAIN_HAND); // подсечка
+            p.swing(InteractionHand.MAIN_HAND);
             nextCast = now + ConfigManager.get().fish.castDelayMs;
             if (bite) {
                 Stats.fish++;

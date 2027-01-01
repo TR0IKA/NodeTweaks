@@ -4,13 +4,12 @@ import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ReplyCfg;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-
 import java.util.Locale;
 import java.util.Random;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Если в чате упомянули ваш ник — через пару секунд отправляет случайный заготовленный ответ. */
 public final class AutoReply extends Module {
@@ -30,7 +29,7 @@ public final class AutoReply extends Module {
     /** Вызывается для каждого входящего сообщения чата. */
     public static void onMessage(String text) {
         Module m = ModuleManager.get("autoreply");
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (m == null || !m.isEnabled() || mc.player == null || text == null) return;
         String me = mc.player.getName().getString();
         String low = text.toLowerCase(Locale.ROOT);
@@ -45,17 +44,17 @@ public final class AutoReply extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null || pendingAt == 0 || System.currentTimeMillis() < pendingAt) return;
         pendingAt = 0;
         ReplyCfg c = ConfigManager.get().reply;
-        if (c.replies.isEmpty() || p.networkHandler == null) return;
+        if (c.replies.isEmpty() || p.connection == null) return;
         String msg = c.replies.get(RNG.nextInt(c.replies.size())).trim();
         if (msg.isEmpty()) return;
         if (msg.length() > 256) msg = msg.substring(0, 256);
-        if (msg.startsWith("/")) p.networkHandler.sendChatCommand(msg.substring(1));
-        else p.networkHandler.sendChatMessage(msg);
+        if (msg.startsWith("/")) p.connection.sendCommand(msg.substring(1));
+        else p.connection.sendChat(msg);
         lastReply = System.currentTimeMillis();
         Stats.messages++;
         Stats.log(I18n.t("Автоответ: ") + msg);

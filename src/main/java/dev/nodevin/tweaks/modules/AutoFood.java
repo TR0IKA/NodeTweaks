@@ -4,11 +4,11 @@ import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.FoodCfg;
 import dev.nodevin.tweaks.util.ItemCatalog;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoFood extends Module {
     private long nextCheck;
@@ -28,8 +28,8 @@ public final class AutoFood extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null || UseCoordinator.isBusy() || UseCoordinator.onCooldown()) return;
         long now = System.currentTimeMillis();
         if (now < nextCheck) return;
@@ -41,11 +41,11 @@ public final class AutoFood extends Module {
         if (item == null) return;
 
         // «единица» = одна куриная ножка (2 очка голода)
-        int units = (p.getHungerManager().getFoodLevel() + 1) / 2;
+        int units = (p.getFoodData().getFoodLevel() + 1) / 2;
         if (units > c.thresholdUnits) return;
 
         // Только выбранный предмет. Если его нет — ничего не делаем и никакую другую еду не берём.
-        if (UseCoordinator.start(mc, s -> s.isOf(item))) {
+        if (UseCoordinator.start(mc, s -> s.is(item))) {
             dev.nodevin.tweaks.util.Stats.eaten++;
             dev.nodevin.tweaks.util.Stats.logThrottled("eat", I18n.t("Автоеда: ") + ItemCatalog.name(c.item), 1000);
         }

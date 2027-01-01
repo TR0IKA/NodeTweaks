@@ -1,12 +1,11 @@
 package dev.nodevin.tweaks.games;
 
 import dev.nodevin.tweaks.util.I18n;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-
 import java.util.List;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Мини-игра. Одна и та же игра рисуется и на странице «Игры», и как элемент окна Студии.
@@ -26,7 +25,7 @@ public abstract class Game {
     }
 
     /** Рисует игру внутри прямоугольника, ничего не выходит за его границы. */
-    public final void render(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
+    public final void render(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
         g.enableScissor(x, y, x + w, y + h);
         try {
             rrectV(g, x, y, w, h, 5, 0xCC1B2233, 0xCC0F131C);
@@ -37,7 +36,7 @@ public abstract class Game {
         }
     }
 
-    protected abstract void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my);
+    protected abstract void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my);
 
     /** Нажатие внутри области игры; lx, ly — от левого верхнего угла, w, h — размер области. */
     public abstract void click(int lx, int ly, int w, int h);
@@ -64,11 +63,11 @@ public abstract class Game {
         return px >= x && py >= y && px < x + w && py < y + h;
     }
 
-    protected static void rect(DrawContext g, int x, int y, int w, int h, int color) {
+    protected static void rect(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + h, color);
     }
 
-    protected static void frame(DrawContext g, int x, int y, int w, int h, int color) {
+    protected static void frame(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
         g.fill(x, y + h - 1, x + w, y + h, color);
         g.fill(x, y, x + 1, y + h, color);
@@ -108,7 +107,7 @@ public abstract class Game {
     }
 
     /** Скруглённый прямоугольник с вертикальным градиентом. */
-    protected static void rrectV(DrawContext g, int x, int y, int w, int h, int r, int top, int bot) {
+    protected static void rrectV(GuiGraphics g, int x, int y, int w, int h, int r, int top, int bot) {
         if (w <= 0 || h <= 0) return;
         r = Math.max(0, Math.min(r, Math.min(w, h) / 2));
         for (int j = 0; j < h; j++) {
@@ -124,12 +123,12 @@ public abstract class Game {
         }
     }
 
-    protected static void rrect(DrawContext g, int x, int y, int w, int h, int r, int color) {
+    protected static void rrect(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
         rrectV(g, x, y, w, h, r, color, color);
     }
 
     /** Тонкий контур скруглённого прямоугольника. */
-    protected static void outline(DrawContext g, int x, int y, int w, int h, int r, int color) {
+    protected static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
         if (w < 4 || h < 4) return;
         int rd = Math.max(0, Math.min(r, Math.min(w, h) / 2 - 1));
         g.fill(x + rd, y, x + w - rd, y + 1, color);
@@ -147,7 +146,7 @@ public abstract class Game {
     }
 
     /** Круг с вертикальным градиентом. */
-    protected static void circleV(DrawContext g, int cx, int cy, int r, int top, int bot) {
+    protected static void circleV(GuiGraphics g, int cx, int cy, int r, int top, int bot) {
         if (r <= 0) return;
         for (int dy = -r; dy <= r; dy++) {
             int hw = (int) Math.round(Math.sqrt(Math.max(0, r * (double) r - dy * (double) dy)));
@@ -157,12 +156,12 @@ public abstract class Game {
         }
     }
 
-    protected static void circle(DrawContext g, int cx, int cy, int r, int color) {
+    protected static void circle(GuiGraphics g, int cx, int cy, int r, int color) {
         circleV(g, cx, cy, r, color, color);
     }
 
     /** Кольцо толщиной thick. */
-    protected static void ring(DrawContext g, int cx, int cy, int r, int thick, int color) {
+    protected static void ring(GuiGraphics g, int cx, int cy, int r, int thick, int color) {
         if (r <= 0) return;
         double ri = Math.max(0, r - thick);
         for (int dy = -r; dy <= r; dy++) {
@@ -178,17 +177,17 @@ public abstract class Game {
         }
     }
 
-    protected static void text(DrawContext g, TextRenderer tr, String s, int x, int y, int color) {
+    protected static void text(GuiGraphics g, Font tr, String s, int x, int y, int color) {
         dev.nodevin.tweaks.util.TextFx.draw(g, tr, s, x, y, color);
     }
 
     /** Текст по центру горизонтали области шириной w. */
-    protected static void textC(DrawContext g, TextRenderer tr, String s, int x, int y, int w, int color) {
-        String t = tr.trimToWidth(s, Math.max(1, w));
-        dev.nodevin.tweaks.util.TextFx.draw(g, tr, t, x + (w - tr.getWidth(t)) / 2, y, color);
+    protected static void textC(GuiGraphics g, Font tr, String s, int x, int y, int w, int color) {
+        String t = tr.plainSubstrByWidth(s, Math.max(1, w));
+        dev.nodevin.tweaks.util.TextFx.draw(g, tr, t, x + (w - tr.width(t)) / 2, y, color);
     }
 
-    protected static void button(DrawContext g, TextRenderer tr, String label, int x, int y, int w, int h,
+    protected static void button(GuiGraphics g, Font tr, String label, int x, int y, int w, int h,
                                  int mx, int my, boolean active) {
         boolean hov = in(mx, my, x, y, w, h);
         if (active) rrectV(g, x, y, w, h, 4, hov ? 0xFF6AA0FF : 0xFF4C8DFF, 0xFF2F63D9);

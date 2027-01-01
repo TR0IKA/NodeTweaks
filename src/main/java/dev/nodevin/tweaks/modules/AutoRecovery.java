@@ -3,10 +3,10 @@ package dev.nodevin.tweaks.modules;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.RecoveryCfg;
 import dev.nodevin.tweaks.util.ItemCatalog;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoRecovery extends Module {
     private long nextAt;
@@ -22,8 +22,8 @@ public final class AutoRecovery extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null || UseCoordinator.isBusy() || UseCoordinator.onCooldown()) return;
         RecoveryCfg c = ConfigManager.get().recovery;
         long now = System.currentTimeMillis();

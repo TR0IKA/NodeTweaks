@@ -1,8 +1,6 @@
 package dev.nodevin.tweaks.util;
 
 import dev.nodevin.tweaks.config.ConfigManager;
-import net.minecraft.client.MinecraftClient;
-
 import java.io.BufferedReader;
 import java.io.InputStream;
 import java.io.InputStreamReader;
@@ -10,6 +8,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
 
 /**
  * Язык мода. Исходные тексты в коде русские; английские лежат в assets/nodetweaks/lang/en.tsv.
@@ -66,8 +65,8 @@ public final class I18n {
         else {
             String code = "ru_ru";
             try {
-                MinecraftClient mc = MinecraftClient.getInstance();
-                if (mc != null && mc.getLanguageManager() != null) code = mc.getLanguageManager().getLanguage();
+                Minecraft mc = Minecraft.getInstance();
+                if (mc != null && mc.getLanguageManager() != null) code = mc.getLanguageManager().getSelected();
             } catch (Throwable ignored) {
             }
             code = code == null ? "" : code.toLowerCase(Locale.ROOT);

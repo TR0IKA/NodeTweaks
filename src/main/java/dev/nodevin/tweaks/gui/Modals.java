@@ -10,15 +10,14 @@ import dev.nodevin.tweaks.util.StudioRenderer;
 import dev.nodevin.tweaks.gui.components.Ui;
 import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.util.ItemCatalog;
-import net.minecraft.entity.EntityType;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /** Модальные окна: диалог ввода, выбор сущностей, выбор предметов. */
 public final class Modals {
@@ -109,7 +108,7 @@ public final class Modals {
                 hoverName = "";
                 for (EntityType<?> t : source.get()) {
                     String id = EntityCatalog.id(t);
-                    String name = t.getName().getString();
+                    String name = t.getDescription().getString();
                     if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
                     R c = ui.flow((vp.w - 7 - 6) / 3, 20);
                     boolean on = selected.test(id);
@@ -178,7 +177,7 @@ public final class Modals {
                         ui.fill(c.x, c.y, 1, c.h, ac);
                         ui.fill(c.x2() - 1, c.y, 1, c.h, ac);
                     }
-                    ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
+                    ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
                 }
                 ui.flowEnd();
                 ui.endScroll();
@@ -306,7 +305,7 @@ public final class Modals {
                             pickIcon = false;
                         }
                         ui.card(c, ui.hovered(c));
-                        ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
+                        ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
                     if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));

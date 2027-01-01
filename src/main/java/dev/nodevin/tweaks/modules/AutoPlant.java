@@ -1,19 +1,19 @@
 package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.config.ConfigManager;
-import net.minecraft.block.BlockState;
-import net.minecraft.block.Blocks;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Direction;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 /** Сажает то, что у вас в руке, в блок, на который вы смотрите (грядка или песок душ). Ничего не переключает. */
 public final class AutoPlant extends Module {
@@ -31,7 +31,7 @@ public final class AutoPlant extends Module {
     }
 
     private static String id(ItemStack s) {
-        return Registries.ITEM.getId(s.getItem()).toString();
+        return BuiltInRegistries.ITEM.getKey(s.getItem()).toString();
     }
 
     private static boolean matches(ItemStack s, String want) {
@@ -42,33 +42,33 @@ public final class AutoPlant extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         if (cooldown > 0) {
             cooldown--;
             return;
         }
         if (!FarmUtil.ready(mc)) return;
-        ClientPlayerEntity p = mc.player;
+        LocalPlayer p = mc.player;
         String want = ConfigManager.get().tweaks.plantItem;
-        Hand hand;
+        InteractionHand hand;
         ItemStack held;
-        if (matches(p.getMainHandStack(), want)) {
-            hand = Hand.MAIN_HAND;
-            held = p.getMainHandStack();
-        } else if (matches(p.getOffHandStack(), want)) {
-            hand = Hand.OFF_HAND;
-            held = p.getOffHandStack();
+        if (matches(p.getMainHandItem(), want)) {
+            hand = InteractionHand.MAIN_HAND;
+            held = p.getMainHandItem();
+        } else if (matches(p.getOffhandItem(), want)) {
+            hand = InteractionHand.OFF_HAND;
+            held = p.getOffhandItem();
         } else return;
-        if (!(mc.crosshairTarget instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
         BlockPos pos = hit.getBlockPos();
-        BlockState st = mc.world.getBlockState(pos);
-        boolean wart = held.isOf(Items.NETHER_WART);
-        boolean farm = st.isOf(Blocks.FARMLAND);
-        if (wart ? !st.isOf(Blocks.SOUL_SAND) : !farm) return;
-        if (!mc.world.getBlockState(pos.up()).isAir()) return;
-        Vec3d top = new Vec3d(hit.getPos().x, pos.getY() + (farm ? 0.9375 : 1.0), hit.getPos().z);
-        if (mc.interactionManager.interactBlock(p, hand, new BlockHitResult(top, Direction.UP, pos, false)).isAccepted())
-            p.swingHand(hand);
+        BlockState st = mc.level.getBlockState(pos);
+        boolean wart = held.is(Items.NETHER_WART);
+        boolean farm = st.is(Blocks.FARMLAND);
+        if (wart ? !st.is(Blocks.SOUL_SAND) : !farm) return;
+        if (!mc.level.getBlockState(pos.above()).isAir()) return;
+        Vec3 top = new Vec3(hit.getLocation().x, pos.getY() + (farm ? 0.9375 : 1.0), hit.getLocation().z);
+        if (mc.gameMode.useItemOn(p, hand, new BlockHitResult(top, Direction.UP, pos, false)).consumesAction())
+            p.swing(hand);
         cooldown = ConfigManager.get().tweaks.farmDelayTicks;
     }
 }

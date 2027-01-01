@@ -4,16 +4,15 @@ import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.Hand;
-
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Random;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Конструктор Anti-AFK: любое число блоков, у каждого своё действие, интервал, иконка. */
 public final class AntiAfkStudio extends Module {
@@ -30,7 +29,7 @@ public final class AntiAfkStudio extends Module {
 
     /** Выполнить блок один раз (кнопка в окне). Работает, пока включён движок Anti-AFK. */
     public static void runNow(AfkBlock b) {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         AntiAfkStudio s = instance;
         if (s == null || mc.player == null) return;
         if (!s.isEnabled()) {
@@ -79,42 +78,42 @@ public final class AntiAfkStudio extends Module {
 
     @Override
     protected void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.options != null) {
-            if (jumpTicks > 0) mc.options.jumpKey.setPressed(false);
-            if (sneakTicks > 0) mc.options.sneakKey.setPressed(false);
-            if (fwdTicks > 0) mc.options.forwardKey.setPressed(false);
-            if (backTicks > 0) mc.options.backKey.setPressed(false);
-            if (useTicks > 0) mc.options.useKey.setPressed(false);
+            if (jumpTicks > 0) mc.options.keyJump.setDown(false);
+            if (sneakTicks > 0) mc.options.keyShift.setDown(false);
+            if (fwdTicks > 0) mc.options.keyUp.setDown(false);
+            if (backTicks > 0) mc.options.keyDown.setDown(false);
+            if (useTicks > 0) mc.options.keyUse.setDown(false);
         }
         jumpTicks = sneakTicks = fwdTicks = backTicks = useTicks = 0;
-        if (mc.player != null && lookApplied != 0) mc.player.setYaw(mc.player.getYaw() - lookApplied);
+        if (mc.player != null && lookApplied != 0) mc.player.setYRot(mc.player.getYRot() - lookApplied);
         lookApplied = lookLeft = 0;
         TIMERS.clear();
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null) return;
 
-        if (jumpTicks > 0 && --jumpTicks == 0) mc.options.jumpKey.setPressed(false);
-        if (sneakTicks > 0 && --sneakTicks == 0) mc.options.sneakKey.setPressed(false);
-        if (useTicks > 0 && --useTicks == 0 && !UseCoordinator.isBusy()) mc.options.useKey.setPressed(false);
+        if (jumpTicks > 0 && --jumpTicks == 0) mc.options.keyJump.setDown(false);
+        if (sneakTicks > 0 && --sneakTicks == 0) mc.options.keyShift.setDown(false);
+        if (useTicks > 0 && --useTicks == 0 && !UseCoordinator.isBusy()) mc.options.keyUse.setDown(false);
         if (fwdTicks > 0 && --fwdTicks == 0) {
-            mc.options.forwardKey.setPressed(false);
+            mc.options.keyUp.setDown(false);
             backTicks = 6;
-            mc.options.backKey.setPressed(true);
-        } else if (backTicks > 0 && --backTicks == 0) mc.options.backKey.setPressed(false);
+            mc.options.keyDown.setDown(true);
+        } else if (backTicks > 0 && --backTicks == 0) mc.options.keyDown.setDown(false);
 
         if (lookLeft != 0) {
             float step = Math.signum(lookLeft) * Math.min(Math.abs(lookLeft), 3f);
-            p.setYaw(p.getYaw() + step);
+            p.setYRot(p.getYRot() + step);
             lookApplied += step;
             lookLeft -= step;
         } else if (lookApplied != 0) {
             float step = -Math.signum(lookApplied) * Math.min(Math.abs(lookApplied), 3f);
-            p.setYaw(p.getYaw() + step);
+            p.setYRot(p.getYRot() + step);
             lookApplied += step;
             if (Math.abs(lookApplied) < 0.01f) lookApplied = 0;
         }
@@ -137,38 +136,38 @@ public final class AntiAfkStudio extends Module {
         }
     }
 
-    private void run(MinecraftClient mc, ClientPlayerEntity p, AfkBlock b) {
+    private void run(Minecraft mc, LocalPlayer p, AfkBlock b) {
         switch (b.type) {
-            case "SWING" -> p.swingHand(Hand.MAIN_HAND);
+            case "SWING" -> p.swing(InteractionHand.MAIN_HAND);
             case "LOOK" -> lookLeft = (RNG.nextBoolean() ? 1 : -1) * Math.max(3, b.param);
             case "JUMP" -> {
-                if (p.isOnGround()) {
-                    mc.options.jumpKey.setPressed(true);
+                if (p.onGround()) {
+                    mc.options.keyJump.setDown(true);
                     jumpTicks = 2;
                 }
             }
             case "SNEAK" -> {
-                mc.options.sneakKey.setPressed(true);
+                mc.options.keyShift.setDown(true);
                 sneakTicks = Math.max(2, b.param);
             }
             case "STEP" -> {
-                mc.options.forwardKey.setPressed(true);
+                mc.options.keyUp.setDown(true);
                 fwdTicks = Math.max(2, b.param);
             }
             case "CLICK" -> {
-                mc.options.useKey.setPressed(true);
+                mc.options.keyUse.setDown(true);
                 useTicks = 2;
             }
             case "HOTBAR" -> {
-                PlayerInventory inv = p.getInventory();
+                Inventory inv = p.getInventory();
                 inv.setSelectedSlot((inv.getSelectedSlot() + 1) % 9);
             }
             case "CHAT" -> {
                 String msg = b.text == null ? "" : b.text.trim();
-                if (!msg.isEmpty() && p.networkHandler != null) {
+                if (!msg.isEmpty() && p.connection != null) {
                     if (msg.length() > 256) msg = msg.substring(0, 256);
-                    if (msg.startsWith("/")) p.networkHandler.sendChatCommand(msg.substring(1));
-                    else p.networkHandler.sendChatMessage(msg);
+                    if (msg.startsWith("/")) p.connection.sendCommand(msg.substring(1));
+                    else p.connection.sendChat(msg);
                     Stats.messages++;
                 }
             }

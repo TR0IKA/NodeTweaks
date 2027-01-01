@@ -1,17 +1,16 @@
 package dev.nodevin.tweaks.combat;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.SpawnGroup;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.mob.Monster;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
-import net.minecraft.util.Identifier;
-
 import java.util.*;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /** Классификация сущностей по категориям. Список строится из реестра, поэтому включает модовых существ. */
 public final class EntityCatalog {
@@ -29,17 +28,17 @@ public final class EntityCatalog {
     private EntityCatalog() {}
 
     public static String id(EntityType<?> t) {
-        return Registries.ENTITY_TYPE.getId(t).toString();
+        return BuiltInRegistries.ENTITY_TYPE.getKey(t).toString();
     }
 
     public static EntityCategory classify(EntityType<?> t) {
         if (t == EntityType.PLAYER) return EntityCategory.PLAYERS;
-        Identifier id = Registries.ENTITY_TYPE.getId(t);
+        Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
         boolean vanilla = id.getNamespace().equals("minecraft");
         if (vanilla && NEUTRAL.contains(id.getPath())) return EntityCategory.NEUTRAL;
-        SpawnGroup g = t.getSpawnGroup();
-        if (g == SpawnGroup.MONSTER) return EntityCategory.HOSTILE;
-        if (g == SpawnGroup.MISC) {
+        MobCategory g = t.getCategory();
+        if (g == MobCategory.MONSTER) return EntityCategory.HOSTILE;
+        if (g == MobCategory.MISC) {
             if (vanilla && PEACEFUL_MISC.contains(id.getPath())) return EntityCategory.PEACEFUL;
             return EntityCategory.OTHER;
         }
@@ -47,12 +46,12 @@ public final class EntityCatalog {
     }
 
     public static EntityCategory classify(Entity e) {
-        if (e instanceof PlayerEntity) return EntityCategory.PLAYERS;
+        if (e instanceof Player) return EntityCategory.PLAYERS;
         EntityCategory c = classify(e.getType());
-        if (c == EntityCategory.PEACEFUL && e instanceof Monster) return EntityCategory.HOSTILE;
-        if (c == EntityCategory.OTHER && e instanceof net.minecraft.entity.LivingEntity
-                && !(e instanceof ArmorStandEntity)) {
-            return e instanceof Monster ? EntityCategory.HOSTILE : EntityCategory.PEACEFUL;
+        if (c == EntityCategory.PEACEFUL && e instanceof Enemy) return EntityCategory.HOSTILE;
+        if (c == EntityCategory.OTHER && e instanceof net.minecraft.world.entity.LivingEntity
+                && !(e instanceof ArmorStand)) {
+            return e instanceof Enemy ? EntityCategory.HOSTILE : EntityCategory.PEACEFUL;
         }
         return c;
     }
@@ -67,20 +66,20 @@ public final class EntityCatalog {
         if (cache == null) build();
         List<EntityType<?>> l = new ArrayList<>();
         for (EntityCategory c : EntityCategory.values()) l.addAll(cache.getOrDefault(c, List.of()));
-        l.sort(Comparator.comparing(t -> t.getName().getString()));
+        l.sort(Comparator.comparing(t -> t.getDescription().getString()));
         return l;
     }
 
     private static void build() {
         Map<EntityCategory, List<EntityType<?>>> m = new EnumMap<>(EntityCategory.class);
         for (EntityCategory c : EntityCategory.values()) m.put(c, new ArrayList<>());
-        for (EntityType<?> t : Registries.ENTITY_TYPE) {
-            Identifier id = Registries.ENTITY_TYPE.getId(t);
+        for (EntityType<?> t : BuiltInRegistries.ENTITY_TYPE) {
+            Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
             if (t != EntityType.PLAYER && id.getNamespace().equals("minecraft") && HIDDEN.contains(id.getPath())) continue;
-            if (t != EntityType.PLAYER && !t.isSummonable()) continue;
+            if (t != EntityType.PLAYER && !t.canSummon()) continue;
             m.get(classify(t)).add(t);
         }
-        for (List<EntityType<?>> l : m.values()) l.sort(Comparator.comparing(t -> t.getName().getString()));
+        for (List<EntityType<?>> l : m.values()) l.sort(Comparator.comparing(t -> t.getDescription().getString()));
         cache = m;
     }
 
@@ -89,10 +88,10 @@ public final class EntityCatalog {
         return ICONS.computeIfAbsent(typeId, k -> {
             Identifier id = Identifier.tryParse(k);
             if (id == null) return ItemStack.EMPTY;
-            Identifier egg = Identifier.of(id.getNamespace(), id.getPath() + "_spawn_egg");
-            if (Registries.ITEM.containsId(egg)) {
-                Item i = Registries.ITEM.get(egg);
-                return i.getDefaultStack();
+            Identifier egg = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
+            if (BuiltInRegistries.ITEM.containsKey(egg)) {
+                Item i = BuiltInRegistries.ITEM.getValue(egg);
+                return i.getDefaultInstance();
             }
             return ItemStack.EMPTY;
         });
@@ -100,7 +99,7 @@ public final class EntityCatalog {
 
     public static String name(String typeId) {
         Identifier id = Identifier.tryParse(typeId);
-        if (id != null && Registries.ENTITY_TYPE.containsId(id)) return Registries.ENTITY_TYPE.get(id).getName().getString();
+        if (id != null && BuiltInRegistries.ENTITY_TYPE.containsKey(id)) return BuiltInRegistries.ENTITY_TYPE.getValue(id).getDescription().getString();
         return typeId;
     }
 }

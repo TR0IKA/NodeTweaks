@@ -15,11 +15,10 @@ import dev.nodevin.tweaks.util.ItemCatalog;
 import dev.nodevin.tweaks.util.SettingsRegistry;
 import dev.nodevin.tweaks.util.StudioActions;
 import dev.nodevin.tweaks.util.StudioRenderer;
-import net.minecraft.item.Item;
-
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
+import net.minecraft.world.item.Item;
 
 /** Окно настройки одного элемента Студии. */
 public final class WidgetModal {
@@ -290,7 +289,7 @@ public final class WidgetModal {
                             mode = 0;
                         }
                         ui.card(c, ui.hovered(c));
-                        ui.item(it.getDefaultStack(), c.x + 3, c.y + 3);
+                        ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
                     if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));

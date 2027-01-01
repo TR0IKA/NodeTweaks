@@ -1,12 +1,12 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.block.BlockState;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.HitResult;
 
 /** Пока вы ломаете блок, берёт самый быстрый инструмент из хотбара, потом возвращает слот. */
 public final class AutoTool extends Module {
@@ -18,28 +18,28 @@ public final class AutoTool extends Module {
 
     @Override
     protected void onDisable() {
-        restore(MinecraftClient.getInstance().player);
+        restore(Minecraft.getInstance().player);
     }
 
-    private void restore(ClientPlayerEntity p) {
+    private void restore(LocalPlayer p) {
         if (p != null && prevSlot >= 0) p.getInventory().setSelectedSlot(prevSlot);
         prevSlot = -1;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null) return;
-        if (!FarmUtil.ready(mc) || p.isCreative() || !mc.options.attackKey.isPressed()) {
+        if (!FarmUtil.ready(mc) || p.isCreative() || !mc.options.keyAttack.isDown()) {
             restore(p);
             return;
         }
-        if (!(mc.crosshairTarget instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
-        BlockState st = mc.world.getBlockState(hit.getBlockPos());
+        if (!(mc.hitResult instanceof BlockHitResult hit) || hit.getType() != HitResult.Type.BLOCK) return;
+        BlockState st = mc.level.getBlockState(hit.getBlockPos());
         int sel = p.getInventory().getSelectedSlot(), best = sel;
-        float speed = p.getInventory().getStack(sel).getMiningSpeedMultiplier(st);
+        float speed = p.getInventory().getItem(sel).getDestroySpeed(st);
         for (int i = 0; i < 9; i++) {
-            float s = p.getInventory().getStack(i).getMiningSpeedMultiplier(st);
+            float s = p.getInventory().getItem(i).getDestroySpeed(st);
             if (s > speed) {
                 speed = s;
                 best = i;

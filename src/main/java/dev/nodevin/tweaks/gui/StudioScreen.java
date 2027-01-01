@@ -9,9 +9,9 @@ import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.modules.AntiAfkStudio;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import dev.nodevin.tweaks.util.StudioRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.util.math.MathHelper;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.util.Mth;
 
 /**
  * Студия Anti-AFK — редактор окна. Макет: добавляйте элементы, тяните их пальцем/мышью, тяните правый нижний угол
@@ -36,7 +36,7 @@ public class StudioScreen extends UiScreen {
     }
 
     @Override
-    protected void content(DrawContext g, int mx, int my) {
+    protected void content(GuiGraphics g, int mx, int my) {
         int ww = Math.min(width - 10, 620), wh = Math.min(height - 10, 360);
         R win = new R((width - ww) / 2, (height - wh) / 2, ww, wh);
         ui.shadow(win);
@@ -44,9 +44,9 @@ public class StudioScreen extends UiScreen {
 
         ui.text("Anti-AFK Studio", win.x + 8, win.y + 7, ThemeManager.accent());
         R close = new R(win.x2() - 22, win.y + 4, 16, 16);
-        if (ui.button(close, "×", false)) close();
+        if (ui.button(close, "×", false)) onClose();
         R open = new R(win.x2() - 22 - 76, win.y + 4, 72, 16);
-        if (ui.button(open, I18n.t("Окно"), true) && client != null) client.setScreen(new AfkWindowScreen(this));
+        if (ui.button(open, I18n.t("Окно"), true) && minecraft != null) minecraft.setScreen(new AfkWindowScreen(this));
 
         R tabs = new R(win.x + 8, win.y + 24, win.w - 16, 16);
         tab = ui.segmented(tabs, new String[]{I18n.t("Макет"), I18n.t("Действия"), I18n.t("Окно")}, tab);
@@ -180,8 +180,8 @@ public class StudioScreen extends UiScreen {
         if (sel != null) {
             R grip = new R(ox + sel.x + sel.w - 6, oy + sel.y + sel.h - 6, 12, 12);
             if (ui.dragging(grip, ("rs" + sel.id).hashCode())) {
-                sel.w = MathHelper.clamp(sel.w + ui.dragDX, 8, Math.max(8, c.width - sel.x));
-                sel.h = MathHelper.clamp(sel.h + ui.dragDY, 4, Math.max(4, c.height - sel.y));
+                sel.w = Mth.clamp(sel.w + ui.dragDX, 8, Math.max(8, c.width - sel.x));
+                sel.h = Mth.clamp(sel.h + ui.dragDY, 4, Math.max(4, c.height - sel.y));
                 ConfigManager.markDirty();
             }
         }
@@ -190,8 +190,8 @@ public class StudioScreen extends UiScreen {
             R body = new R(ox + w.x, oy + w.y, w.w, w.h);
             if (ui.dragging(body, ("mv" + w.id).hashCode())) {
                 selectedId = w.id;
-                w.x = MathHelper.clamp(w.x + ui.dragDX, 0, Math.max(0, c.width - w.w));
-                w.y = MathHelper.clamp(w.y + ui.dragDY, 0, Math.max(0, c.height - w.h));
+                w.x = Mth.clamp(w.x + ui.dragDX, 0, Math.max(0, c.width - w.w));
+                w.y = Mth.clamp(w.y + ui.dragDY, 0, Math.max(0, c.height - w.h));
                 ConfigManager.markDirty();
             }
         }

@@ -1,8 +1,8 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Только отображение: прочность брони и предмета в руке, рисуется в util/Hud. */
 public final class ArmorHud extends Module {
@@ -11,5 +11,5 @@ public final class ArmorHud extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {}
+    public void tick(Minecraft mc) {}
 }

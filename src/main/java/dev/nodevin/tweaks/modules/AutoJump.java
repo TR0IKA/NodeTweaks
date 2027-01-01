@@ -2,10 +2,10 @@ package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.JumpCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoJump extends Module {
     private long nextAt;
@@ -22,26 +22,26 @@ public final class AutoJump extends Module {
 
     @Override
     protected void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.options != null && releasePending) mc.options.jumpKey.setPressed(false);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options != null && releasePending) mc.options.keyJump.setDown(false);
         releasePending = false;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null) return;
         if (releasePending) {
-            mc.options.jumpKey.setPressed(false);
+            mc.options.keyJump.setDown(false);
             releasePending = false;
         }
         JumpCfg c = ConfigManager.get().jump;
         long now = System.currentTimeMillis();
         if (now < nextAt || !ModuleManager.screenOk(mc)) return;
-        if (c.onlyOnGround && !p.isOnGround()) return;
-        if (c.skipInLiquid && (p.isTouchingWater() || p.isInLava())) return;
-        if (c.skipWhileSneaking && p.isSneaking()) return;
-        mc.options.jumpKey.setPressed(true);
+        if (c.onlyOnGround && !p.onGround()) return;
+        if (c.skipInLiquid && (p.isInWater() || p.isInLava())) return;
+        if (c.skipWhileSneaking && p.isShiftKeyDown()) return;
+        mc.options.keyJump.setDown(true);
         releasePending = true;
         nextAt = now + c.intervalMs;
     }

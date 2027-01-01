@@ -5,17 +5,17 @@ import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ShieldCfg;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.ExplosiveProjectileEntity;
-import net.minecraft.entity.projectile.PersistentProjectileEntity;
-import net.minecraft.entity.projectile.ProjectileEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.entity.projectile.arrow.AbstractArrow;
+import net.minecraft.world.entity.projectile.hurtingprojectile.AbstractHurtingProjectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Умный щит. Поднимается только при реальной угрозе и опускается, когда вы бьёте.
@@ -32,7 +32,7 @@ public final class AutoShield extends Module {
     private int suppress;
     private boolean pressed;
     private boolean ranged;
-    private Vec3d faceDir;
+    private Vec3 faceDir;
 
     public AutoShield() {
         super("autoshield", "Auto Shield", "Поднимает щит только когда вас сейчас ударят", new ItemStack(Items.SHIELD));
@@ -40,7 +40,7 @@ public final class AutoShield extends Module {
     }
 
     /** Опустить щит прямо сейчас (удар). Возвращает false, если модуль выключен. */
-    public static boolean lowerForAction(MinecraftClient mc, ClientPlayerEntity p) {
+    public static boolean lowerForAction(Minecraft mc, LocalPlayer p) {
         AutoShield s = instance;
         if (s == null || !s.isEnabled()) return false;
         s.lower(mc, p);
@@ -50,21 +50,21 @@ public final class AutoShield extends Module {
 
     @Override
     protected void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         release(mc);
     }
 
-    private void release(MinecraftClient mc) {
+    private void release(Minecraft mc) {
         if (!pressed) return;
-        if (mc.options != null) mc.options.useKey.setPressed(false);
+        if (mc.options != null) mc.options.keyUse.setDown(false);
         pressed = false;
     }
 
-    private void lower(MinecraftClient mc, ClientPlayerEntity p) {
+    private void lower(Minecraft mc, LocalPlayer p) {
         release(mc);
-        if (mc.options != null) mc.options.useKey.setPressed(false);
-        if (p.isUsingItem() && p.getActiveItem().isOf(Items.SHIELD) && mc.interactionManager != null) {
-            mc.interactionManager.stopUsingItem(p);
+        if (mc.options != null) mc.options.keyUse.setDown(false);
+        if (p.isUsingItem() && p.getUseItem().is(Items.SHIELD) && mc.gameMode != null) {
+            mc.gameMode.releaseUsingItem(p);
         }
     }
 
@@ -74,23 +74,23 @@ public final class AutoShield extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null) return;
         ticks++;
         if (suppress > 0) suppress--;
         ShieldCfg c = ConfigManager.get().shield;
 
-        ItemStack main = p.getMainHandStack(), off = p.getOffHandStack();
-        boolean shieldMain = main.isOf(Items.SHIELD);
-        boolean usable = shieldMain || (off.isOf(Items.SHIELD) && Gear.isMeleeOrTool(main));
+        ItemStack main = p.getMainHandItem(), off = p.getOffhandItem();
+        boolean shieldMain = main.is(Items.SHIELD);
+        boolean usable = shieldMain || (off.is(Items.SHIELD) && Gear.isMeleeOrTool(main));
         if (!usable || !ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
             release(mc);
             return;
         }
 
         // ваш собственный удар: щит опускается в момент удара
-        if (c.lowerOnManualAttack && mc.options.attackKey.isPressed() && !on("automine")) {
+        if (c.lowerOnManualAttack && mc.options.keyAttack.isDown() && !on("automine")) {
             lower(mc, p);
             suppress = Math.max(suppress, c.postAttackTicks);
             return;
@@ -109,7 +109,7 @@ public final class AutoShield extends Module {
                 Stats.shields++;
                 Stats.logThrottled("shield", I18n.t("Щит: летит снаряд / лучник целится"), 3000);
             }
-            mc.options.useKey.setPressed(true);
+            mc.options.keyUse.setDown(true);
         } else if (pressed && (suppress > 0 || ticks - raisedAt >= c.minRaiseTicks)) {
             lower(mc, p);
         }
@@ -117,7 +117,7 @@ public final class AutoShield extends Module {
 
     // ------------------------------------------------------------------ угрозы
 
-    private void register(ClientPlayerEntity p, ShieldCfg c, Vec3d dir) {
+    private void register(LocalPlayer p, ShieldCfg c, Vec3 dir) {
         boolean front = frontal(p, dir);
         if (!front) {
             if (c.faceThreat) faceDir = dir;
@@ -126,55 +126,55 @@ public final class AutoShield extends Module {
         ranged = true;
     }
 
-    private static boolean frontal(ClientPlayerEntity p, Vec3d dir) {
-        Vec3d look = p.getRotationVec(1.0f);
+    private static boolean frontal(LocalPlayer p, Vec3 dir) {
+        Vec3 look = p.getViewVector(1.0f);
         double ll = Math.sqrt(look.x * look.x + look.z * look.z);
         double dl = Math.sqrt(dir.x * dir.x + dir.z * dir.z);
         if (ll < 1e-4 || dl < 1e-4) return true; // смотрим строго вверх/вниз или угроза над головой
         return (look.x * dir.x + look.z * dir.z) / (ll * dl) > 0.15;
     }
 
-    private void face(ClientPlayerEntity p, Vec3d dir) {
-        float target = (float) (MathHelper.atan2(dir.z, dir.x) * 180.0 / Math.PI) - 90f;
-        float d = MathHelper.wrapDegrees(target - p.getYaw());
-        p.setYaw(p.getYaw() + MathHelper.clamp(d, -30f, 30f));
+    private void face(LocalPlayer p, Vec3 dir) {
+        float target = (float) (Mth.atan2(dir.z, dir.x) * 180.0 / Math.PI) - 90f;
+        float d = Mth.wrapDegrees(target - p.getYRot());
+        p.setYRot(p.getYRot() + Mth.clamp(d, -30f, 30f));
     }
 
-    private void scan(MinecraftClient mc, ClientPlayerEntity p, ShieldCfg c) {
+    private void scan(Minecraft mc, LocalPlayer p, ShieldCfg c) {
         ranged = false;
         faceDir = null;
-        Vec3d center = p.getBoundingBox().getCenter();
-        Vec3d eye = p.getEyePos();
+        Vec3 center = p.getBoundingBox().getCenter();
+        Vec3 eye = p.getEyePosition();
         double farSq = Math.max(c.archerRange, 34f) * Math.max(c.archerRange, 34f);
         double cosArcher = Math.cos(Math.toRadians(c.archerAngle));
 
-        for (Entity e : mc.world.getEntities()) {
+        for (Entity e : mc.level.entitiesForRendering()) {
             if (e == p || !e.isAlive()) continue;
-            double dSq = p.squaredDistanceTo(e);
+            double dSq = p.distanceToSqr(e);
             if (dSq > farSq) continue;
 
-            if (c.projectiles && e instanceof ProjectileEntity pr) {
-                boolean isArrow = pr instanceof PersistentProjectileEntity;
-                boolean isFire = pr instanceof ExplosiveProjectileEntity;
+            if (c.projectiles && e instanceof Projectile pr) {
+                boolean isArrow = pr instanceof AbstractArrow;
+                boolean isFire = pr instanceof AbstractHurtingProjectile;
                 boolean allowed = (isArrow && c.arrows) || (isFire && c.fireballs) || (!isArrow && !isFire && c.otherProjectiles);
                 if (!allowed || pr.getOwner() == p) continue;
-                Vec3d v = pr.getVelocity();
-                double v2 = v.lengthSquared();
+                Vec3 v = pr.getDeltaMovement();
+                double v2 = v.lengthSqr();
                 if (v2 < 0.01) continue; // стоит / воткнулась
-                Vec3d pos = new Vec3d(pr.getX(), pr.getY(), pr.getZ());
-                double t = center.subtract(pos).dotProduct(v) / v2;
+                Vec3 pos = new Vec3(pr.getX(), pr.getY(), pr.getZ());
+                double t = center.subtract(pos).dot(v) / v2;
                 if (t < 0 || t > c.predictTicks) continue;
-                Vec3d closest = pos.add(v.multiply(t));
-                if (closest.squaredDistanceTo(center) < (double) c.hitRadius * c.hitRadius) {
-                    register(p, c, new Vec3d(pos.x - p.getX(), 0, pos.z - p.getZ()));
+                Vec3 closest = pos.add(v.scale(t));
+                if (closest.distanceToSqr(center) < (double) c.hitRadius * c.hitRadius) {
+                    register(p, c, new Vec3(pos.x - p.getX(), 0, pos.z - p.getZ()));
                 }
             } else if (e instanceof LivingEntity le) {
-                Vec3d dir = new Vec3d(le.getX() - p.getX(), 0, le.getZ() - p.getZ());
-                if (c.archers && le.isUsingItem() && isRangedWeapon(le.getActiveItem())
+                Vec3 dir = new Vec3(le.getX() - p.getX(), 0, le.getZ() - p.getZ());
+                if (c.archers && le.isUsingItem() && isRangedWeapon(le.getUseItem())
                         && dSq < (double) c.archerRange * c.archerRange) {
-                    Vec3d look = le.getRotationVec(1.0f).normalize();
-                    Vec3d to = eye.subtract(le.getEyePos()).normalize();
-                    if (look.dotProduct(to) > cosArcher && (!c.archerNeedSight || p.canSee(le))) {
+                    Vec3 look = le.getViewVector(1.0f).normalize();
+                    Vec3 to = eye.subtract(le.getEyePosition()).normalize();
+                    if (look.dot(to) > cosArcher && (!c.archerNeedSight || p.hasLineOfSight(le))) {
                         register(p, c, dir);
                     }
                 }
@@ -183,6 +183,6 @@ public final class AutoShield extends Module {
     }
 
     private static boolean isRangedWeapon(ItemStack s) {
-        return s.isOf(Items.BOW) || s.isOf(Items.CROSSBOW) || s.isOf(Items.TRIDENT);
+        return s.is(Items.BOW) || s.is(Items.CROSSBOW) || s.is(Items.TRIDENT);
     }
 }

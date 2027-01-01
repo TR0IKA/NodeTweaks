@@ -1,11 +1,11 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Ночное зрение только на вашей стороне: сервер о нём не знает. */
 public final class NightVision extends Module {
@@ -17,16 +17,16 @@ public final class NightVision extends Module {
 
     @Override
     protected void onDisable() {
-        ClientPlayerEntity p = MinecraftClient.getInstance().player;
-        if (added && p != null) p.removeStatusEffect(StatusEffects.NIGHT_VISION);
+        LocalPlayer p = Minecraft.getInstance().player;
+        if (added && p != null) p.removeEffect(MobEffects.NIGHT_VISION);
         added = false;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || p.hasStatusEffect(StatusEffects.NIGHT_VISION)) return;
-        p.addStatusEffect(new StatusEffectInstance(StatusEffects.NIGHT_VISION, -1, 0, false, false, false));
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || p.hasEffect(MobEffects.NIGHT_VISION)) return;
+        p.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, -1, 0, false, false, false));
         added = true;
     }
 }

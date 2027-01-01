@@ -1,8 +1,8 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoSprint extends Module {
     public AutoSprint() {
@@ -11,13 +11,13 @@ public final class AutoSprint extends Module {
 
     @Override
     protected void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.options != null) mc.options.sprintKey.setPressed(false);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options != null) mc.options.keySprint.setDown(false);
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         if (mc.player == null || !ModuleManager.screenOk(mc)) return;
-        mc.options.sprintKey.setPressed(true);
+        mc.options.keySprint.setDown(true);
     }
 }

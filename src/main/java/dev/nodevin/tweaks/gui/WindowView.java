@@ -5,8 +5,8 @@ import dev.nodevin.tweaks.config.Settings.StudioCfg;
 import dev.nodevin.tweaks.config.Settings.Widget;
 import dev.nodevin.tweaks.util.StudioActions;
 import dev.nodevin.tweaks.util.StudioRenderer;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
 
 /** Рисует окно Anti-AFK и его элементы. Одно и то же для редактора, окна и плашки в игре. */
 public final class WindowView {
@@ -16,7 +16,7 @@ public final class WindowView {
 
     // ------------------------------------------------------------------ примитивы
 
-    private static void rr(DrawContext g, int x, int y, int w, int h, int r, int color) {
+    private static void rr(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
         if (r <= 0 || w < 2 * r + 1 || h < 2 * r + 1) {
             g.fill(x, y, x + w, y + h, color);
             return;
@@ -30,14 +30,14 @@ public final class WindowView {
         }
     }
 
-    private static void ring(DrawContext g, int x, int y, int w, int h, int color) {
+    private static void ring(GuiGraphics g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
         g.fill(x, y + h - 1, x + w, y + h, color);
         g.fill(x, y, x + 1, y + h, color);
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
-    private static void outline(DrawContext g, int x, int y, int w, int h, int r, int color) {
+    private static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
         int rd = Math.max(0, Math.min(r, Math.min(w, h) / 2 - 1));
         g.fill(x + rd, y, x + w - rd, y + 1, color);
         g.fill(x + rd, y + h - 1, x + w - rd, y + h, color);
@@ -81,7 +81,7 @@ public final class WindowView {
         return light ? 0xFF55555C : 0xFF8A8A92;
     }
 
-    private static void put(DrawContext g, TextRenderer tr, String s, int x, int y, int color) {
+    private static void put(GuiGraphics g, Font tr, String s, int x, int y, int color) {
         dev.nodevin.tweaks.util.TextFx.draw(g, tr, s, x, y, color);
     }
 
@@ -108,7 +108,7 @@ public final class WindowView {
         return px >= ox && py >= oy && px < ox + c.width && py < oy + c.height;
     }
 
-    public static void drawFrame(DrawContext g, StudioCfg c, int x, int y) {
+    public static void drawFrame(GuiGraphics g, StudioCfg c, int x, int y) {
         int w = c.width, h = c.height, r = c.radius;
         int base = (Math.max(0x50, c.bgAlpha & 255) << 24) | (c.bgColor & 0xFFFFFF); // совсем прозрачное окно нечитаемо
         int ac = 0xFF000000 | (c.accent & 0xFFFFFF);
@@ -134,7 +134,7 @@ public final class WindowView {
         }
     }
 
-    public static void draw(DrawContext g, TextRenderer tr, StudioCfg c, int ox, int oy, int mx, int my,
+    public static void draw(GuiGraphics g, Font tr, StudioCfg c, int ox, int oy, int mx, int my,
                             String selectedId, boolean editing) {
         prep(c);
         drawFrame(g, c, ox, oy);
@@ -143,7 +143,7 @@ public final class WindowView {
             // акцент, слишком близкий к фону по яркости, заменяем на обычный цвет текста
             int bgl = dev.nodevin.tweaks.util.TextFx.lum(c.bgColor & 0xFFFFFF);
             if (Math.abs(dev.nodevin.tweaks.util.TextFx.lum(tc) - bgl) < 70 || (light != dev.nodevin.tweaks.util.TextFx.lum(tc) < 110)) tc = fgHi();
-            put(g, tr, tr.trimToWidth(c.title, c.width - 12), ox + 7, oy + 5, tc);
+            put(g, tr, tr.plainSubstrByWidth(c.title, c.width - 12), ox + 7, oy + 5, tc);
         }
         for (Widget w : c.widgets) {
             boolean hover = mx >= ox + w.x && my >= oy + w.y && mx < ox + w.x + w.w && my < oy + w.y + w.h;
@@ -157,7 +157,7 @@ public final class WindowView {
 
     // ------------------------------------------------------------------ элементы
 
-    private static void drawWidget(DrawContext g, TextRenderer tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing, int mx, int my) {
+    private static void drawWidget(GuiGraphics g, Font tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing, int mx, int my) {
         int ac = accentOf(c, w);
         boolean broken = !editing && !w.type.equals("TEXT") && !w.type.equals("IMAGE") && !w.type.equals("LINE") && !w.type.equals("GAME")
                 && !StudioActions.valid(w);
@@ -170,7 +170,7 @@ public final class WindowView {
                     StudioRenderer.drawIcon(g, x, y + (w.h - 16) / 2, w.icon, 16);
                     tx = x + 20;
                 }
-                String label = tr.trimToWidth(w.label.isEmpty() ? StudioActions.targetName(w.target) : w.label, w.w - sw - (tx - x) - 6);
+                String label = tr.plainSubstrByWidth(w.label.isEmpty() ? StudioActions.targetName(w.target) : w.label, w.w - sw - (tx - x) - 6);
                 put(g, tr, label, tx, y + (w.h - 8) / 2, broken ? muted() : hover ? fgHi() : fg());
                 int bx = x + w.w - sw, by = y + (w.h - sh) / 2;
                 rr(g, bx, by, sw, sh, 6, on ? ac : 0x55808090);
@@ -185,8 +185,8 @@ public final class WindowView {
                 g.fill(x + 3, y + 1, x + w.w - 3, y + 2, 0x50FFFFFF);
                 String label = w.label.isEmpty() ? StudioActions.targetName(w.target) : w.label;
                 int iw = w.icon.isEmpty() ? 0 : 18;
-                String t = tr.trimToWidth(label, w.w - 8 - iw);
-                int tw = tr.getWidth(t);
+                String t = tr.plainSubstrByWidth(label, w.w - 8 - iw);
+                int tw = tr.width(t);
                 int tx = x + (w.w - tw - iw) / 2;
                 if (iw > 0) StudioRenderer.drawIcon(g, tx, y + (w.h - 16) / 2, w.icon, 16);
                 put(g, tr, t, tx + iw, y + (w.h - 8) / 2, broken ? muted() : fgHi());
@@ -195,8 +195,8 @@ public final class WindowView {
                 var e = dev.nodevin.tweaks.util.SettingsRegistry.find(w.target);
                 String label = w.label.isEmpty() ? (e == null ? I18n.t("Ползунок") : e.label) : w.label;
                 String val = e == null ? "?" : StudioActions.valueText(w);
-                int vw = tr.getWidth(val);
-                put(g, tr, tr.trimToWidth(label, w.w - vw - 6), x, y + 1, fg());
+                int vw = tr.width(val);
+                put(g, tr, tr.plainSubstrByWidth(label, w.w - vw - 6), x, y + 1, fg());
                 put(g, tr, val, x + w.w - vw, y + 1, fgHi());
                 int ty = y + Math.min(w.h - 6, 14);
                 rr(g, x, ty, w.w, 4, 2, 0x55808090);
@@ -209,10 +209,10 @@ public final class WindowView {
             }
             case "TEXT" -> {
                 int col = w.color >= 0 ? (0xFF000000 | w.color) : fgHi();
-                String t = tr.trimToWidth(w.label, w.w);
+                String t = tr.plainSubstrByWidth(w.label, w.w);
                 int tx = x;
-                if ("CENTER".equals(w.align)) tx = x + (w.w - tr.getWidth(t)) / 2;
-                else if ("RIGHT".equals(w.align)) tx = x + w.w - tr.getWidth(t);
+                if ("CENTER".equals(w.align)) tx = x + (w.w - tr.width(t)) / 2;
+                else if ("RIGHT".equals(w.align)) tx = x + w.w - tr.width(t);
                 put(g, tr, t, tx, y + Math.max(0, (w.h - 8) / 2), col);
             }
             case "IMAGE" -> {

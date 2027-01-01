@@ -4,14 +4,13 @@ import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.ThemeManager;
 import dev.nodevin.tweaks.gui.ThemeManager.Kind;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.ItemStack;
-import net.minecraft.util.math.MathHelper;
-
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.util.Mth;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Небольшой immediate-mode UI-тулкит поверх DrawContext. Кнопки срабатывают по «тапу»
@@ -57,9 +56,9 @@ public final class Ui {
         int contentH;
     }
 
-    public DrawContext g;
-    public TextRenderer tr;
-    public MinecraftClient mc;
+    public GuiGraphics g;
+    public Font tr;
+    public Minecraft mc;
     public int mx, my;
     public boolean down;
     public boolean inputEnabled = true;
@@ -90,10 +89,10 @@ public final class Ui {
 
     // ------------------------------------------------------------------ frame / events
 
-    public void beginFrame(DrawContext g, int mx, int my) {
+    public void beginFrame(GuiGraphics g, int mx, int my) {
         this.g = g;
-        this.mc = MinecraftClient.getInstance();
-        this.tr = mc.textRenderer;
+        this.mc = Minecraft.getInstance();
+        this.tr = mc.font;
         this.mx = mx;
         this.my = my;
         this.idc = 0;
@@ -413,13 +412,13 @@ public final class Ui {
     // ------------------------------------------------------------------ text
 
     public int tw(String s) {
-        return tr.getWidth(I18n.t(s));
+        return tr.width(I18n.t(s));
     }
 
     public void text(String s, int x, int y, int color) {
         s = I18n.t(s);
         // у тёмного текста тень сливается с ним (чёрный на жёлтом) — рисуем без неё
-        g.drawText(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
+        g.drawString(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
     }
 
     public void textC(String s, R r, int color) {
@@ -428,11 +427,11 @@ public final class Ui {
 
     public String fit(String s, int w) {
         s = I18n.t(s);
-        return tw(s) <= w ? s : tr.trimToWidth(s, Math.max(0, w - tw("…"))) + "…";
+        return tw(s) <= w ? s : tr.plainSubstrByWidth(s, Math.max(0, w - tw("…"))) + "…";
     }
 
     public void item(ItemStack s, int x, int y) {
-        if (s != null && !s.isEmpty()) g.drawItem(s, x, y);
+        if (s != null && !s.isEmpty()) g.renderItem(s, x, y);
     }
 
     // ------------------------------------------------------------------ layout
@@ -487,7 +486,7 @@ public final class Ui {
             s.pos -= (float) scrollAcc * 16f;
             scrollAcc = 0;
         }
-        s.pos = MathHelper.clamp(s.pos, 0, Math.max(0, s.contentH - vp.h));
+        s.pos = Mth.clamp(s.pos, 0, Math.max(0, s.contentH - vp.h));
         g.enableScissor(vp.x, vp.y, vp.x2(), vp.y2());
         clip = vp;
         startLayout(vp.x, vp.y - (int) s.pos, vp.w - 7);
@@ -505,7 +504,7 @@ public final class Ui {
             dragStartPos = s.pos;
         }
         if (down && curScrollKey.equals(dragScroll)) {
-            s.pos = MathHelper.clamp(dragStartPos - (my - pressY), 0, Math.max(0, s.contentH - vp.h));
+            s.pos = Mth.clamp(dragStartPos - (my - pressY), 0, Math.max(0, s.contentH - vp.h));
         }
         g.disableScissor();
         clip = new R(0, 0, 100000, 100000);
@@ -532,7 +531,7 @@ public final class Ui {
         StringBuilder line = new StringBuilder();
         for (String word : s.split(" ")) {
             while (tw(word) > width && width > 8) {
-                String head = tr.trimToWidth(word, width);
+                String head = tr.plainSubstrByWidth(word, width);
                 if (head.isEmpty()) break;
                 if (line.length() > 0) {
                     out.add(line.toString());
@@ -637,10 +636,10 @@ public final class Ui {
         boolean tap = tapped(hit);
         if (drag || tap) {
             int px = tap ? clickX : mx;
-            float t = MathHelper.clamp((px - track.x) / (float) track.w, 0f, 1f);
+            float t = Mth.clamp((px - track.x) / (float) track.w, 0f, 1f);
             float nv = min + t * (max - min);
             nv = Math.round(nv / step) * step;
-            nv = MathHelper.clamp(nv, min, max);
+            nv = Mth.clamp(nv, min, max);
             if (nv != v) {
                 v = nv;
                 changed();
@@ -722,7 +721,7 @@ public final class Ui {
         if (value.isEmpty() && !focused) {
             text(fit(hint, w), r.x + 4, r.y + (r.h - 8) / 2, ThemeManager.dim());
         } else {
-            String shown = tw(value) > w ? tr.trimToWidth(value, w - 6, true) : value;
+            String shown = tw(value) > w ? tr.plainSubstrByWidth(value, w - 6, true) : value;
             boolean blink = focused && (System.currentTimeMillis() / 500) % 2 == 0;
             text(shown + (blink ? "_" : ""), r.x + 4, r.y + (r.h - 8) / 2, ThemeManager.text());
         }
@@ -818,7 +817,7 @@ public final class Ui {
         if (drag || tap) {
             int px = tap ? clickX : mx, py = tap ? clickY : my;
             double deg = Math.toDegrees(Math.atan2(px - cx, -(py - cy)));
-            float nv = MathHelper.clamp(Math.round(Math.abs((float) deg)), 1, 180);
+            float nv = Mth.clamp(Math.round(Math.abs((float) deg)), 1, 180);
             if (nv != angle) {
                 angle = nv;
                 changed();

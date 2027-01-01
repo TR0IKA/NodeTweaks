@@ -1,8 +1,8 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoWalk extends Module {
     private boolean holding;
@@ -13,21 +13,21 @@ public final class AutoWalk extends Module {
 
     @Override
     protected void onDisable() {
-        release(MinecraftClient.getInstance());
+        release(Minecraft.getInstance());
     }
 
-    private void release(MinecraftClient mc) {
-        if (holding && mc.options != null) mc.options.forwardKey.setPressed(false);
+    private void release(Minecraft mc) {
+        if (holding && mc.options != null) mc.options.keyUp.setDown(false);
         holding = false;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         if (!FarmUtil.ready(mc)) {
             release(mc);
             return;
         }
-        mc.options.forwardKey.setPressed(true);
+        mc.options.keyUp.setDown(true);
         holding = true;
     }
 }

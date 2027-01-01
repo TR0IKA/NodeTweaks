@@ -1,13 +1,12 @@
 package dev.nodevin.tweaks.games;
 
 import dev.nodevin.tweaks.util.I18n;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.Items;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Items;
 
 /** Реакция: дождитесь зелёного и нажмите как можно быстрее. */
 public final class Reaction extends Game {
@@ -27,7 +26,7 @@ public final class Reaction extends Game {
     }
 
     @Override
-    protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
         tick();
         int color;
         String l1, l2 = "";

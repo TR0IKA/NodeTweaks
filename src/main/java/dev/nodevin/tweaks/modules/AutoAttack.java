@@ -7,25 +7,25 @@ import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AttackCfg;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.Hand;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.RaycastContext;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
+import net.minecraft.world.phys.Vec3;
 
 public final class AutoAttack extends Module {
     private long nextAt;
     private boolean jumpRelease;
     /** Точка хитбокса, в которую есть прямая видимость (для наведения). null — не вычислялась. */
-    private Vec3d sightPoint;
+    private Vec3 sightPoint;
 
     public AutoAttack() {
         super("autoattack", "Auto Attack", "Бьёт выбранные цели рядом с вами", new ItemStack(Items.IRON_SWORD));
@@ -40,22 +40,22 @@ public final class AutoAttack extends Module {
     @Override
     protected void onDisable() {
         RotationController.release();
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (jumpRelease && mc.options != null) mc.options.jumpKey.setPressed(false);
+        Minecraft mc = Minecraft.getInstance();
+        if (jumpRelease && mc.options != null) mc.options.keyJump.setDown(false);
         jumpRelease = false;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.world == null || mc.interactionManager == null) return;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.level == null || mc.gameMode == null) return;
         if (jumpRelease) {
-            mc.options.jumpKey.setPressed(false);
+            mc.options.keyJump.setDown(false);
             jumpRelease = false;
         }
         if (!ModuleManager.screenOk(mc) || !p.isAlive() || p.isSpectator()) return;
         if (UseCoordinator.isBusy()) return; // не прерываем еду
-        boolean shieldUp = p.isUsingItem() && p.getActiveItem().isOf(Items.SHIELD);
+        boolean shieldUp = p.isUsingItem() && p.getUseItem().is(Items.SHIELD);
         if (p.isUsingItem() && !shieldUp) return;
 
         AttackCfg c = ConfigManager.get().attack;
@@ -65,7 +65,7 @@ public final class AutoAttack extends Module {
         if (target == null) return;
 
         // оружие: взять лучшее из хотбара или не бить без оружия
-        if ((c.autoSwitch || c.weaponOnly) && !Gear.isWeapon(p.getMainHandStack())) {
+        if ((c.autoSwitch || c.weaponOnly) && !Gear.isWeapon(p.getMainHandItem())) {
             if (c.autoSwitch && switchToWeapon(p)) return; // слот сменится, бьём со следующего тика
             if (c.weaponOnly) return;
         }
@@ -75,14 +75,14 @@ public final class AutoAttack extends Module {
 
         // только цель под прицелом: бьём то, на что реально смотрит перекрестие (если не навелись — не бьём)
         if (c.onlyCrosshair) {
-            Entity ce = mc.targetedEntity;
+            Entity ce = mc.crosshairPickEntity;
             if (ce == null || ce == p || !ce.isAlive() || !ce.isAttackable() || !TargetFilter.allowed(ce, c)) return;
-            Box cb = ce.getBoundingBox();
-            Vec3d eyeP = p.getEyePos();
-            double ddx = eyeP.x - MathHelper.clamp(eyeP.x, cb.minX, cb.maxX);
-            double ddy = eyeP.y - MathHelper.clamp(eyeP.y, cb.minY, cb.maxY);
-            double ddz = eyeP.z - MathHelper.clamp(eyeP.z, cb.minZ, cb.maxZ);
-            double reach = Math.min(c.radius, p.getEntityInteractionRange());
+            AABB cb = ce.getBoundingBox();
+            Vec3 eyeP = p.getEyePosition();
+            double ddx = eyeP.x - Mth.clamp(eyeP.x, cb.minX, cb.maxX);
+            double ddy = eyeP.y - Mth.clamp(eyeP.y, cb.minY, cb.maxY);
+            double ddz = eyeP.z - Mth.clamp(eyeP.z, cb.minZ, cb.maxZ);
+            double reach = Math.min(c.radius, p.entityInteractionRange());
             if (ddx * ddx + ddy * ddy + ddz * ddz > reach * reach) return;
             target = ce;
             aimed = true;
@@ -90,13 +90,13 @@ public final class AutoAttack extends Module {
 
         long now = System.currentTimeMillis();
         if (now < nextAt || !aimed) return;
-        if (c.respectCooldown && p.getAttackCooldownProgress(0f) < 0.99f) return;
+        if (c.respectCooldown && p.getAttackStrengthScale(0f) < 0.99f) return;
 
         // критические удары: прыгнуть и ударить на спуске
         if (c.crit) {
-            boolean falling = !p.isOnGround() && p.getVelocity().y < -0.05 && !p.isTouchingWater() && !p.isClimbing();
-            if (p.isOnGround()) {
-                mc.options.jumpKey.setPressed(true);
+            boolean falling = !p.onGround() && p.getDeltaMovement().y < -0.05 && !p.isInWater() && !p.onClimbable();
+            if (p.onGround()) {
+                mc.options.keyJump.setDown(true);
                 jumpRelease = true;
                 return;
             }
@@ -106,18 +106,18 @@ public final class AutoAttack extends Module {
         // щит опускается ровно в момент удара (если Auto Shield включён и это разрешено)
         if (shieldUp && (!ConfigManager.get().shield.lowerOnAutoAttack || !AutoShield.lowerForAction(mc, p))) return;
 
-        mc.interactionManager.attackEntity(p, target);
-        p.swingHand(Hand.MAIN_HAND);
+        mc.gameMode.attack(p, target);
+        p.swing(InteractionHand.MAIN_HAND);
         Stats.hits++;
         nextAt = now + c.intervalMs;
         RotationController.trigger();
     }
 
-    private boolean switchToWeapon(ClientPlayerEntity p) {
-        PlayerInventory inv = p.getInventory();
+    private boolean switchToWeapon(LocalPlayer p) {
+        Inventory inv = p.getInventory();
         int best = -1, bestScore = -1;
         for (int i = 0; i < 9; i++) {
-            ItemStack s = inv.getStack(i);
+            ItemStack s = inv.getItem(i);
             if (!Gear.isWeapon(s)) continue;
             int score = Gear.tier(Gear.path(s));
             if (score > bestScore) {
@@ -131,33 +131,33 @@ public final class AutoAttack extends Module {
     }
 
     /** Плавно наводит камеру на видимую точку хитбокса (по умолчанию центр). true — цель в прицеле. */
-    private boolean aimAt(ClientPlayerEntity p, Entity t, float speed) {
-        Vec3d to = sightPoint != null ? sightPoint : t.getBoundingBox().getCenter();
+    private boolean aimAt(LocalPlayer p, Entity t, float speed) {
+        Vec3 to = sightPoint != null ? sightPoint : t.getBoundingBox().getCenter();
         // настройка хранится в градусах за тик — переводим в градусы в секунду
         SmoothAim.set(t, to, speed * 20f);
         return SmoothAim.near(p, to, 8f);
     }
 
-    private Entity findTarget(MinecraftClient mc, ClientPlayerEntity p, AttackCfg c) {
+    private Entity findTarget(Minecraft mc, LocalPlayer p, AttackCfg c) {
         // Сервер засчитывает удар только в пределах дальности взаимодействия (обычно 3 блока) — до хитбокса, а не до центра.
-        double reach = Math.min(c.radius, p.getEntityInteractionRange());
+        double reach = Math.min(c.radius, p.entityInteractionRange());
         double maxSq = reach * reach;
-        Vec3d eye = p.getEyePos();
+        Vec3 eye = p.getEyePosition();
         boolean lowHp = "LOWEST_HEALTH".equals(c.priority);
         Entity best = null;
-        Vec3d bestPoint = null;
+        Vec3 bestPoint = null;
         double bestScore = Double.MAX_VALUE;
-        for (Entity e : mc.world.getEntities()) {
+        for (Entity e : mc.level.entitiesForRendering()) {
             if (e == p || !e.isAlive() || !e.isAttackable()) continue;
-            if (e instanceof LivingEntity le && le.isDead()) continue;
-            Box b = e.getBoundingBox();
-            double dx = eye.x - MathHelper.clamp(eye.x, b.minX, b.maxX);
-            double dy = eye.y - MathHelper.clamp(eye.y, b.minY, b.maxY);
-            double dz = eye.z - MathHelper.clamp(eye.z, b.minZ, b.maxZ);
+            if (e instanceof LivingEntity le && le.isDeadOrDying()) continue;
+            AABB b = e.getBoundingBox();
+            double dx = eye.x - Mth.clamp(eye.x, b.minX, b.maxX);
+            double dy = eye.y - Mth.clamp(eye.y, b.minY, b.maxY);
+            double dz = eye.z - Mth.clamp(eye.z, b.minZ, b.maxZ);
             double d = dx * dx + dy * dy + dz * dz;
             if (d > maxSq) continue;
             if (!TargetFilter.allowed(e, c)) continue;
-            Vec3d point = null;
+            Vec3 point = null;
             if (c.requireSight) {
                 // Видимость проверяем по нескольким точкам хитбокса, а не только по глазам цели:
                 // иначе мобы в ямах и на фермах (виден только низ/ноги) считались «за стеной».
@@ -177,25 +177,25 @@ public final class AutoAttack extends Module {
     }
 
     /** Первая точка хитбокса, до которой от глаз нет блоков на пути. null — цель действительно закрыта. */
-    private static Vec3d visiblePoint(MinecraftClient mc, ClientPlayerEntity p, Entity e, Vec3d eye) {
-        Box b = e.getBoundingBox();
-        Vec3d center = b.getCenter();
-        Vec3d near = new Vec3d(
-                MathHelper.clamp(eye.x, b.minX, b.maxX),
-                MathHelper.clamp(eye.y, b.minY, b.maxY),
-                MathHelper.clamp(eye.z, b.minZ, b.maxZ));
+    private static Vec3 visiblePoint(Minecraft mc, LocalPlayer p, Entity e, Vec3 eye) {
+        AABB b = e.getBoundingBox();
+        Vec3 center = b.getCenter();
+        Vec3 near = new Vec3(
+                Mth.clamp(eye.x, b.minX, b.maxX),
+                Mth.clamp(eye.y, b.minY, b.maxY),
+                Mth.clamp(eye.z, b.minZ, b.maxZ));
         // чуть вглубь хитбокса, чтобы луч не упирался в ребро соседнего блока
-        Vec3d nearIn = near.add(center.subtract(near).multiply(0.15));
-        Vec3d[] pts = {
+        Vec3 nearIn = near.add(center.subtract(near).scale(0.15));
+        Vec3[] pts = {
                 nearIn,
                 center,
-                new Vec3d(center.x, b.minY + 0.1, center.z),   // ноги
-                new Vec3d(center.x, b.maxY - 0.1, center.z),   // голова
-                e.getEyePos()
+                new Vec3(center.x, b.minY + 0.1, center.z),   // ноги
+                new Vec3(center.x, b.maxY - 0.1, center.z),   // голова
+                e.getEyePosition()
         };
-        for (Vec3d pt : pts) {
-            RaycastContext ctx = new RaycastContext(eye, pt, RaycastContext.ShapeType.COLLIDER, RaycastContext.FluidHandling.NONE, p);
-            if (mc.world.raycast(ctx).getType() == HitResult.Type.MISS) return pt;
+        for (Vec3 pt : pts) {
+            ClipContext ctx = new ClipContext(eye, pt, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, p);
+            if (mc.level.clip(ctx).getType() == HitResult.Type.MISS) return pt;
         }
         return null;
     }

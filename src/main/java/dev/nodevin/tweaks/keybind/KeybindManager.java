@@ -1,17 +1,17 @@
 package dev.nodevin.tweaks.keybind;
 
 import dev.nodevin.tweaks.util.I18n;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.MainScreen;
 import dev.nodevin.tweaks.modules.Module;
 import dev.nodevin.tweaks.modules.ModuleManager;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
 
 import java.util.HashMap;
 import java.util.Map;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
 
 /**
  * Собственная система биндов: коды хранятся в конфиге/профиле и опрашиваются через GLFW.
@@ -25,15 +25,15 @@ public final class KeybindManager {
 
     private KeybindManager() {}
 
-    public static void tick(MinecraftClient mc) {
+    public static void tick(Minecraft mc) {
         if (mc.getWindow() == null) return;
-        long h = mc.getWindow().getHandle();
+        long h = mc.getWindow().handle();
         for (Map.Entry<String, Integer> e : ConfigManager.get().binds.entrySet()) {
             int code = e.getValue();
             boolean now = code >= 0 && isDown(h, code);
             boolean was = PREV.getOrDefault(e.getKey(), false);
             PREV.put(e.getKey(), now);
-            if (!now || was || mc.currentScreen != null) continue;
+            if (!now || was || mc.screen != null) continue;
             if (MENU.equals(e.getKey())) {
                 mc.setScreen(new MainScreen(null));
             } else if ("afkwindow".equals(e.getKey())) {
@@ -61,7 +61,7 @@ public final class KeybindManager {
         if (code < 0) return I18n.t("не назначено");
         if (code >= MOUSE_BASE) return I18n.t("Мышь ") + (code - MOUSE_BASE + 1);
         try {
-            return InputUtil.Type.KEYSYM.createFromCode(code).getLocalizedText().getString();
+            return InputConstants.Type.KEYSYM.getOrCreate(code).getDisplayName().getString();
         } catch (Throwable t) {
             return I18n.t("Клавиша ") + code;
         }
@@ -83,13 +83,13 @@ public final class KeybindManager {
             if (!e.getKey().equals(id) && e.getValue() == code) return moduleTitle(e.getKey());
         }
         try {
-            MinecraftClient mc = MinecraftClient.getInstance();
-            InputUtil.Key key = code >= MOUSE_BASE
-                    ? InputUtil.Type.MOUSE.createFromCode(code - MOUSE_BASE)
-                    : InputUtil.Type.KEYSYM.createFromCode(code);
-            String tk = key.getTranslationKey();
-            for (KeyBinding kb : mc.options.allKeys) {
-                if (tk.equals(kb.getBoundKeyTranslationKey())) return I18n.t("управление игры");
+            Minecraft mc = Minecraft.getInstance();
+            InputConstants.Key key = code >= MOUSE_BASE
+                    ? InputConstants.Type.MOUSE.getOrCreate(code - MOUSE_BASE)
+                    : InputConstants.Type.KEYSYM.getOrCreate(code);
+            String tk = key.getName();
+            for (KeyMapping kb : mc.options.keyMappings) {
+                if (tk.equals(kb.saveString())) return I18n.t("управление игры");
             }
         } catch (Throwable ignored) {
         }

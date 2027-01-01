@@ -8,14 +8,13 @@ import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.modules.ActionBinds;
 import dev.nodevin.tweaks.modules.AutoPlant;
 import dev.nodevin.tweaks.modules.GhostBlocks;
-import net.minecraft.item.Item;
 import dev.nodevin.tweaks.modules.AutoVault;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import dev.nodevin.tweaks.util.ItemCatalog;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-
 import java.util.Arrays;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /**
  * Страницы: PvP, Выживание, Фарм, Движение, Твики, Anti-AFK.
@@ -392,7 +391,7 @@ public final class Pages2 {
                 on = true;
             }
             ui.buttonBox(c, ui.hovered(c), on);
-            ui.item(item.getDefaultStack(), c.x + 3, c.y + 3);
+            ui.item(item.getDefaultInstance(), c.x + 3, c.y + 3);
         }
         ui.flowEnd();
         Item chosen = ItemCatalog.byId(t.vaultItem);

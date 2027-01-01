@@ -1,10 +1,9 @@
 package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.combat.RotationController;
-import net.minecraft.client.MinecraftClient;
-
 import java.util.ArrayList;
 import java.util.List;
+import net.minecraft.client.Minecraft;
 
 public final class ModuleManager {
     private static final List<Module> MODULES = new ArrayList<>();
@@ -69,14 +68,14 @@ public final class ModuleManager {
     }
 
     /** Модули работают без экрана и при открытых окнах самого мода (меню, Студия, окно Anti-AFK). */
-    public static boolean screenOk(MinecraftClient mc) {
-        net.minecraft.client.gui.screen.Screen sc = mc.currentScreen;
+    public static boolean screenOk(Minecraft mc) {
+        net.minecraft.client.gui.screens.Screen sc = mc.screen;
         return sc == null || sc instanceof dev.nodevin.tweaks.gui.UiScreen || sc instanceof dev.nodevin.tweaks.gui.MainScreen;
     }
 
-    public static void tick(MinecraftClient mc) {
+    public static void tick(Minecraft mc) {
         GhostBlocks.checkWorld(mc);
-        boolean inWorld = mc.player != null && mc.world != null;
+        boolean inWorld = mc.player != null && mc.level != null;
         if (!inWorld) {
             if (wasInWorld) stopAll();
             wasInWorld = false;
@@ -147,11 +146,11 @@ public final class ModuleManager {
 
     public static void stopAllExcept(Module keep) {
         for (Module m : MODULES) if (m != keep) m.setEnabled(false, false);
-        UseCoordinator.abort(MinecraftClient.getInstance());
+        UseCoordinator.abort(Minecraft.getInstance());
     }
 
     public static void stopAll() {
         for (Module m : MODULES) m.setEnabled(false, false);
-        UseCoordinator.abort(MinecraftClient.getInstance());
+        UseCoordinator.abort(Minecraft.getInstance());
     }
 }

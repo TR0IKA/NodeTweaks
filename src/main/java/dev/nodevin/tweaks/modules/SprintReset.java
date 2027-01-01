@@ -1,8 +1,8 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Сбрасывает спринт сразу после удара, чтобы следующий удар снова отбрасывал. */
 public final class SprintReset extends Module {
@@ -22,7 +22,7 @@ public final class SprintReset extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         if (attacked && mc.player != null && mc.player.isSprinting()) mc.player.setSprinting(false);
         attacked = false;
     }

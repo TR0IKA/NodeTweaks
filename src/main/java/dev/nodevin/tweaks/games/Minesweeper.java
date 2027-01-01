@@ -1,14 +1,13 @@
 package dev.nodevin.tweaks.games;
 
 import dev.nodevin.tweaks.util.I18n;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.Items;
-
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Items;
 
 /** Сапёр. Нажатие открывает клетку; кнопка «Флаг» переключает режим флажков (нужно для телефона). */
 public final class Minesweeper extends Game {
@@ -146,7 +145,7 @@ public final class Minesweeper extends Game {
     // ------------------------------------------------------------------ рисование
 
     /** Флажок, нарисованный прямоугольниками: древко, красный вымпел и основание. */
-    private static void drawFlag(DrawContext g, int x, int y, int ts, float scale, int yoff) {
+    private static void drawFlag(GuiGraphics g, int x, int y, int ts, float scale, int yoff) {
         if (scale <= 0.02f) return;
         float s = ts * scale;
         int cx = x + ts / 2;
@@ -167,7 +166,7 @@ public final class Minesweeper extends Game {
     }
 
     /** Мина: чёрный шар с шипами и бликом. */
-    private static void drawMine(DrawContext g, int cx, int cy, int r) {
+    private static void drawMine(GuiGraphics g, int cx, int cy, int r) {
         if (r < 2) return;
         circle(g, cx, cy, r, 0xFF0E1015);
         g.fill(cx - r - 2, cy, cx + r + 3, cy + 1, 0xFF0E1015);
@@ -181,7 +180,7 @@ public final class Minesweeper extends Game {
     }
 
     @Override
-    protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
         long now = System.currentTimeMillis();
         int bw = (w - 10) / 3;
         button(g, tr, NAMES[diff], x + 3, y + 3, bw, 15, mx, my, false);
@@ -194,7 +193,7 @@ public final class Minesweeper extends Game {
         text(g, tr, String.valueOf(mines - flags), x + 18, y + 22, 0xFFFFFFFF);
         long ms = !started ? 0 : (over ? endMs : now) - startMs;
         String status = over ? (won ? I18n.t("Победа! ") : I18n.t("Взрыв! ")) + time(ms) : time(ms);
-        text(g, tr, status, x + w - tr.getWidth(status) - 5, y + 22, over ? (won ? 0xFF4DD68C : 0xFFFF6B6B) : 0xFFC3CAE0);
+        text(g, tr, status, x + w - tr.width(status) - 5, y + 22, over ? (won ? 0xFF4DD68C : 0xFFFF6B6B) : 0xFFC3CAE0);
 
         int[] gm = geom(w, h);
         int cell = gm[0], ox = x + gm[1], oy = y + gm[2];

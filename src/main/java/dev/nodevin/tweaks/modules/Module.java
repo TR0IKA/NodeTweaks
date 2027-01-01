@@ -1,8 +1,8 @@
 package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.util.Notify;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
 
 public abstract class Module {
     public final String id;
@@ -47,5 +47,5 @@ public abstract class Module {
     protected void onDisable() {}
 
     /** Вызывается каждый клиентский тик, только пока модуль включён. */
-    public abstract void tick(MinecraftClient mc);
+    public abstract void tick(Minecraft mc);
 }

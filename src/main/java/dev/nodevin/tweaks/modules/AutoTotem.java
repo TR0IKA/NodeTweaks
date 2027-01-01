@@ -2,12 +2,12 @@ package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Держит тотем бессмертия во второй руке. Если там щит и включён Auto Shield — не трогает. */
 public final class AutoTotem extends Module {
@@ -18,24 +18,24 @@ public final class AutoTotem extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null) return;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.gameMode == null) return;
         if (cooldown > 0) {
             cooldown--;
             return;
         }
         if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy() || p.isUsingItem()) return;
-        ItemStack off = p.getOffHandStack();
-        if (off.isOf(Items.TOTEM_OF_UNDYING)) return;
+        ItemStack off = p.getOffhandItem();
+        if (off.is(Items.TOTEM_OF_UNDYING)) return;
         Module shield = ModuleManager.get("autoshield");
-        if (off.isOf(Items.SHIELD) && shield != null && shield.isEnabled()) return;
+        if (off.is(Items.SHIELD) && shield != null && shield.isEnabled()) return;
 
-        PlayerInventory inv = p.getInventory();
+        Inventory inv = p.getInventory();
         for (int i = 0; i < 36; i++) {
-            if (inv.getStack(i).isOf(Items.TOTEM_OF_UNDYING)) {
+            if (inv.getItem(i).is(Items.TOTEM_OF_UNDYING)) {
                 int handlerSlot = i < 9 ? 36 + i : i;
-                mc.interactionManager.clickSlot(p.playerScreenHandler.syncId, handlerSlot, 40, SlotActionType.SWAP, p);
+                mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, handlerSlot, 40, ClickType.SWAP, p);
                 cooldown = 6;
                 Stats.totems++;
                 Stats.log(I18n.t("Тотем во вторую руку"));

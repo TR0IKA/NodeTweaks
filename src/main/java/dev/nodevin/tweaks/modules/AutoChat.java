@@ -2,12 +2,11 @@ package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ChatCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-
 import java.util.Random;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoChat extends Module {
     public static final int MAX_LEN = 256;
@@ -26,9 +25,9 @@ public final class AutoChat extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || p.networkHandler == null) return;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || p.connection == null) return;
         ChatCfg c = ConfigManager.get().chat;
         if (c.messages.isEmpty()) return;
         long now = System.currentTimeMillis();
@@ -51,12 +50,12 @@ public final class AutoChat extends Module {
         nextAt = now + Math.max(1000, delay);
     }
 
-    private static void send(ClientPlayerEntity p, String msg) {
+    private static void send(LocalPlayer p, String msg) {
         msg = msg.trim();
         if (msg.isEmpty()) return;
         if (msg.length() > MAX_LEN) msg = msg.substring(0, MAX_LEN);
         // штатная система чата клиента (подпись/сервер-фильтры работают как обычно)
-        if (msg.startsWith("/")) p.networkHandler.sendChatCommand(msg.substring(1));
-        else p.networkHandler.sendChatMessage(msg);
+        if (msg.startsWith("/")) p.connection.sendCommand(msg.substring(1));
+        else p.connection.sendChat(msg);
     }
 }

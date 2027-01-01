@@ -1,20 +1,20 @@
 package dev.nodevin.tweaks.gui;
 
 import dev.nodevin.tweaks.util.I18n;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import dev.nodevin.tweaks.NodeTweaks;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.Modals.Modal;
 import dev.nodevin.tweaks.gui.components.Ui;
 import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.keybind.KeybindManager;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.text.Text;
 
 /** Главное окно NodeTweaks: шапка, навигация, страницы и модальные окна. */
 public class MainScreen extends Screen {
@@ -35,7 +35,7 @@ public class MainScreen extends Screen {
         final String title;
         final ItemStack icon;
 
-        Page(String t, net.minecraft.item.Item i) {
+        Page(String t, net.minecraft.world.item.Item i) {
             title = t;
             icon = new ItemStack(i);
         }
@@ -63,7 +63,7 @@ public class MainScreen extends Screen {
     }
 
     public MainScreen(Screen parent, Page start) {
-        super(Text.literal("NodeTweaks"));
+        super(Component.literal("NodeTweaks"));
         this.parent = parent;
         this.page = start;
     }
@@ -111,7 +111,7 @@ public class MainScreen extends Screen {
     // ------------------------------------------------------------------ screen
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false; // в одиночной игре мир продолжает идти — модули работают
     }
 
@@ -122,12 +122,12 @@ public class MainScreen extends Screen {
     }
 
     @Override
-    public void close() {
-        if (client != null) client.setScreen(parent);
+    public void onClose() {
+        if (minecraft != null) minecraft.setScreen(parent);
     }
 
     @Override
-    public void render(DrawContext g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         ui.beginFrame(g, mouseX, mouseY);
         ui.inputEnabled = modal == null;
         ui.background(width, height);
@@ -145,7 +145,7 @@ public class MainScreen extends Screen {
         ui.text(compact ? ui.fit(page.title, win.w - 28 - ui.tw("NodeTweaks") - 40) : "v" + NodeTweaks.VERSION,
                 win.x + 28 + ui.tw("NodeTweaks") + 5, win.y + 6, ThemeManager.dim());
         R x = new R(win.x2() - 22, win.y + 5, 16, 16);
-        if (ui.button(x, "×", false)) close();
+        if (ui.button(x, "×", false)) onClose();
         ui.fill(win.x + 4, win.y + 26, win.w - 8, 1, ThemeManager.border());
 
         // навигация
@@ -236,7 +236,7 @@ public class MainScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         if (listening != null) {
             int b = click.button();
             if (b >= 2) assignBind(KeybindManager.MOUSE_BASE + b);
@@ -248,13 +248,13 @@ public class MainScreen extends Screen {
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         ui.release();
         return true;
     }
 
     @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+    public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
         ui.dragTo((int) click.x(), (int) click.y());
         return true;
     }
@@ -266,7 +266,7 @@ public class MainScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyInput input) {
+    public boolean keyPressed(KeyEvent input) {
         int key = input.key();
         if (listening != null) {
             if (key == 256) listening = null;
@@ -278,24 +278,24 @@ public class MainScreen extends Screen {
                 modal = null;
                 ui.clearFocus();
             } else if (ui.hasFocus()) ui.clearFocus();
-            else close();
+            else onClose();
             return true;
         }
         if (ui.hasFocus()) {
             if (key == 259) ui.backspace();
             else if (key == 257 || key == 335) ui.enter();
-            else if (key == 86 && (input.modifiers() & 2) != 0 && client != null) ui.paste(client.keyboard.getClipboard());
+            else if (key == 86 && (input.modifiers() & 2) != 0 && minecraft != null) ui.paste(minecraft.keyboardHandler.getClipboard());
             return true;
         }
         if (modal == null && key == ConfigManager.get().binds.getOrDefault(KeybindManager.MENU, -1)) {
-            close();
+            onClose();
             return true;
         }
         return false;
     }
 
     @Override
-    public boolean charTyped(CharInput input) {
+    public boolean charTyped(CharacterEvent input) {
         if (ui.hasFocus()) ui.typed(new String(Character.toChars(input.codepoint())));
         return true;
     }

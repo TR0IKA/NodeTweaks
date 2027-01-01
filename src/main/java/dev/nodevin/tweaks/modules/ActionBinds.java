@@ -1,19 +1,18 @@
 package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.util.I18n;
+import com.mojang.blaze3d.platform.InputConstants;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Notify;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.util.InputUtil;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-
 import java.util.List;
 import java.util.function.Predicate;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Одноразовые действия по клавише: бросить жемчуг, заряд ветра, фейерверк, зелье, выпад копьём. */
 public final class ActionBinds {
@@ -44,18 +43,18 @@ public final class ActionBinds {
 
     private static Predicate<ItemStack> matcher(String id) {
         return switch (id) {
-            case "act:pearl" -> s -> s.isOf(Items.ENDER_PEARL);
-            case "act:windcharge" -> s -> s.isOf(Items.WIND_CHARGE);
-            case "act:firework" -> s -> s.isOf(Items.FIREWORK_ROCKET);
-            case "act:potion" -> s -> s.isOf(Items.SPLASH_POTION);
+            case "act:pearl" -> s -> s.is(Items.ENDER_PEARL);
+            case "act:windcharge" -> s -> s.is(Items.WIND_CHARGE);
+            case "act:firework" -> s -> s.is(Items.FIREWORK_ROCKET);
+            case "act:potion" -> s -> s.is(Items.SPLASH_POTION);
             default -> s -> false;
         };
     }
 
     public static void run(String id) {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null || mc.currentScreen != null || !p.isAlive()) return;
+        Minecraft mc = Minecraft.getInstance();
+        LocalPlayer p = mc.player;
+        if (p == null || mc.gameMode == null || mc.screen != null || !p.isAlive()) return;
         switch (id) {
             case "act:ghostplace" -> {
                 GhostBlocks.placeAtCrosshair();
@@ -77,9 +76,9 @@ public final class ActionBinds {
             return;
         }
         Predicate<ItemStack> m = matcher(id);
-        Hand hand = Hand.MAIN_HAND;
+        InteractionHand hand = InteractionHand.MAIN_HAND;
         int prev = p.getInventory().getSelectedSlot();
-        if (m.test(p.getOffHandStack())) hand = Hand.OFF_HAND;
+        if (m.test(p.getOffhandItem())) hand = InteractionHand.OFF_HAND;
         else {
             int slot = FarmUtil.hotbar(p, m);
             if (slot < 0) {
@@ -88,24 +87,24 @@ public final class ActionBinds {
             }
             p.getInventory().setSelectedSlot(slot);
         }
-        ActionResult r = mc.interactionManager.interactItem(p, hand);
-        if (r.isAccepted()) p.swingHand(hand);
+        InteractionResult r = mc.gameMode.useItem(p, hand);
+        if (r.consumesAction()) p.swing(hand);
         p.getInventory().setSelectedSlot(prev);
     }
 
     private static boolean hasLunge(ItemStack s) {
         try {
-            return s.getEnchantments().getEnchantments().stream()
-                    .anyMatch(e -> e.getKey().map(k -> k.getValue().getPath().equals("lunge")).orElse(false));
+            return s.getEnchantments().keySet().stream()
+                    .anyMatch(e -> e.unwrapKey().map(k -> k.identifier().getPath().equals("lunge")).orElse(false));
         } catch (Throwable t) {
             return false;
         }
     }
 
-    private static void spear(MinecraftClient mc, ClientPlayerEntity p) {
+    private static void spear(Minecraft mc, LocalPlayer p) {
         if (spearPrev >= 0) return; // предыдущий выпад ещё идёт
         // Lunge не срабатывает при сытости 6 и ниже
-        if (p.getHungerManager().getFoodLevel() <= 6 && !p.isCreative()) {
+        if (p.getFoodData().getFoodLevel() <= 6 && !p.isCreative()) {
             Notify.info(I18n.t("Рывок копьём: сытость 6 или ниже, Lunge не сработает. Поешьте."));
             return;
         }
@@ -127,7 +126,7 @@ public final class ActionBinds {
     }
 
     /** Ведёт выпад по тикам и возвращает слот. */
-    public static void tick(MinecraftClient mc) {
+    public static void tick(Minecraft mc) {
         if (spearPrev < 0) return;
         if (mc.player == null) {
             spearPrev = -1;
@@ -136,7 +135,7 @@ public final class ActionBinds {
         }
         if (spearStage == 1) {
             // обычный клик: игра обработает его в начале следующего тика уже с копьём в руке
-            KeyBinding.onKeyPressed(InputUtil.fromTranslationKey(mc.options.attackKey.getBoundKeyTranslationKey()));
+            KeyMapping.click(InputConstants.getKey(mc.options.keyAttack.saveString()));
             spearStage = 2;
             spearTicks = 3;
             return;

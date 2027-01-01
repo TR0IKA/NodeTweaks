@@ -3,13 +3,13 @@ package dev.nodevin.tweaks.modules;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.util.Gear;
 import dev.nodevin.tweaks.util.Stats;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.entity.player.PlayerInventory;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Надевает лучшую броню (по материалу) из инвентаря. */
 public final class AutoArmor extends Module {
@@ -21,31 +21,31 @@ public final class AutoArmor extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
-        if (p == null || mc.interactionManager == null) return;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
+        if (p == null || mc.gameMode == null) return;
         if (cooldown > 0) {
             cooldown--;
             return;
         }
         if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy() || p.isUsingItem()) return;
-        PlayerInventory inv = p.getInventory();
+        Inventory inv = p.getInventory();
         for (int i = 0; i < 36; i++) {
-            ItemStack s = inv.getStack(i);
+            ItemStack s = inv.getItem(i);
             int slot = Gear.armorSlot(s);
             if (slot < 0) continue;
-            ItemStack worn = p.getEquippedStack(SLOTS[slot]);
+            ItemStack worn = p.getItemBySlot(SLOTS[slot]);
             int wornScore = worn.isEmpty() ? 0 : Gear.tier(Gear.path(worn));
             if (Gear.tier(Gear.path(s)) <= wornScore) continue;
             int invSlot = i < 9 ? 36 + i : i;
             int armorSlot = 5 + slot; // 5..8 = голова..ступни в обработчике игрока
-            int sync = p.playerScreenHandler.syncId;
-            mc.interactionManager.clickSlot(sync, invSlot, 0, SlotActionType.PICKUP, p);
-            mc.interactionManager.clickSlot(sync, armorSlot, 0, SlotActionType.PICKUP, p);
-            mc.interactionManager.clickSlot(sync, invSlot, 0, SlotActionType.PICKUP, p);
+            int sync = p.inventoryMenu.containerId;
+            mc.gameMode.handleInventoryMouseClick(sync, invSlot, 0, ClickType.PICKUP, p);
+            mc.gameMode.handleInventoryMouseClick(sync, armorSlot, 0, ClickType.PICKUP, p);
+            mc.gameMode.handleInventoryMouseClick(sync, invSlot, 0, ClickType.PICKUP, p);
             cooldown = 10;
             Stats.armor++;
-            Stats.log(I18n.t("Надета броня: ") + s.getName().getString());
+            Stats.log(I18n.t("Надета броня: ") + s.getHoverName().getString());
             return;
         }
     }

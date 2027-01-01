@@ -3,12 +3,12 @@ package dev.nodevin.tweaks.gui;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.Modals.Modal;
 import dev.nodevin.tweaks.gui.components.Ui;
-import net.minecraft.client.gui.Click;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.gui.screen.Screen;
-import net.minecraft.client.input.CharInput;
-import net.minecraft.client.input.KeyInput;
-import net.minecraft.text.Text;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.CharacterEvent;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
 
 /** Базовый экран на собственном UI-тулките: события мыши/клавиатуры, модальные окна, фон темы. */
 public abstract class UiScreen extends Screen {
@@ -17,11 +17,11 @@ public abstract class UiScreen extends Screen {
     protected Modal modal;
 
     protected UiScreen(String title, Screen parent) {
-        super(Text.literal(title));
+        super(Component.literal(title));
         this.parent = parent;
     }
 
-    protected abstract void content(DrawContext g, int mx, int my);
+    protected abstract void content(GuiGraphics g, int mx, int my);
 
     /** Нажатая клавиша, когда нет модального окна и поле ввода не в фокусе. true — обработано. */
     protected boolean handleKey(int key) {
@@ -29,7 +29,7 @@ public abstract class UiScreen extends Screen {
     }
 
     @Override
-    public boolean shouldPause() {
+    public boolean isPauseScreen() {
         return false;
     }
 
@@ -39,12 +39,12 @@ public abstract class UiScreen extends Screen {
     }
 
     @Override
-    public void close() {
-        if (client != null) client.setScreen(parent);
+    public void onClose() {
+        if (minecraft != null) minecraft.setScreen(parent);
     }
 
     @Override
-    public void render(DrawContext g, int mouseX, int mouseY, float delta) {
+    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
         ui.beginFrame(g, mouseX, mouseY);
         ui.inputEnabled = modal == null;
         ui.background(width, height);
@@ -62,19 +62,19 @@ public abstract class UiScreen extends Screen {
     }
 
     @Override
-    public boolean mouseClicked(Click click, boolean doubled) {
+    public boolean mouseClicked(MouseButtonEvent click, boolean doubled) {
         ui.press((int) click.x(), (int) click.y());
         return true;
     }
 
     @Override
-    public boolean mouseReleased(Click click) {
+    public boolean mouseReleased(MouseButtonEvent click) {
         ui.release();
         return true;
     }
 
     @Override
-    public boolean mouseDragged(Click click, double offsetX, double offsetY) {
+    public boolean mouseDragged(MouseButtonEvent click, double offsetX, double offsetY) {
         ui.dragTo((int) click.x(), (int) click.y());
         return true;
     }
@@ -86,20 +86,20 @@ public abstract class UiScreen extends Screen {
     }
 
     @Override
-    public boolean keyPressed(KeyInput input) {
+    public boolean keyPressed(KeyEvent input) {
         int key = input.key();
         if (key == 256) {
             if (modal != null) {
                 modal = null;
                 ui.clearFocus();
             } else if (ui.hasFocus()) ui.clearFocus();
-            else close();
+            else onClose();
             return true;
         }
         if (ui.hasFocus()) {
             if (key == 259) ui.backspace();
             else if (key == 257 || key == 335) ui.enter();
-            else if (key == 86 && (input.modifiers() & 2) != 0 && client != null) ui.paste(client.keyboard.getClipboard());
+            else if (key == 86 && (input.modifiers() & 2) != 0 && minecraft != null) ui.paste(minecraft.keyboardHandler.getClipboard());
             return true;
         }
         if (modal == null && handleKey(key)) return true;
@@ -107,7 +107,7 @@ public abstract class UiScreen extends Screen {
     }
 
     @Override
-    public boolean charTyped(CharInput input) {
+    public boolean charTyped(CharacterEvent input) {
         if (ui.hasFocus()) ui.typed(new String(Character.toChars(input.codepoint())));
         return true;
     }

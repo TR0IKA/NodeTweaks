@@ -1,14 +1,14 @@
 package dev.nodevin.tweaks.util;
 
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.Registries;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.item.ItemStack;
 
 /** Ранжирование снаряжения по материалу (по id предмета). */
 public final class Gear {
     private Gear() {}
 
     public static String path(ItemStack s) {
-        return Registries.ITEM.getId(s.getItem()).getPath();
+        return BuiltInRegistries.ITEM.getKey(s.getItem()).getPath();
     }
 
     public static int tier(String path) {

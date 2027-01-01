@@ -6,18 +6,17 @@ import dev.nodevin.tweaks.combat.TargetFilter;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AttackCfg;
 import dev.nodevin.tweaks.config.Settings.TweakCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.decoration.ArmorStandEntity;
-import net.minecraft.entity.passive.TameableEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
-import net.minecraft.util.math.Vec3d;
-
 import java.util.Locale;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.phys.Vec3;
 
 /** Плавно доворачивает камеру к ближайшей цели, пока вы атакуете (или всегда — по настройке). */
 public final class AimAssist extends Module {
@@ -42,9 +41,9 @@ public final class AimAssist extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         ticks++;
-        ClientPlayerEntity p = mc.player;
+        LocalPlayer p = mc.player;
         TweakCfg t = ConfigManager.get().tweaks;
         status = "";
         if (p == null || !p.isAlive() || p.isSpectator() || !ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
@@ -55,7 +54,7 @@ public final class AimAssist extends Module {
         Module aa = ModuleManager.get("autoattack");
         if (aa != null && aa.isEnabled() && ConfigManager.get().attack.aim) return;
         if (!t.aimOnAttack) activeUntil = ticks + 1;
-        else if (mc.options.attackKey.isPressed() || p.handSwinging || ticks - lastAttack < 5) activeUntil = ticks + 15;
+        else if (mc.options.keyAttack.isDown() || p.swinging || ticks - lastAttack < 5) activeUntil = ticks + 15;
         if (ticks > activeUntil) {
             current = null;
             return;
@@ -70,13 +69,13 @@ public final class AimAssist extends Module {
         SmoothAim.set(current, current.getBoundingBox().getCenter(), t.aimSpeed);
     }
 
-    private static Entity find(MinecraftClient mc, ClientPlayerEntity p, TweakCfg t) {
+    private static Entity find(Minecraft mc, LocalPlayer p, TweakCfg t) {
         Entity best = null;
         double bestAngle = Double.MAX_VALUE;
-        Vec3d eye = p.getEyePos(), look = p.getRotationVec(1.0f);
-        for (Entity e : mc.world.getEntities()) {
+        Vec3 eye = p.getEyePosition(), look = p.getViewVector(1.0f);
+        for (Entity e : mc.level.entitiesForRendering()) {
             if (!valid(p, e, t)) continue;
-            double angle = Math.acos(Math.max(-1, Math.min(1, e.getBoundingBox().getCenter().subtract(eye).normalize().dotProduct(look))));
+            double angle = Math.acos(Math.max(-1, Math.min(1, e.getBoundingBox().getCenter().subtract(eye).normalize().dot(look))));
             if (angle < bestAngle) {
                 best = e;
                 bestAngle = angle;
@@ -85,19 +84,19 @@ public final class AimAssist extends Module {
         return best;
     }
 
-    private static boolean valid(ClientPlayerEntity p, Entity e, TweakCfg t) {
-        if (e == p || !e.isAlive() || !(e instanceof LivingEntity le) || le.isDead() || e instanceof ArmorStandEntity) return false;
-        Vec3d to = e.getBoundingBox().getCenter().subtract(p.getEyePos());
-        if (to.lengthSquared() > (double) t.aimRange * t.aimRange) return false;
-        double cos = to.normalize().dotProduct(p.getRotationVec(1.0f));
+    private static boolean valid(LocalPlayer p, Entity e, TweakCfg t) {
+        if (e == p || !e.isAlive() || !(e instanceof LivingEntity le) || le.isDeadOrDying() || e instanceof ArmorStand) return false;
+        Vec3 to = e.getBoundingBox().getCenter().subtract(p.getEyePosition());
+        if (to.lengthSqr() > (double) t.aimRange * t.aimRange) return false;
+        double cos = to.normalize().dot(p.getViewVector(1.0f));
         if (cos < Math.cos(Math.toRadians(t.aimFov / 2.0))) return false;
         AttackCfg a = ConfigManager.get().attack;
-        if (e instanceof PlayerEntity pl) {
+        if (e instanceof Player pl) {
             if (!t.aimPlayers || a.friends.contains(pl.getName().getString().toLowerCase(Locale.ROOT))) return false;
         } else {
-            if (e instanceof TameableEntity te && te.isTamed()) return false;
+            if (e instanceof TamableAnimal te && te.isTame()) return false;
             if (!((t.aimMobs && TargetFilter.allowed(e, a)) || t.aimPassive)) return false;
         }
-        return p.canSee(e);
+        return p.hasLineOfSight(e);
     }
 }

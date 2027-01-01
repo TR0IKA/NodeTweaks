@@ -2,10 +2,10 @@ package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.TurnCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 public final class AutoTurn extends Module {
     private long nextAt;
@@ -23,13 +23,13 @@ public final class AutoTurn extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        ClientPlayerEntity p = mc.player;
+    public void tick(Minecraft mc) {
+        LocalPlayer p = mc.player;
         if (p == null) return;
         TurnCfg c = ConfigManager.get().turn;
         if (remaining != 0) {
             float step = Math.signum(remaining) * Math.min(Math.abs(remaining), c.speed);
-            p.setYaw(p.getYaw() + step);
+            p.setYRot(p.getYRot() + step);
             remaining -= step;
             return;
         }

@@ -1,9 +1,9 @@
 package dev.nodevin.tweaks.modules;
 
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.gui.screen.DeathScreen;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.DeathScreen;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Нажимает «Возродиться» за вас. */
 public final class AutoRespawn extends Module {
@@ -14,13 +14,13 @@ public final class AutoRespawn extends Module {
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
-        if (mc.player == null || !(mc.currentScreen instanceof DeathScreen)) {
+    public void tick(Minecraft mc) {
+        if (mc.player == null || !(mc.screen instanceof DeathScreen)) {
             wait = 0;
             return;
         }
         if (++wait < 20) return;
-        mc.player.requestRespawn();
+        mc.player.respawn();
         mc.setScreen(null);
         wait = 0;
     }

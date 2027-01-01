@@ -16,12 +16,11 @@ import dev.nodevin.tweaks.modules.Module;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import dev.nodevin.tweaks.profile.ProfileManager;
 import dev.nodevin.tweaks.util.ItemCatalog;
-import net.minecraft.entity.EntityType;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
 import dev.nodevin.tweaks.util.Stats;
 
 import java.util.*;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.item.ItemStack;
 
 /** Содержимое страниц. Здесь только отрисовка и запись настроек — игровая логика живёт в модулях. */
 public final class Pages {
@@ -520,11 +519,11 @@ public final class Pages {
             });
         }
         if (ui.button(b[1], I18n.t("Экспорт"), false)) {
-            ui.mc.keyboard.setClipboard(ProfileManager.export());
+            ui.mc.keyboardHandler.setClipboard(ProfileManager.export());
             s.flash(I18n.t("Конфигурация скопирована в буфер обмена"));
         }
         if (ui.button(b[2], I18n.t("Импорт"), false)) {
-            String json = ui.mc.keyboard.getClipboard();
+            String json = ui.mc.keyboardHandler.getClipboard();
             if (ConfigManager.parse(json) == null) s.flash(I18n.t("В буфере обмена нет корректной конфигурации"));
             else s.modal = Modals.textDialog(I18n.t("Импорт: имя нового профиля"), "Imported", I18n.t("Имя профиля"), 24, v -> {
                 boolean ok = ProfileManager.importAs(v, json);
@@ -533,17 +532,17 @@ public final class Pages {
             });
         }
         ui.space(2);
-        var entry = ui.mc.getCurrentServerEntry();
+        var entry = ui.mc.getCurrentServer();
         if (entry != null) {
-            String bound = ConfigManager.serverProfile(entry.address);
-            ui.note(I18n.t("Сервер: ") + entry.address + (bound != null ? I18n.t(" → профиль «") + bound + "»" : I18n.t(" (профиль не привязан)")));
+            String bound = ConfigManager.serverProfile(entry.ip);
+            ui.note(I18n.t("Сервер: ") + entry.ip + (bound != null ? I18n.t(" → профиль «") + bound + "»" : I18n.t(" (профиль не привязан)")));
             R[] sb = ui.row(18).cols(2, 3);
             if (ui.button(sb[0], I18n.t("Привязать «") + active + "»", true)) {
-                ConfigManager.bindServer(entry.address, active);
+                ConfigManager.bindServer(entry.ip, active);
                 s.flash(I18n.t("Профиль «") + active + I18n.t("» привязан к серверу"));
             }
             if (ui.button(sb[1], I18n.t("Отвязать"), false)) {
-                ConfigManager.bindServer(entry.address, null);
+                ConfigManager.bindServer(entry.ip, null);
                 s.flash(I18n.t("Привязка снята"));
             }
         } else {

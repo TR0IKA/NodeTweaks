@@ -2,11 +2,9 @@ package dev.nodevin.tweaks.combat;
 
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.RotationCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.network.ClientPlayerEntity;
-import net.minecraft.util.math.MathHelper;
-
 import java.util.Random;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 
 /**
  * Плавный поворот камеры при ударе. Контроллер помнит, сколько градусов он сам «добавил» к взгляду,
@@ -73,17 +71,17 @@ public final class RotationController {
         long now = System.nanoTime();
         float dt = Math.min(0.05f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
-        update(MinecraftClient.getInstance(), dt);
+        update(Minecraft.getInstance(), dt);
     }
 
     /** Запасной ход из тика — только если кадры не приходят (например, скрыт HUD по F1). */
-    public static void tick(MinecraftClient mc) {
+    public static void tick(Minecraft mc) {
         if (System.nanoTime() - lastFrame > 150_000_000L) update(mc, 0.05f);
     }
 
-    private static void update(MinecraftClient mc, float dt) {
+    private static void update(Minecraft mc, float dt) {
         if (phase == Phase.IDLE) return;
-        ClientPlayerEntity p = mc.player;
+        LocalPlayer p = mc.player;
         if (p == null) {
             phase = Phase.IDLE;
             appYaw = appPitch = 0;
@@ -110,21 +108,21 @@ public final class RotationController {
         }
     }
 
-    private static void step(ClientPlayerEntity p, float toYaw, float toPitch, float speed) {
+    private static void step(LocalPlayer p, float toYaw, float toPitch, float speed) {
         float dy = toYaw - appYaw, dp = toPitch - appPitch;
         float dist = (float) Math.sqrt(dy * dy + dp * dp);
         if (dist < 0.0001f) return;
         float k = dist <= speed ? 1f : speed / dist;
         float sy = dy * k, sp = dp * k;
-        float oldY = p.getYaw(), oldP = p.getPitch();
+        float oldY = p.getYRot(), oldP = p.getXRot();
         // changeLookDirection умножает на 0.15 и двигает камеру так же, как мышь, — без рывков
-        p.changeLookDirection(sy / 0.15, sp / 0.15);
-        float newP = p.getPitch();
-        appYaw += p.getYaw() - oldY;
+        p.turn(sy / 0.15, sp / 0.15);
+        float newP = p.getXRot();
+        appYaw += p.getYRot() - oldY;
         appPitch += newP - oldP;
         // Freelook и подобные моды перехватывают поворот и крутят свою камеру, а взгляд игрока не меняется:
         // если после нескольких кадров взгляд не сдвинулся, отменяем поворот, иначе камера крутилась бы без конца
-        if (Math.abs(p.getYaw() - oldY) < 0.0001f && Math.abs(newP - oldP) < 0.0001f && Math.max(Math.abs(sy), Math.abs(sp)) > 0.01f) {
+        if (Math.abs(p.getYRot() - oldY) < 0.0001f && Math.abs(newP - oldP) < 0.0001f && Math.max(Math.abs(sy), Math.abs(sp)) > 0.01f) {
             if (++stuck >= 3) {
                 phase = Phase.IDLE;
                 appYaw = appPitch = 0;

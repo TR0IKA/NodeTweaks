@@ -2,9 +2,9 @@ package dev.nodevin.tweaks.modules;
 
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.ClickCfg;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.Items;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Автокликер правой кнопкой (фермы, раздатчики, кнопки). */
 public final class AutoClick extends Module {
@@ -17,17 +17,17 @@ public final class AutoClick extends Module {
 
     @Override
     protected void onDisable() {
-        MinecraftClient mc = MinecraftClient.getInstance();
-        if (mc.options != null && (releasePending || held)) mc.options.useKey.setPressed(false);
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.options != null && (releasePending || held)) mc.options.keyUse.setDown(false);
         releasePending = held = false;
     }
 
     @Override
-    public void tick(MinecraftClient mc) {
+    public void tick(Minecraft mc) {
         if (mc.player == null) return;
         ClickCfg c = ConfigManager.get().click;
         if (releasePending) {
-            mc.options.useKey.setPressed(false);
+            mc.options.keyUse.setDown(false);
             releasePending = false;
         }
         if (!ModuleManager.screenOk(mc) || UseCoordinator.isBusy()) {
@@ -35,7 +35,7 @@ public final class AutoClick extends Module {
             return;
         }
         if (c.hold) {
-            mc.options.useKey.setPressed(true);
+            mc.options.keyUse.setDown(true);
             held = true;
             return;
         }
@@ -43,7 +43,7 @@ public final class AutoClick extends Module {
         long now = System.currentTimeMillis();
         if (now < nextAt) return;
         nextAt = now + c.intervalMs;
-        mc.options.useKey.setPressed(true);
+        mc.options.keyUse.setDown(true);
         releasePending = true;
     }
 }

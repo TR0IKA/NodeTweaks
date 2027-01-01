@@ -1,28 +1,28 @@
 package dev.nodevin.tweaks.util;
 
 import dev.nodevin.tweaks.util.I18n;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.network.chat.Component;
 import dev.nodevin.tweaks.config.ConfigManager;
-import net.minecraft.client.MinecraftClient;
-import net.minecraft.text.Text;
-import net.minecraft.util.Formatting;
 
 public final class Notify {
     private Notify() {}
 
     public static void toggled(String name, boolean on) {
         if (!ConfigManager.get().notifications) return;
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.sendMessage(Text.literal("[NodeTweaks] ").formatted(Formatting.RED)
-                .append(Text.literal(name + ": ").formatted(Formatting.WHITE))
-                .append(Text.literal(on ? I18n.t("ВКЛ") : I18n.t("ВЫКЛ")).formatted(on ? Formatting.GREEN : Formatting.GRAY)), true);
+        mc.player.displayClientMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
+                .append(Component.literal(name + ": ").withStyle(ChatFormatting.WHITE))
+                .append(Component.literal(on ? I18n.t("ВКЛ") : I18n.t("ВЫКЛ")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)), true);
     }
 
     public static void info(String msg) {
         Stats.log(msg);
-        MinecraftClient mc = MinecraftClient.getInstance();
+        Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.sendMessage(Text.literal("[NodeTweaks] ").formatted(Formatting.RED)
-                .append(Text.literal(msg).formatted(Formatting.WHITE)), true);
+        mc.player.displayClientMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
+                .append(Component.literal(msg).withStyle(ChatFormatting.WHITE)), true);
     }
 }

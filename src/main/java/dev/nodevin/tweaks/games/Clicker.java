@@ -1,13 +1,12 @@
 package dev.nodevin.tweaks.games;
 
 import dev.nodevin.tweaks.util.I18n;
-import net.minecraft.client.font.TextRenderer;
-import net.minecraft.client.gui.DrawContext;
-import net.minecraft.item.Items;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.Items;
 
 /** Кликер: монеты за нажатия, улучшения силы клика и автодохода. Прогресс сохраняется. */
 public final class Clicker extends Game {
@@ -96,7 +95,7 @@ public final class Clicker extends Game {
     }
 
     @Override
-    protected void draw(DrawContext g, TextRenderer tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
         long now = System.currentTimeMillis();
 
         // шапка
@@ -131,7 +130,7 @@ public final class Clicker extends Game {
                 if (t < 1f) ring(g, cx, cy, Math.round(c[2] * (0.95f + 0.45f * easeOut(t))), 2, alpha(0xFFFFE08A, 0.7f * (1f - t)));
             } else {
                 float t = age / 800f;
-                text(g, tr, f.s, x + Math.round(f.x) - tr.getWidth(f.s) / 2, y + Math.round(f.y - 34 * easeOut(t)),
+                text(g, tr, f.s, x + Math.round(f.x) - tr.width(f.s) / 2, y + Math.round(f.y - 34 * easeOut(t)),
                         alpha(0xFFFFF1B8, t < 0.45f ? 1f : 1f - (t - 0.45f) / 0.55f));
             }
         }
