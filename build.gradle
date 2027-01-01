@@ -20,6 +20,18 @@ dependencies {
     compileOnly("com.terraformersmc:modmenu:${project.modmenu_version}") { transitive = false }
 }
 
+// Проверка в настоящей игре (src/gametest), в jar мода не попадает
+if (file('src/gametest').exists()) {
+    fabricApi {
+        configureTests {
+            createSourceSet = true
+            modId = 'nodetweaks-test'
+            enableGameTests = false
+            eula = true
+        }
+    }
+}
+
 processResources {
     inputs.property "version", project.mod_version
     filesMatching("fabric.mod.json") {
