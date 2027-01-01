@@ -1,83 +1,38 @@
-name: build
+name: build-26.2
 
 on:
   push:
-    branches: [ main, master ]
-  pull_request:
+    branches: [ mc-26.2 ]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: build-26.2
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
-
-      # Удобство для загрузки с телефона: положите в корень репозитория source.zip —
-      # он будет распакован и закоммичен автоматически, затем пойдёт сборка.
-      - name: Unpack source.zip (если есть)
-        run: |
-          if [ -f source.zip ]; then
-            rm -rf _src && mkdir _src
-            unzip -q -o source.zip -d _src
-            SRC=_src
-            # если внутри архива одна папка (например NodeTweaks) — берём её содержимое
-            if [ "$(ls -1A _src | wc -l)" = "1" ] && [ -d "_src/$(ls -1A _src)" ]; then SRC="_src/$(ls -1A _src)"; fi
-            rm -rf "$SRC/.github"   # workflow-файлы токен менять не может
-            rm -rf src              # архив содержит весь исходный код: старые файлы не должны оставаться
-            cp -r "$SRC"/. .
-            rm -rf _src source.zip
-            git config user.name "github-actions"
-            git config user.email "actions@users.noreply.github.com"
-            git add -A
-            git commit -m "Unpack project source" || true
-            git push || echo "push skipped"
-          fi
-
-      # Одноразовый скрипт правок: применяется, коммитится и удаляется.
-      - name: Apply update script (если есть)
-        if: github.event_name != 'pull_request'
-        run: |
-          if [ -f apply_update.py ]; then
-            python3 apply_update.py
-            rm apply_update.py
-            git config user.name "github-actions"
-            git config user.email "actions@users.noreply.github.com"
-            git add -A
-            git commit -m "Apply update"
-            git push
-          fi
+        with:
+          ref: mc-26.2
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: |
+            21
+            25
 
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.2.1
-
-      - name: Build
-        run: gradle build --no-daemon --stacktrace
+      - name: Port, build, release
+        run: bash port/ci.sh
 
       - uses: actions/upload-artifact@v4
         with:
-          name: nodetweaks
+          name: nodetweaks-26.2
           path: build/libs/nodetweaks-*.jar
           if-no-files-found: error
-
-      # Релиз с версией из gradle.properties. Если такой уже есть, шаг пропускается.
-      - name: Release
-        if: github.event_name != 'pull_request'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          V=$(grep '^mod_version' gradle.properties | cut -d= -f2 | tr -d ' \r')
-          if gh release view "v$V" >/dev/null 2>&1; then
-            echo "Релиз v$V уже есть"
-          else
-            gh release create "v$V" build/libs/nodetweaks-"$V".jar \
-              --title "NodeTweaks $V" --target "$(git rev-parse HEAD)" --generate-notes
-          fi
