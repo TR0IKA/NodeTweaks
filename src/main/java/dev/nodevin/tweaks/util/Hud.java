@@ -10,7 +10,7 @@ import dev.nodevin.tweaks.modules.Module;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -27,11 +27,11 @@ public final class Hud {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(NodeTweaks.MOD_ID, "active_modules"), (ctx, tick) -> render(ctx));
     }
 
-    private static void render(GuiGraphics g) {
+    private static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
         SmoothAim.frame();
         RotationController.frame();
-        if (mc.options.hideGui || mc.player == null) return;
+        if (mc.gui.hud.isHidden() || mc.player == null) return;
         int w = mc.getWindow().getGuiScaledWidth(), h = mc.getWindow().getGuiScaledHeight();
 
         // список модулей
@@ -61,7 +61,7 @@ public final class Hud {
         return m != null && m.isEnabled();
     }
 
-    private static void info(GuiGraphics g, Minecraft mc, int skip) {
+    private static void info(GuiGraphicsExtractor g, Minecraft mc, int skip) {
         if (!on("infohud")) return;
         var p = mc.player;
         String dir = switch (p.getDirection()) {
@@ -76,7 +76,7 @@ public final class Hud {
         line(g, mc, I18n.t("Смотрите: ") + dir, false, 0, y + 20, 0xFFFFFFFF);
     }
 
-    private static void armor(GuiGraphics g, Minecraft mc, int w, int h, int topSkip, int bottomSkip) {
+    private static void armor(GuiGraphicsExtractor g, Minecraft mc, int w, int h, int topSkip, int bottomSkip) {
         if (!on("armorhud")) return;
         EquipmentSlot[] slots = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND};
         int shown = 0;
@@ -96,30 +96,30 @@ public final class Hud {
             int tw = mc.font.width(t);
             int x = w - 4 - 18 - tw - 4;
             g.fill(x - 2, y - 1, w - 2, y + 17, BACK);
-            g.renderItem(st, x, y);
-            g.drawString(mc.font, t, x + 18, y + 4, pct < 15 ? 0xFFFF6B6B : 0xFFFFFFFF, true);
+            g.item(st, x, y);
+            g.text(mc.font, t, x + 18, y + 4, pct < 15 ? 0xFFFF6B6B : 0xFFFFFFFF, true);
             y += 18;
         }
     }
 
-    private static void target(GuiGraphics g, Minecraft mc, int w, int h) {
+    private static void target(GuiGraphicsExtractor g, Minecraft mc, int w, int h) {
         if (!on("targethud") || !(mc.crosshairPickEntity instanceof LivingEntity t) || !t.isAlive()) return;
         String s = t.getName().getString() + "  " + String.format("%.1f", t.getHealth()) + " / "
                 + String.format("%.0f", t.getMaxHealth()) + "  ·  " + String.format("%.1f", mc.player.distanceTo(t)) + I18n.t(" бл.");
         center(g, mc, s, w, h / 2 + 16, 0xFFFFFFFF);
     }
 
-    private static void center(GuiGraphics g, Minecraft mc, String s, int w, int y, int color) {
+    private static void center(GuiGraphicsExtractor g, Minecraft mc, String s, int w, int y, int color) {
         String t = mc.font.plainSubstrByWidth(s, w - 16);
         int x = (w - mc.font.width(t)) / 2;
         g.fill(x - 3, y - 2, x + mc.font.width(t) + 3, y + 10, BACK);
-        g.drawString(mc.font, t, x, y, color, true);
+        g.text(mc.font, t, x, y, color, true);
     }
 
-    private static void line(GuiGraphics g, Minecraft mc, String s, boolean right, int w, int y, int color) {
+    private static void line(GuiGraphicsExtractor g, Minecraft mc, String s, boolean right, int w, int y, int color) {
         int tw = mc.font.width(s);
         int x = right ? w - tw - 4 : 4;
         g.fill(x - 2, y - 1, x + tw + 2, y + 9, BACK);
-        g.drawString(mc.font, s, x, y, color, true);
+        g.text(mc.font, s, x, y, color, true);
     }
 }

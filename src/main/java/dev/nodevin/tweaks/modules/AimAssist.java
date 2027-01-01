@@ -27,7 +27,7 @@ public final class AimAssist extends Module {
     private int activeUntil;
 
     public AimAssist() {
-        super("aimassist", "Aim Assist", "Плавно доворачивает камеру при атаке", new ItemStack(Items.SPYGLASS));
+        super("aimassist", "Aim Assist", "Плавно доворачивает камеру при атаке", Items.SPYGLASS);
     }
 
     public static void onAttack() {

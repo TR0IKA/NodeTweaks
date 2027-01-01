@@ -1,7 +1,8 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.Icons;
 import dev.nodevin.tweaks.util.I18n;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -33,11 +34,11 @@ public class MainScreen extends Screen {
         SETTINGS("Настройки", Items.COMPARATOR);
 
         final String title;
-        final ItemStack icon;
+        final net.minecraft.world.item.Item icon;
 
         Page(String t, net.minecraft.world.item.Item i) {
             title = t;
-            icon = new ItemStack(i);
+            icon = i;
         }
     }
 
@@ -123,11 +124,11 @@ public class MainScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         ui.beginFrame(g, mouseX, mouseY);
         ui.inputEnabled = modal == null;
         ui.background(width, height);
@@ -167,7 +168,7 @@ public class MainScreen extends Screen {
             } else if (ui.hovered(r)) {
                 ui.fill(r.x, r.y, r.w, r.h, 0x18FFFFFF);
             }
-            ui.item(p.icon, r.x + 6, r.y + 3);
+            ui.item(Icons.of(p.icon), r.x + 6, r.y + 3);
             if (!compact) ui.text(ui.fit(p.title, r.w - 28), r.x + 26, r.y + 7, sel ? ThemeManager.text() : ThemeManager.dim());
         }
         ui.endScroll();

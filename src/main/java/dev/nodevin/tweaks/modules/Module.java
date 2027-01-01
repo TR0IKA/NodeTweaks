@@ -8,10 +8,10 @@ public abstract class Module {
     public final String id;
     public final String name;
     public final String description;
-    public final ItemStack icon;
+    public final net.minecraft.world.item.Item icon;
     private boolean enabled;
 
-    protected Module(String id, String name, String description, ItemStack icon) {
+    protected Module(String id, String name, String description, net.minecraft.world.item.Item icon) {
         this.id = id;
         this.name = name;
         this.description = description;

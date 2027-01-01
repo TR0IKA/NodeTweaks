@@ -13,7 +13,7 @@ public final class AutoRecovery extends Module {
 
     public AutoRecovery() {
         super("autorecovery", "Auto Heal", "Лечится выбранными предметами при низком здоровье",
-                new ItemStack(Items.GOLDEN_APPLE));
+                Items.GOLDEN_APPLE);
     }
 
     @Override

@@ -39,7 +39,7 @@ public final class GhostBlocks extends Module {
     private static long lastBreak;
 
     public GhostBlocks() {
-        super(ID, "GhostBlocks", "Ставит и ломает блоки только у вас", new ItemStack(Items.GLASS));
+        super(ID, "GhostBlocks", "Ставит и ломает блоки только у вас", Items.GLASS);
     }
 
     @Override

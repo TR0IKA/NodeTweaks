@@ -12,7 +12,7 @@ public final class AutoJump extends Module {
     private boolean releasePending;
 
     public AutoJump() {
-        super("autojump", "Auto Jump", "Прыгает с заданным интервалом", new ItemStack(Items.RABBIT_FOOT));
+        super("autojump", "Auto Jump", "Прыгает с заданным интервалом", Items.RABBIT_FOOT);
     }
 
     @Override

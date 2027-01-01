@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.combat;
 
+import dev.nodevin.tweaks.util.Icons;
 import java.util.*;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.Identifier;
@@ -32,7 +33,7 @@ public final class EntityCatalog {
     }
 
     public static EntityCategory classify(EntityType<?> t) {
-        if (t == EntityType.PLAYER) return EntityCategory.PLAYERS;
+        if (t == net.minecraft.world.entity.EntityTypes.PLAYER) return EntityCategory.PLAYERS;
         Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
         boolean vanilla = id.getNamespace().equals("minecraft");
         if (vanilla && NEUTRAL.contains(id.getPath())) return EntityCategory.NEUTRAL;
@@ -75,8 +76,8 @@ public final class EntityCatalog {
         for (EntityCategory c : EntityCategory.values()) m.put(c, new ArrayList<>());
         for (EntityType<?> t : BuiltInRegistries.ENTITY_TYPE) {
             Identifier id = BuiltInRegistries.ENTITY_TYPE.getKey(t);
-            if (t != EntityType.PLAYER && id.getNamespace().equals("minecraft") && HIDDEN.contains(id.getPath())) continue;
-            if (t != EntityType.PLAYER && !t.canSummon()) continue;
+            if (t != net.minecraft.world.entity.EntityTypes.PLAYER && id.getNamespace().equals("minecraft") && HIDDEN.contains(id.getPath())) continue;
+            if (t != net.minecraft.world.entity.EntityTypes.PLAYER && !t.canSummon()) continue;
             m.get(classify(t)).add(t);
         }
         for (List<EntityType<?>> l : m.values()) l.sort(Comparator.comparing(t -> t.getDescription().getString()));
@@ -85,16 +86,15 @@ public final class EntityCatalog {
 
     /** Иконка сущности — яйцо призыва, если оно есть. */
     public static ItemStack icon(String typeId) {
-        return ICONS.computeIfAbsent(typeId, k -> {
-            Identifier id = Identifier.tryParse(k);
-            if (id == null) return ItemStack.EMPTY;
-            Identifier egg = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
-            if (BuiltInRegistries.ITEM.containsKey(egg)) {
-                Item i = BuiltInRegistries.ITEM.getValue(egg);
-                return i.getDefaultInstance();
-            }
-            return ItemStack.EMPTY;
-        });
+        ItemStack cached = ICONS.get(typeId);
+        if (cached != null) return cached;
+        Identifier id = Identifier.tryParse(typeId);
+        if (id == null) return ItemStack.EMPTY;
+        Identifier egg = Identifier.fromNamespaceAndPath(id.getNamespace(), id.getPath() + "_spawn_egg");
+        if (!BuiltInRegistries.ITEM.containsKey(egg)) return ItemStack.EMPTY;
+        ItemStack made = dev.nodevin.tweaks.util.Icons.of(BuiltInRegistries.ITEM.getValue(egg));
+        if (!made.isEmpty()) ICONS.put(typeId, made);
+        return made;
     }
 
     public static String name(String typeId) {

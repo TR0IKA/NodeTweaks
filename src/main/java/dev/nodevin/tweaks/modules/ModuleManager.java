@@ -69,7 +69,7 @@ public final class ModuleManager {
 
     /** Модули работают без экрана и при открытых окнах самого мода (меню, Студия, окно Anti-AFK). */
     public static boolean screenOk(Minecraft mc) {
-        net.minecraft.client.gui.screens.Screen sc = mc.screen;
+        net.minecraft.client.gui.screens.Screen sc = mc.gui.screen();
         return sc == null || sc instanceof dev.nodevin.tweaks.gui.UiScreen || sc instanceof dev.nodevin.tweaks.gui.MainScreen;
     }
 

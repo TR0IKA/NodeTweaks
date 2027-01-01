@@ -15,7 +15,7 @@ public final class AutoChat extends Module {
     private int index;
 
     public AutoChat() {
-        super("autochat", "Auto Chat", "Отправляет сообщения в чат по таймеру", new ItemStack(Items.WRITABLE_BOOK));
+        super("autochat", "Auto Chat", "Отправляет сообщения в чат по таймеру", Items.WRITABLE_BOOK);
     }
 
     @Override

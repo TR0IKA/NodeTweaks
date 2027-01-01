@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Items;
 
 /** 2048. Управление — четыре кнопки со стрелками под полем. */
@@ -102,7 +102,7 @@ public final class Game2048 extends Game {
     }
 
     @Override
-    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphicsExtractor g, Font tr, int x, int y, int w, int h, int mx, int my) {
         text(g, tr, I18n.t("Счёт ") + score, x + 4, y + 4, 0xFFFFFFFF);
         text(g, tr, I18n.t("Рекорд ") + GameStore.get(id, "best"), x + 4, y + 13, 0xFFC3CAE0);
         button(g, tr, I18n.t("Заново"), x + w - 46, y + 3, 42, 14, mx, my, false);

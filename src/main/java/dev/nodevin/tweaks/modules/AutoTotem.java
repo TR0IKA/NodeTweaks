@@ -5,7 +5,7 @@ import dev.nodevin.tweaks.util.Stats;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -14,7 +14,7 @@ public final class AutoTotem extends Module {
     private int cooldown;
 
     public AutoTotem() {
-        super("autototem", "Auto Totem", "Кладёт тотем бессмертия во вторую руку", new ItemStack(Items.TOTEM_OF_UNDYING));
+        super("autototem", "Auto Totem", "Кладёт тотем бессмертия во вторую руку", Items.TOTEM_OF_UNDYING);
     }
 
     @Override
@@ -35,7 +35,7 @@ public final class AutoTotem extends Module {
         for (int i = 0; i < 36; i++) {
             if (inv.getItem(i).is(Items.TOTEM_OF_UNDYING)) {
                 int handlerSlot = i < 9 ? 36 + i : i;
-                mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, handlerSlot, 40, ClickType.SWAP, p);
+                mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, handlerSlot, 40, ContainerInput.SWAP, p);
                 cooldown = 6;
                 Stats.totems++;
                 Stats.log(I18n.t("Тотем во вторую руку"));

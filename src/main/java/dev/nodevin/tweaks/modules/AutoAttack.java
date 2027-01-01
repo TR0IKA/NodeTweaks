@@ -28,7 +28,7 @@ public final class AutoAttack extends Module {
     private Vec3 sightPoint;
 
     public AutoAttack() {
-        super("autoattack", "Auto Attack", "Бьёт выбранные цели рядом с вами", new ItemStack(Items.IRON_SWORD));
+        super("autoattack", "Auto Attack", "Бьёт выбранные цели рядом с вами", Items.IRON_SWORD);
     }
 
     @Override

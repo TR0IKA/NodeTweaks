@@ -17,7 +17,7 @@ public final class AutoMace extends Module {
     private double peak;
 
     public AutoMace() {
-        super("automace", "Auto Mace", "Удар булавой в падении", new ItemStack(Items.MACE));
+        super("automace", "Auto Mace", "Удар булавой в падении", Items.MACE);
     }
 
     @Override

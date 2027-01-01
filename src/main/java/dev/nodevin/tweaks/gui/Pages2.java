@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.Icons;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.*;
@@ -39,7 +40,7 @@ public final class Pages2 {
         ui.hint(I18n.t("Пока включено: клик «использовать» по блоку ставит гост-блок, клик «атаковать» убирает блок. Видите это только вы, на сервер ничего не отправляется."));
         ui.title(I18n.t("Какой блок ставить"));
         Item chosen = t.ghostBlock.isEmpty() ? null : ItemCatalog.byId(t.ghostBlock);
-        String name = chosen == null ? I18n.t("блок из руки") : chosen.getName().getString();
+        String name = chosen == null ? I18n.t("блок из руки") : Icons.name(chosen);
         if (ui.button(ui.row(18), I18n.t("Выбрать блок: ") + name, false))
             s.modal = Modals.itemPicker(I18n.t("Гост-блок"), ItemCatalog::blocks, id -> id.equals(t.ghostBlock), id -> t.ghostBlock = id, true);
         ui.space(2);
@@ -182,7 +183,7 @@ public final class Pages2 {
         module(ui, "autofood");
         ui.hint(I18n.t("Ест выбранный предмет, когда голод опускается до порога."));
         ui.title(I18n.t("Когда есть"));
-        c.thresholdUnits = ui.hungerBar(c.thresholdUnits, new ItemStack(Items.COOKED_CHICKEN));
+        c.thresholdUnits = ui.hungerBar(c.thresholdUnits, Icons.of(Items.COOKED_CHICKEN));
         ui.hint(I18n.t("Есть, когда осталось ") + c.thresholdUnits + I18n.t(" из 10 единиц голода (1 единица = 2 очка). Нажмите на нужную ножку."));
         ui.title(I18n.t("Что есть"));
         R r = ui.row(26);
@@ -391,11 +392,11 @@ public final class Pages2 {
                 on = true;
             }
             ui.buttonBox(c, ui.hovered(c), on);
-            ui.item(item.getDefaultInstance(), c.x + 3, c.y + 3);
+            ui.item(Icons.of(item), c.x + 3, c.y + 3);
         }
         ui.flowEnd();
         Item chosen = ItemCatalog.byId(t.vaultItem);
-        if (chosen != null) ui.hint(I18n.t("Выбрано:") + " " + chosen.getName().getString());
+        if (chosen != null) ui.hint(I18n.t("Выбрано:") + " " + Icons.name(chosen));
         ui.hint(I18n.t("Зачарованные книги не различаются по зачарованию."));
     }
 
@@ -412,8 +413,8 @@ public final class Pages2 {
         module(ui, "antiafk");
         ui.hint(I18n.t("Студия — редактор, в котором вы собираете своё окно из переключателей, кнопок, ползунков, текста и картинок."));
         R[] b = ui.row(20).cols(2, 4);
-        if (ui.button(b[0], I18n.t("Открыть Студию"), true)) ui.mc.setScreen(new StudioScreen(null));
-        if (ui.button(b[1], I18n.t("Открыть окно"), false)) ui.mc.setScreen(new AfkWindowScreen(null));
+        if (ui.button(b[0], I18n.t("Открыть Студию"), true)) ui.mc.gui.setScreen(new StudioScreen(null));
+        if (ui.button(b[1], I18n.t("Открыть окно"), false)) ui.mc.gui.setScreen(new AfkWindowScreen(null));
         ui.space(4);
         ui.note(I18n.t("Сейчас в окне элементов: ") + sc.widgets.size() + I18n.t(", AFK-действий: ") + sc.blocks.size() + ".");
         ui.note(I18n.t("Окно можно открыть клавишей (по умолчанию Y, меняется в «Настройки» → «Клавиши»)."));

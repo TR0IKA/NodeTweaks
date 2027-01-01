@@ -6,7 +6,7 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.food.FoodProperties;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -67,7 +67,7 @@ public final class UseCoordinator {
                 for (int i = 9; i < 36 && found < 0; i++) if (ok(p, inv.getItem(i), match)) found = i;
                 if (found < 0) return false;
                 // меняем предмет из рюкзака с текущим слотом хотбара, потом вернём обратно
-                mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, found, sel, ClickType.SWAP, p);
+                mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, found, sel, ContainerInput.SWAP, p);
                 swapSlot = found;
                 swapHotbar = sel;
             }
@@ -133,7 +133,7 @@ public final class UseCoordinator {
             return;
         }
         if (swapSlot >= 0) {
-            mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, swapSlot, swapHotbar, ClickType.SWAP, p);
+            mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, swapSlot, swapHotbar, ContainerInput.SWAP, p);
         }
         if (prevSelected >= 0) p.getInventory().setSelectedSlot(prevSelected);
         swapSlot = swapHotbar = prevSelected = -1;

@@ -9,7 +9,7 @@ public final class SprintReset extends Module {
     private static boolean attacked;
 
     public SprintReset() {
-        super("sprintreset", "Sprint Reset", "Сбрасывает спринт после удара", new ItemStack(Items.SUGAR));
+        super("sprintreset", "Sprint Reset", "Сбрасывает спринт после удара", Items.SUGAR);
     }
 
     public static void onAttack() {

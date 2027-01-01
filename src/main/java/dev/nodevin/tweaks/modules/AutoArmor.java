@@ -7,7 +7,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -17,7 +17,7 @@ public final class AutoArmor extends Module {
     private int cooldown;
 
     public AutoArmor() {
-        super("autoarmor", "Auto Armor", "Надевает лучшую броню из инвентаря", new ItemStack(Items.DIAMOND_CHESTPLATE));
+        super("autoarmor", "Auto Armor", "Надевает лучшую броню из инвентаря", Items.DIAMOND_CHESTPLATE);
     }
 
     @Override
@@ -40,9 +40,9 @@ public final class AutoArmor extends Module {
             int invSlot = i < 9 ? 36 + i : i;
             int armorSlot = 5 + slot; // 5..8 = голова..ступни в обработчике игрока
             int sync = p.inventoryMenu.containerId;
-            mc.gameMode.handleInventoryMouseClick(sync, invSlot, 0, ClickType.PICKUP, p);
-            mc.gameMode.handleInventoryMouseClick(sync, armorSlot, 0, ClickType.PICKUP, p);
-            mc.gameMode.handleInventoryMouseClick(sync, invSlot, 0, ClickType.PICKUP, p);
+            mc.gameMode.handleContainerInput(sync, invSlot, 0, ContainerInput.PICKUP, p);
+            mc.gameMode.handleContainerInput(sync, armorSlot, 0, ContainerInput.PICKUP, p);
+            mc.gameMode.handleContainerInput(sync, invSlot, 0, ContainerInput.PICKUP, p);
             cooldown = 10;
             Stats.armor++;
             Stats.log(I18n.t("Надета броня: ") + s.getHoverName().getString());

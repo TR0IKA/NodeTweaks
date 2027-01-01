@@ -18,7 +18,7 @@ public final class AntiIdle extends Module {
     private float lookLeft, lookApplied;
 
     public AntiIdle() {
-        super("antiidle", "Anti-AFK Quick", "Быстрые действия против бездействия", new ItemStack(Items.CLOCK));
+        super("antiidle", "Anti-AFK Quick", "Быстрые действия против бездействия", Items.CLOCK);
     }
 
     @Override

@@ -15,7 +15,7 @@ import net.minecraft.world.item.Items;
 /** Страховка: при низком здоровье или чужом игроке рядом останавливает модули или выходит с сервера. */
 public final class Safety extends Module {
     public Safety() {
-        super("safety", "Guard", "Остановка/выход при низком здоровье или игроке рядом", new ItemStack(Items.BARRIER));
+        super("safety", "Guard", "Остановка/выход при низком здоровье или игроке рядом", Items.BARRIER);
     }
 
     @Override

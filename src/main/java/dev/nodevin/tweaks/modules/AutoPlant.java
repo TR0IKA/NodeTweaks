@@ -27,7 +27,7 @@ public final class AutoPlant extends Module {
     private int cooldown;
 
     public AutoPlant() {
-        super("autoplant", "Auto Plant", "Сажает выбранную культуру туда, куда смотрите", new ItemStack(Items.WHEAT_SEEDS));
+        super("autoplant", "Auto Plant", "Сажает выбранную культуру туда, куда смотрите", Items.WHEAT_SEEDS);
     }
 
     private static String id(ItemStack s) {

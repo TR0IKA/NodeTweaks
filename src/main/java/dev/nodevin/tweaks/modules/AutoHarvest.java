@@ -19,7 +19,7 @@ public final class AutoHarvest extends Module {
     private int cooldown;
 
     public AutoHarvest() {
-        super("autoharvest", "Auto Harvest", "Собирает созревший урожай, на который смотрите", new ItemStack(Items.WHEAT));
+        super("autoharvest", "Auto Harvest", "Собирает созревший урожай, на который смотрите", Items.WHEAT);
     }
 
     @Override

@@ -40,7 +40,7 @@ public final class AntiAfkStudio extends Module {
     }
 
     public AntiAfkStudio() {
-        super("antiafk", "Anti-AFK Studio", "Конструктор окна с несколькими анти-АФК действиями", new ItemStack(Items.CLOCK));
+        super("antiafk", "Anti-AFK Studio", "Конструктор окна с несколькими анти-АФК действиями", Items.CLOCK);
         instance = this;
     }
 

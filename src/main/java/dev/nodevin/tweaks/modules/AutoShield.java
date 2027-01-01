@@ -35,7 +35,7 @@ public final class AutoShield extends Module {
     private Vec3 faceDir;
 
     public AutoShield() {
-        super("autoshield", "Auto Shield", "Поднимает щит только когда вас сейчас ударят", new ItemStack(Items.SHIELD));
+        super("autoshield", "Auto Shield", "Поднимает щит только когда вас сейчас ударят", Items.SHIELD);
         instance = this;
     }
 

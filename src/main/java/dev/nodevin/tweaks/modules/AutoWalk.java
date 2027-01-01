@@ -8,7 +8,7 @@ public final class AutoWalk extends Module {
     private boolean holding;
 
     public AutoWalk() {
-        super("autowalk", "Auto Walk", "Идёт вперёд сам", new ItemStack(Items.IRON_BOOTS));
+        super("autowalk", "Auto Walk", "Идёт вперёд сам", Items.IRON_BOOTS);
     }
 
     @Override

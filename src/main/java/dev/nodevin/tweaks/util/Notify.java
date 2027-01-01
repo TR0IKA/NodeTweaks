@@ -13,16 +13,16 @@ public final class Notify {
         if (!ConfigManager.get().notifications) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.displayClientMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
+        mc.player.sendOverlayMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
                 .append(Component.literal(name + ": ").withStyle(ChatFormatting.WHITE))
-                .append(Component.literal(on ? I18n.t("ВКЛ") : I18n.t("ВЫКЛ")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)), true);
+                .append(Component.literal(on ? I18n.t("ВКЛ") : I18n.t("ВЫКЛ")).withStyle(on ? ChatFormatting.GREEN : ChatFormatting.GRAY)));
     }
 
     public static void info(String msg) {
         Stats.log(msg);
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) return;
-        mc.player.displayClientMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
-                .append(Component.literal(msg).withStyle(ChatFormatting.WHITE)), true);
+        mc.player.sendOverlayMessage(Component.literal("[NodeTweaks] ").withStyle(ChatFormatting.RED)
+                .append(Component.literal(msg).withStyle(ChatFormatting.WHITE)));
     }
 }

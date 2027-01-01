@@ -6,7 +6,7 @@ import dev.nodevin.tweaks.config.Settings.StudioCfg;
 import dev.nodevin.tweaks.config.Settings.Widget;
 import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.util.StudioActions;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 
 /** Окно Anti-AFK: только те переключатели, кнопки и настройки, которые вы собрали в Студии. */
@@ -27,8 +27,8 @@ public class AfkWindowScreen extends UiScreen {
     private void act(String r) {
         if (r == null || minecraft == null) return;
         switch (r) {
-            case "menu" -> minecraft.setScreen(new MainScreen(null));
-            case "studio" -> minecraft.setScreen(new StudioScreen(null));
+            case "menu" -> minecraft.gui.setScreen(new MainScreen(null));
+            case "studio" -> minecraft.gui.setScreen(new StudioScreen(null));
             case "close" -> onClose();
             default -> {
             }
@@ -36,7 +36,7 @@ public class AfkWindowScreen extends UiScreen {
     }
 
     @Override
-    protected void content(GuiGraphics g, int mx, int my) {
+    protected void content(GuiGraphicsExtractor g, int mx, int my) {
         StudioCfg c = ConfigManager.get().studio;
         int ox = (width - c.width) / 2, oy = Math.max(6, (height - c.height) / 2 - 12);
         WindowView.draw(g, ui.tr, c, ox, oy, mx, my, null, false);
@@ -70,8 +70,8 @@ public class AfkWindowScreen extends UiScreen {
         // служебные кнопки под окном
         int bw = 74, gap = 4, total = bw * 3 + gap * 2;
         int bx = (width - total) / 2, by = Math.min(height - 24, oy + c.height + 8);
-        if (ui.button(new R(bx, by, bw, 16), I18n.t("Студия"), false)) minecraft.setScreen(new StudioScreen(this));
-        if (ui.button(new R(bx + bw + gap, by, bw, 16), I18n.t("Меню мода"), false)) minecraft.setScreen(new MainScreen(null));
+        if (ui.button(new R(bx, by, bw, 16), I18n.t("Студия"), false)) minecraft.gui.setScreen(new StudioScreen(this));
+        if (ui.button(new R(bx + bw + gap, by, bw, 16), I18n.t("Меню мода"), false)) minecraft.gui.setScreen(new MainScreen(null));
         if (ui.button(new R(bx + (bw + gap) * 2, by, bw, 16), I18n.t("Закрыть"), true)) onClose();
     }
 }

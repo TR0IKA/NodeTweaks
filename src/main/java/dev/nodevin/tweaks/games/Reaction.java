@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Items;
 
 /** Реакция: дождитесь зелёного и нажмите как можно быстрее. */
@@ -26,7 +26,7 @@ public final class Reaction extends Game {
     }
 
     @Override
-    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphicsExtractor g, Font tr, int x, int y, int w, int h, int mx, int my) {
         tick();
         int color;
         String l1, l2 = "";

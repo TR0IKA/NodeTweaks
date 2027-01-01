@@ -12,7 +12,7 @@ public final class NightVision extends Module {
     private boolean added;
 
     public NightVision() {
-        super("nightvision", "Night Vision", "Видно в темноте", new ItemStack(Items.GOLDEN_CARROT));
+        super("nightvision", "Night Vision", "Видно в темноте", Items.GOLDEN_CARROT);
     }
 
     @Override

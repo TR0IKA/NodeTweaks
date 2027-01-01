@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.Icons;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.config.Settings.AfkBlock;
@@ -178,7 +179,7 @@ public final class WidgetModal {
                                 mode = 0;
                             }
                             card(ui, r, on);
-                            ui.item(m.icon, r.x + 3, r.y + 2);
+                            ui.item(Icons.of(m.icon), r.x + 3, r.y + 2);
                             ui.text(ui.fit(m.name, r.w - 30), r.x + 24, r.y + 6, ThemeManager.text());
                         }
                         ui.title(I18n.t("AFK-действия"));
@@ -206,7 +207,7 @@ public final class WidgetModal {
                                 mode = 0;
                             }
                             card(ui, r, w.target.equals(t));
-                            ui.item(gm.icon, r.x + 3, r.y + 2);
+                            ui.item(Icons.of(gm.icon), r.x + 3, r.y + 2);
                             ui.text(ui.fit(gm.name, r.w - 30), r.x + 24, r.y + 6, ThemeManager.text());
                         }
                     }
@@ -280,7 +281,7 @@ public final class WidgetModal {
                     int shown = 0;
                     for (Item it : ItemCatalog.all()) {
                         String id = ItemCatalog.id(it);
-                        String name = it.getName().getString();
+                        String name = Icons.name(it);
                         if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
                         if (++shown > 220) break;
                         R c = ui.flow(22, 22);
@@ -289,7 +290,7 @@ public final class WidgetModal {
                             mode = 0;
                         }
                         ui.card(c, ui.hovered(c));
-                        ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
+                        ui.item(Icons.of(it), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
                     if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));

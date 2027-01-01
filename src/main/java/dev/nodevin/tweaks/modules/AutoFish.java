@@ -20,7 +20,7 @@ public final class AutoFish extends Module {
     private boolean wasHooked;
 
     public AutoFish() {
-        super("autofish", "Auto Fish", "Сама ловит рыбу удочкой в руке", new ItemStack(Items.FISHING_ROD));
+        super("autofish", "Auto Fish", "Сама ловит рыбу удочкой в руке", Items.FISHING_ROD);
     }
 
     @Override

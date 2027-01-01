@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.Icons;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.NodeTweaks;
 import dev.nodevin.tweaks.combat.EntityCategory;
@@ -38,7 +39,7 @@ public final class Pages {
         R sw = new R(r.x2() - 34, r.y + 9, 28, 12);
         if (ui.tapped(r)) m.toggle();
         ui.card(r, ui.hovered(r));
-        ui.item(m.icon, r.x + 6, r.y + 7);
+        ui.item(Icons.of(m.icon), r.x + 6, r.y + 7);
         ui.dot(r.x + 26, r.y + 5, m.isEnabled());
         ui.text(ui.fit(m.name, r.w - 78), r.x + 35, r.y + 4, ThemeManager.text());
         ui.text(ui.fit(m.description, r.w - 68), r.x + 26, r.y + 17, ThemeManager.dim());
@@ -124,7 +125,7 @@ public final class Pages {
                 boolean hov = ui.hovered(c);
                 if (!swTap && ui.tapped(c)) s.openModulePage(m.id);
                 ui.card(c, hov);
-                ui.item(m.icon, c.x + 6, c.y + 12);
+                ui.item(Icons.of(m.icon), c.x + 6, c.y + 12);
                 ui.dot(c.x + 26, c.y + 6, m.isEnabled());
                 ui.text(ui.fit(m.name, c.w - 70), c.x + 35, c.y + 5, ThemeManager.text());
                 ui.text(ui.fit(m.description, c.w - 66), c.x + 26, c.y + 23, ThemeManager.dim());

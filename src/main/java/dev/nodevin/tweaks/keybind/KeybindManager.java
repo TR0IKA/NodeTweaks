@@ -33,11 +33,11 @@ public final class KeybindManager {
             boolean now = code >= 0 && isDown(h, code);
             boolean was = PREV.getOrDefault(e.getKey(), false);
             PREV.put(e.getKey(), now);
-            if (!now || was || mc.screen != null) continue;
+            if (!now || was || mc.gui.screen() != null) continue;
             if (MENU.equals(e.getKey())) {
-                mc.setScreen(new MainScreen(null));
+                mc.gui.setScreen(new MainScreen(null));
             } else if ("afkwindow".equals(e.getKey())) {
-                mc.setScreen(new dev.nodevin.tweaks.gui.AfkWindowScreen(null));
+                mc.gui.setScreen(new dev.nodevin.tweaks.gui.AfkWindowScreen(null));
             } else if (PANIC.equals(e.getKey())) {
                 if (ModuleManager.activeCount() > 0) {
                     ModuleManager.stopAll();

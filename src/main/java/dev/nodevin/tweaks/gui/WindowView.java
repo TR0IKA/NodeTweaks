@@ -6,7 +6,7 @@ import dev.nodevin.tweaks.config.Settings.Widget;
 import dev.nodevin.tweaks.util.StudioActions;
 import dev.nodevin.tweaks.util.StudioRenderer;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Рисует окно Anti-AFK и его элементы. Одно и то же для редактора, окна и плашки в игре. */
 public final class WindowView {
@@ -16,7 +16,7 @@ public final class WindowView {
 
     // ------------------------------------------------------------------ примитивы
 
-    private static void rr(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+    private static void rr(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color) {
         if (r <= 0 || w < 2 * r + 1 || h < 2 * r + 1) {
             g.fill(x, y, x + w, y + h, color);
             return;
@@ -30,14 +30,14 @@ public final class WindowView {
         }
     }
 
-    private static void ring(GuiGraphics g, int x, int y, int w, int h, int color) {
+    private static void ring(GuiGraphicsExtractor g, int x, int y, int w, int h, int color) {
         g.fill(x, y, x + w, y + 1, color);
         g.fill(x, y + h - 1, x + w, y + h, color);
         g.fill(x, y, x + 1, y + h, color);
         g.fill(x + w - 1, y, x + w, y + h, color);
     }
 
-    private static void outline(GuiGraphics g, int x, int y, int w, int h, int r, int color) {
+    private static void outline(GuiGraphicsExtractor g, int x, int y, int w, int h, int r, int color) {
         int rd = Math.max(0, Math.min(r, Math.min(w, h) / 2 - 1));
         g.fill(x + rd, y, x + w - rd, y + 1, color);
         g.fill(x + rd, y + h - 1, x + w - rd, y + h, color);
@@ -81,7 +81,7 @@ public final class WindowView {
         return light ? 0xFF55555C : 0xFF8A8A92;
     }
 
-    private static void put(GuiGraphics g, Font tr, String s, int x, int y, int color) {
+    private static void put(GuiGraphicsExtractor g, Font tr, String s, int x, int y, int color) {
         dev.nodevin.tweaks.util.TextFx.draw(g, tr, s, x, y, color);
     }
 
@@ -108,7 +108,7 @@ public final class WindowView {
         return px >= ox && py >= oy && px < ox + c.width && py < oy + c.height;
     }
 
-    public static void drawFrame(GuiGraphics g, StudioCfg c, int x, int y) {
+    public static void drawFrame(GuiGraphicsExtractor g, StudioCfg c, int x, int y) {
         int w = c.width, h = c.height, r = c.radius;
         int base = (Math.max(0x50, c.bgAlpha & 255) << 24) | (c.bgColor & 0xFFFFFF); // совсем прозрачное окно нечитаемо
         int ac = 0xFF000000 | (c.accent & 0xFFFFFF);
@@ -134,7 +134,7 @@ public final class WindowView {
         }
     }
 
-    public static void draw(GuiGraphics g, Font tr, StudioCfg c, int ox, int oy, int mx, int my,
+    public static void draw(GuiGraphicsExtractor g, Font tr, StudioCfg c, int ox, int oy, int mx, int my,
                             String selectedId, boolean editing) {
         prep(c);
         drawFrame(g, c, ox, oy);
@@ -157,7 +157,7 @@ public final class WindowView {
 
     // ------------------------------------------------------------------ элементы
 
-    private static void drawWidget(GuiGraphics g, Font tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing, int mx, int my) {
+    private static void drawWidget(GuiGraphicsExtractor g, Font tr, StudioCfg c, Widget w, int x, int y, boolean hover, boolean editing, int mx, int my) {
         int ac = accentOf(c, w);
         boolean broken = !editing && !w.type.equals("TEXT") && !w.type.equals("IMAGE") && !w.type.equals("LINE") && !w.type.equals("GAME")
                 && !StudioActions.valid(w);

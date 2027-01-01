@@ -9,7 +9,7 @@ import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.modules.AntiAfkStudio;
 import dev.nodevin.tweaks.modules.ModuleManager;
 import dev.nodevin.tweaks.util.StudioRenderer;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.util.Mth;
 
@@ -36,7 +36,7 @@ public class StudioScreen extends UiScreen {
     }
 
     @Override
-    protected void content(GuiGraphics g, int mx, int my) {
+    protected void content(GuiGraphicsExtractor g, int mx, int my) {
         int ww = Math.min(width - 10, 620), wh = Math.min(height - 10, 360);
         R win = new R((width - ww) / 2, (height - wh) / 2, ww, wh);
         ui.shadow(win);
@@ -46,7 +46,7 @@ public class StudioScreen extends UiScreen {
         R close = new R(win.x2() - 22, win.y + 4, 16, 16);
         if (ui.button(close, "×", false)) onClose();
         R open = new R(win.x2() - 22 - 76, win.y + 4, 72, 16);
-        if (ui.button(open, I18n.t("Окно"), true) && minecraft != null) minecraft.setScreen(new AfkWindowScreen(this));
+        if (ui.button(open, I18n.t("Окно"), true) && minecraft != null) minecraft.gui.setScreen(new AfkWindowScreen(this));
 
         R tabs = new R(win.x + 8, win.y + 24, win.w - 16, 16);
         tab = ui.segmented(tabs, new String[]{I18n.t("Макет"), I18n.t("Действия"), I18n.t("Окно")}, tab);

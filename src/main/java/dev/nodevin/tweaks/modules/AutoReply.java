@@ -18,7 +18,7 @@ public final class AutoReply extends Module {
     private static long lastReply;
 
     public AutoReply() {
-        super("autoreply", "Auto Reply", "Отвечает в чате, когда упомянули ваш ник", new ItemStack(Items.OAK_SIGN));
+        super("autoreply", "Auto Reply", "Отвечает в чате, когда упомянули ваш ник", Items.OAK_SIGN);
     }
 
     @Override

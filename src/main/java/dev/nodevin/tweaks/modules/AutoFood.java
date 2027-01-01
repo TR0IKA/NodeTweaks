@@ -14,7 +14,7 @@ public final class AutoFood extends Module {
     private long nextCheck;
 
     public AutoFood() {
-        super("autofood", "Auto Food", "Ест выбранную еду при низком голоде", new ItemStack(Items.COOKED_BEEF));
+        super("autofood", "Auto Food", "Ест выбранную еду при низком голоде", Items.COOKED_BEEF);
     }
 
     @Override

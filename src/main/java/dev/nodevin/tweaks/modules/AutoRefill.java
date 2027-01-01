@@ -2,7 +2,7 @@ package dev.nodevin.tweaks.modules;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -13,7 +13,7 @@ public final class AutoRefill extends Module {
     private int lastSlot = -1;
 
     public AutoRefill() {
-        super("autorefill", "Auto Refill", "Пополняет предмет в руке из рюкзака", new ItemStack(Items.CHEST));
+        super("autorefill", "Auto Refill", "Пополняет предмет в руке из рюкзака", Items.CHEST);
     }
 
     @Override
@@ -24,7 +24,7 @@ public final class AutoRefill extends Module {
     @Override
     public void tick(Minecraft mc) {
         LocalPlayer p = mc.player;
-        if (p == null || mc.gameMode == null || mc.screen != null || UseCoordinator.isBusy()) {
+        if (p == null || mc.gameMode == null || mc.gui.screen() != null || UseCoordinator.isBusy()) {
             last = null;
             return;
         }
@@ -33,7 +33,7 @@ public final class AutoRefill extends Module {
         if (cur.isEmpty() && sel == lastSlot && last != null) {
             for (int i = 9; i < 36; i++) {
                 if (p.getInventory().getItem(i).is(last)) {
-                    mc.gameMode.handleInventoryMouseClick(p.inventoryMenu.containerId, i, sel, ClickType.SWAP, p);
+                    mc.gameMode.handleContainerInput(p.inventoryMenu.containerId, i, sel, ContainerInput.SWAP, p);
                     break;
                 }
             }

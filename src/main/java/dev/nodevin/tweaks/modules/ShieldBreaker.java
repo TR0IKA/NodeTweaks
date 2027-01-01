@@ -16,7 +16,7 @@ public final class ShieldBreaker extends Module {
     private int cooldown, restoreIn;
 
     public ShieldBreaker() {
-        super("shieldbreaker", "Shield Breaker", "Сбивает щит противника топором", new ItemStack(Items.IRON_AXE));
+        super("shieldbreaker", "Shield Breaker", "Сбивает щит противника топором", Items.IRON_AXE);
     }
 
     /** Идёт смена слота на топор (другие модули ждут). */

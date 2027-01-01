@@ -1,7 +1,7 @@
 package dev.nodevin.tweaks.util;
 
 import net.fabricmc.loader.api.FabricLoader;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import javax.imageio.ImageIO;
 import java.awt.RenderingHints;
 import java.awt.image.BufferedImage;
@@ -203,7 +203,7 @@ public final class ImageStore {
      * pixel = 0 — плавно, pixel ≥ 2 — пикселизация с клеткой pixel×pixel.
      * Возвращает false, если картинку прочитать не удалось.
      */
-    public static boolean drawFit(GuiGraphics g, int x, int y, int w, int h, String name, int pixel) {
+    public static boolean drawFit(GuiGraphicsExtractor g, int x, int y, int w, int h, String name, int pixel) {
         Grid gr = grid(name, w, h, pixel);
         if (gr.px.length == 0) return false;
         int ox = x + gr.offX, oy = y + gr.offY;
@@ -213,7 +213,7 @@ public final class ImageStore {
     }
 
     /** Квадратная иконка size×size (плавно). */
-    public static boolean draw(GuiGraphics g, int x, int y, String name, int size) {
+    public static boolean draw(GuiGraphicsExtractor g, int x, int y, String name, int size) {
         return drawFit(g, x, y, size, size, name, 0);
     }
 }

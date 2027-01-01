@@ -6,7 +6,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.world.item.Items;
 
 /** Сапёр. Нажатие открывает клетку; кнопка «Флаг» переключает режим флажков (нужно для телефона). */
@@ -145,7 +145,7 @@ public final class Minesweeper extends Game {
     // ------------------------------------------------------------------ рисование
 
     /** Флажок, нарисованный прямоугольниками: древко, красный вымпел и основание. */
-    private static void drawFlag(GuiGraphics g, int x, int y, int ts, float scale, int yoff) {
+    private static void drawFlag(GuiGraphicsExtractor g, int x, int y, int ts, float scale, int yoff) {
         if (scale <= 0.02f) return;
         float s = ts * scale;
         int cx = x + ts / 2;
@@ -166,7 +166,7 @@ public final class Minesweeper extends Game {
     }
 
     /** Мина: чёрный шар с шипами и бликом. */
-    private static void drawMine(GuiGraphics g, int cx, int cy, int r) {
+    private static void drawMine(GuiGraphicsExtractor g, int cx, int cy, int r) {
         if (r < 2) return;
         circle(g, cx, cy, r, 0xFF0E1015);
         g.fill(cx - r - 2, cy, cx + r + 3, cy + 1, 0xFF0E1015);
@@ -180,7 +180,7 @@ public final class Minesweeper extends Game {
     }
 
     @Override
-    protected void draw(GuiGraphics g, Font tr, int x, int y, int w, int h, int mx, int my) {
+    protected void draw(GuiGraphicsExtractor g, Font tr, int x, int y, int w, int h, int mx, int my) {
         long now = System.currentTimeMillis();
         int bw = (w - 10) / 3;
         button(g, tr, NAMES[diff], x + 3, y + 3, bw, 15, mx, my, false);

@@ -1,7 +1,7 @@
 package dev.nodevin.tweaks.util;
 
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 
 /** Общие правила отрисовки текста: тень только у светлого текста, иначе она сливается с ним. */
 public final class TextFx {
@@ -15,7 +15,7 @@ public final class TextFx {
         return lum(color) > 110;
     }
 
-    public static void draw(GuiGraphics g, Font tr, String s, int x, int y, int color) {
-        g.drawString(tr, I18n.t(s), x, y, color, shadow(color));
+    public static void draw(GuiGraphicsExtractor g, Font tr, String s, int x, int y, int color) {
+        g.text(tr, I18n.t(s), x, y, color, shadow(color));
     }
 }

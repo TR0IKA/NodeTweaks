@@ -12,7 +12,7 @@ public final class AutoShear extends Module {
     private int cooldown;
 
     public AutoShear() {
-        super("autoshear", "Auto Shear", "Стрижёт овцу, на которую смотрите", new ItemStack(Items.SHEARS));
+        super("autoshear", "Auto Shear", "Стрижёт овцу, на которую смотрите", Items.SHEARS);
     }
 
     @Override
@@ -27,7 +27,7 @@ public final class AutoShear extends Module {
         InteractionHand hand = p.getMainHandItem().is(Items.SHEARS) ? InteractionHand.MAIN_HAND
                 : p.getOffhandItem().is(Items.SHEARS) ? InteractionHand.OFF_HAND : null;
         if (hand == null) return;
-        mc.gameMode.interact(p, sheep, hand);
+        mc.gameMode.interact(p, sheep, new net.minecraft.world.phys.EntityHitResult(sheep, sheep.getBoundingBox().getCenter()), hand);
         p.swing(hand);
         cooldown = 10;
     }

@@ -1,5 +1,6 @@
 package dev.nodevin.tweaks.gui;
 
+import dev.nodevin.tweaks.util.Icons;
 import dev.nodevin.tweaks.util.I18n;
 import dev.nodevin.tweaks.combat.EntityCatalog;
 import dev.nodevin.tweaks.config.ConfigManager;
@@ -154,7 +155,7 @@ public final class Modals {
                 int shown = 0;
                 for (Item it : source.get()) {
                     String id = ItemCatalog.id(it);
-                    String name = it.getName().getString();
+                    String name = Icons.name(it);
                     if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
                     if (++shown > 220) break;
                     R c = ui.flow(22, 22);
@@ -177,7 +178,7 @@ public final class Modals {
                         ui.fill(c.x, c.y, 1, c.h, ac);
                         ui.fill(c.x2() - 1, c.y, 1, c.h, ac);
                     }
-                    ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
+                    ui.item(Icons.of(it), c.x + 3, c.y + 3);
                 }
                 ui.flowEnd();
                 ui.endScroll();
@@ -296,7 +297,7 @@ public final class Modals {
                     int shown = 0;
                     for (Item it : ItemCatalog.all()) {
                         String id = ItemCatalog.id(it);
-                        String name = it.getName().getString();
+                        String name = Icons.name(it);
                         if (!ql.isEmpty() && !name.toLowerCase(Locale.ROOT).contains(ql) && !id.contains(ql)) continue;
                         if (++shown > 220) break;
                         R c = ui.flow(22, 22);
@@ -305,7 +306,7 @@ public final class Modals {
                             pickIcon = false;
                         }
                         ui.card(c, ui.hovered(c));
-                        ui.item(it.getDefaultInstance(), c.x + 3, c.y + 3);
+                        ui.item(Icons.of(it), c.x + 3, c.y + 3);
                     }
                     ui.flowEnd();
                     if (shown > 220) ui.note(I18n.t("Показаны первые 220 — уточните поиск."));

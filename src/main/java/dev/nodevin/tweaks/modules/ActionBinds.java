@@ -54,7 +54,7 @@ public final class ActionBinds {
     public static void run(String id) {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
-        if (p == null || mc.gameMode == null || mc.screen != null || !p.isAlive()) return;
+        if (p == null || mc.gameMode == null || mc.gui.screen() != null || !p.isAlive()) return;
         switch (id) {
             case "act:ghostplace" -> {
                 GhostBlocks.placeAtCrosshair();

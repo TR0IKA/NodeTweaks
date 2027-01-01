@@ -3,7 +3,7 @@ package dev.nodevin.tweaks.gui;
 import dev.nodevin.tweaks.config.ConfigManager;
 import dev.nodevin.tweaks.gui.Modals.Modal;
 import dev.nodevin.tweaks.gui.components.Ui;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
@@ -21,7 +21,7 @@ public abstract class UiScreen extends Screen {
         this.parent = parent;
     }
 
-    protected abstract void content(GuiGraphics g, int mx, int my);
+    protected abstract void content(GuiGraphicsExtractor g, int mx, int my);
 
     /** Нажатая клавиша, когда нет модального окна и поле ввода не в фокусе. true — обработано. */
     protected boolean handleKey(int key) {
@@ -40,11 +40,11 @@ public abstract class UiScreen extends Screen {
 
     @Override
     public void onClose() {
-        if (minecraft != null) minecraft.setScreen(parent);
+        if (minecraft != null) minecraft.gui.setScreen(parent);
     }
 
     @Override
-    public void render(GuiGraphics g, int mouseX, int mouseY, float delta) {
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         ui.beginFrame(g, mouseX, mouseY);
         ui.inputEnabled = modal == null;
         ui.background(width, height);

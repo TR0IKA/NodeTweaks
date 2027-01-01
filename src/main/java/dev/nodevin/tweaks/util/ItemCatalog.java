@@ -15,12 +15,13 @@ public final class ItemCatalog {
 
     /** Все предметы с компонентом еды (включая добавленные модами). */
     public static List<Item> foods() {
+        if (foods == null && !Icons.ready()) return new ArrayList<>();
         if (foods == null) {
             List<Item> l = new ArrayList<>();
             for (Item i : BuiltInRegistries.ITEM) {
-                if (i.getDefaultInstance().has(DataComponents.FOOD) && !isBucket(id(i))) l.add(i);
+                if (Icons.of(i).has(DataComponents.FOOD) && !isBucket(id(i))) l.add(i);
             }
-            l.sort(Comparator.comparing(i -> i.getName().getString()));
+            l.sort(Comparator.comparing(i -> Icons.name(i)));
             foods = l;
         }
         return foods;
@@ -46,7 +47,7 @@ public final class ItemCatalog {
             for (Item i : BuiltInRegistries.ITEM) {
                 if (i != net.minecraft.world.item.Items.AIR) l.add(i);
             }
-            l.sort(Comparator.comparing(i -> i.getName().getString()));
+            l.sort(Comparator.comparing(i -> Icons.name(i)));
             all = l;
         }
         return all;
@@ -68,14 +69,15 @@ public final class ItemCatalog {
     }
 
     public static ItemStack stack(String id) {
-        return STACKS.computeIfAbsent(id, k -> {
-            Item i = byId(k);
-            return i == null ? ItemStack.EMPTY : i.getDefaultInstance();
-        });
+        ItemStack cached = STACKS.get(id);
+        if (cached != null) return cached;
+        ItemStack made = Icons.of(byId(id));
+        if (!made.isEmpty()) STACKS.put(id, made);
+        return made;
     }
 
     public static String name(String id) {
         Item i = byId(id);
-        return i == null ? id : i.getName().getString();
+        return i == null ? id : Icons.name(i);
     }
 }

@@ -13,7 +13,7 @@ public final class AutoMine extends Module {
     private boolean holding;
 
     public AutoMine() {
-        super("automine", "Auto Mine", "Удерживает добычу блоков, может идти вперёд", new ItemStack(Items.IRON_PICKAXE));
+        super("automine", "Auto Mine", "Удерживает добычу блоков, может идти вперёд", Items.IRON_PICKAXE);
     }
 
     @Override
@@ -36,7 +36,7 @@ public final class AutoMine extends Module {
             release(mc);
             return;
         }
-        if (mc.screen != null) {
+        if (mc.gui.screen() != null) {
             // курсор свободен (открыто окно мода): ваниль сама блок не ломает, поэтому ломаем вручную по блоку под прицелом
             mc.options.keyAttack.setDown(false);
             mc.options.keyUp.setDown(ConfigManager.get().mine.walkForward);

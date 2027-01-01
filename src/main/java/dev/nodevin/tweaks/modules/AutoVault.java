@@ -33,7 +33,7 @@ public final class AutoVault extends Module {
     private int keySlot = -1;
 
     public AutoVault() {
-        super("autovault", "Auto Vault", "Вставляет ключ, когда сейф показывает выбранный предмет", new ItemStack(ItemCatalog.byId("minecraft:trial_key")));
+        super("autovault", "Auto Vault", "Вставляет ключ, когда сейф показывает выбранный предмет", ItemCatalog.byId("minecraft:trial_key"));
     }
 
     @Override

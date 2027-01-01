@@ -13,7 +13,7 @@ public final class AutoTool extends Module {
     private int prevSlot = -1;
 
     public AutoTool() {
-        super("autotool", "Auto Tool", "Берёт лучший инструмент для блока", new ItemStack(Items.IRON_SHOVEL));
+        super("autotool", "Auto Tool", "Берёт лучший инструмент для блока", Items.IRON_SHOVEL);
     }
 
     @Override

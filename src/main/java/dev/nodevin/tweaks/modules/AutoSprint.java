@@ -6,7 +6,7 @@ import net.minecraft.world.item.Items;
 
 public final class AutoSprint extends Module {
     public AutoSprint() {
-        super("autosprint", "Auto Sprint", "Удерживает спринт при ходьбе", new ItemStack(Items.LEATHER_BOOTS));
+        super("autosprint", "Auto Sprint", "Удерживает спринт при ходьбе", Items.LEATHER_BOOTS);
     }
 
     @Override

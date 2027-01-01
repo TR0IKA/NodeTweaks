@@ -8,7 +8,7 @@ import java.util.HashMap;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
@@ -56,7 +56,7 @@ public final class Ui {
         int contentH;
     }
 
-    public GuiGraphics g;
+    public GuiGraphicsExtractor g;
     public Font tr;
     public Minecraft mc;
     public int mx, my;
@@ -89,7 +89,7 @@ public final class Ui {
 
     // ------------------------------------------------------------------ frame / events
 
-    public void beginFrame(GuiGraphics g, int mx, int my) {
+    public void beginFrame(GuiGraphicsExtractor g, int mx, int my) {
         this.g = g;
         this.mc = Minecraft.getInstance();
         this.tr = mc.font;
@@ -418,7 +418,7 @@ public final class Ui {
     public void text(String s, int x, int y, int color) {
         s = I18n.t(s);
         // у тёмного текста тень сливается с ним (чёрный на жёлтом) — рисуем без неё
-        g.drawString(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
+        g.text(tr, s, x, y, color, ThemeManager.shadow() && dev.nodevin.tweaks.util.TextFx.shadow(color));
     }
 
     public void textC(String s, R r, int color) {
@@ -431,7 +431,7 @@ public final class Ui {
     }
 
     public void item(ItemStack s, int x, int y) {
-        if (s != null && !s.isEmpty()) g.renderItem(s, x, y);
+        if (s != null && !s.isEmpty()) g.item(s, x, y);
     }
 
     // ------------------------------------------------------------------ layout
