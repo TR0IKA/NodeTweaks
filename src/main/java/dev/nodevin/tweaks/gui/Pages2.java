@@ -7,6 +7,7 @@ import dev.nodevin.tweaks.gui.components.Ui;
 import dev.nodevin.tweaks.gui.components.Ui.R;
 import dev.nodevin.tweaks.modules.ActionBinds;
 import dev.nodevin.tweaks.modules.AutoPlant;
+import dev.nodevin.tweaks.modules.GhostBlocks;
 import net.minecraft.item.Item;
 import dev.nodevin.tweaks.modules.AutoVault;
 import dev.nodevin.tweaks.modules.ModuleManager;
@@ -29,6 +30,34 @@ public final class Pages2 {
 
     private static void module(Ui ui, String id) {
         Pages.moduleToggle(ui, ModuleManager.get(id));
+    }
+
+    // ------------------------------------------------------------------ GhostBlocks
+
+    static void ghost(Ui ui, MainScreen s) {
+        TweakCfg t = cfg().tweaks;
+        module(ui, "ghostblocks");
+        ui.hint(I18n.t("Пока включено: клик «использовать» по блоку ставит гост-блок, клик «атаковать» убирает блок. Видите это только вы, на сервер ничего не отправляется."));
+        ui.title(I18n.t("Какой блок ставить"));
+        Item chosen = t.ghostBlock.isEmpty() ? null : ItemCatalog.byId(t.ghostBlock);
+        String name = chosen == null ? I18n.t("блок из руки") : chosen.getName().getString();
+        if (ui.button(ui.row(18), I18n.t("Выбрать блок: ") + name, false))
+            s.modal = Modals.itemPicker(I18n.t("Гост-блок"), ItemCatalog::blocks, id -> id.equals(t.ghostBlock), id -> t.ghostBlock = id, true);
+        ui.space(2);
+        if (ui.button(ui.row(18), I18n.t("Брать блок из руки"), chosen == null)) {
+            t.ghostBlock = "";
+            ConfigManager.markDirty();
+        }
+        ui.hint(I18n.t("Если в руке нет блока, ставится камень."));
+        ui.title(I18n.t("Действия по прицелу"));
+        if (ui.button(ui.row(18), I18n.t("Поставить гост-блок"), false)) GhostBlocks.placeAtCrosshair();
+        ui.space(2);
+        if (ui.button(ui.row(18), I18n.t("Сломать только у себя"), false)) GhostBlocks.breakAtCrosshair();
+        ui.space(2);
+        if (ui.button(ui.row(18), I18n.t("Сбросить всё") + " (" + GhostBlocks.count() + ")", true)) GhostBlocks.reset();
+        ui.title(I18n.t("Клавиши"));
+        for (String id : new String[]{"ghostblocks", "act:ghostplace", "act:ghostbreak", "act:ghostreset"}) Pages.bindRow(ui, s, id);
+        ui.note(I18n.t("Не вставайте на гост-блоки на сервере: он их не видит и может откинуть или кикнуть за полёт."));
     }
 
     // ------------------------------------------------------------------ PvP

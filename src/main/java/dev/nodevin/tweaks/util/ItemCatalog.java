@@ -27,6 +27,17 @@ public final class ItemCatalog {
         return foods;
     }
 
+    private static List<Item> blocks;
+
+    public static List<Item> blocks() {
+        if (blocks == null) {
+            List<Item> l = new ArrayList<>();
+            for (Item i : Registries.ITEM) if (i instanceof net.minecraft.item.BlockItem) l.add(i);
+            blocks = l;
+        }
+        return blocks;
+    }
+
     private static List<Item> all;
 
     /** Все предметы (для выбора иконок), по алфавиту. */

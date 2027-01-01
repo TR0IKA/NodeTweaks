@@ -24,7 +24,10 @@ public final class ActionBinds {
             new Action("act:windcharge", "Заряд ветра", "Бросает заряд ветра. Чтобы подпрыгнуть, смотрите вниз."),
             new Action("act:firework", "Фейерверк (ускорение на элитрах)", "Запускает фейерверк из хотбара или второй руки."),
             new Action("act:potion", "Взрывное зелье", "Бросает взрывное зелье из хотбара."),
-            new Action("act:spear", "Рывок копьём (Lunge)", "Берёт копьё, делает выпад (рывок даёт зачарование «Рывок») и возвращает слот."));
+            new Action("act:spear", "Рывок копьём (Lunge)", "Берёт копьё, делает выпад (рывок даёт зачарование «Рывок») и возвращает слот."),
+            new Action("act:ghostplace", "Гост-блок: поставить", "Ставит гост-блок туда, куда смотрите."),
+            new Action("act:ghostbreak", "Гост-блок: сломать", "Убирает блок под прицелом только у вас."),
+            new Action("act:ghostreset", "Гост-блоки: сбросить всё", "Возвращает все изменённые блоки."));
 
     private static int spearStage = 0, spearTicks = 0, spearPrev = -1;
 
@@ -53,6 +56,22 @@ public final class ActionBinds {
         MinecraftClient mc = MinecraftClient.getInstance();
         ClientPlayerEntity p = mc.player;
         if (p == null || mc.interactionManager == null || mc.currentScreen != null || !p.isAlive()) return;
+        switch (id) {
+            case "act:ghostplace" -> {
+                GhostBlocks.placeAtCrosshair();
+                return;
+            }
+            case "act:ghostbreak" -> {
+                GhostBlocks.breakAtCrosshair();
+                return;
+            }
+            case "act:ghostreset" -> {
+                GhostBlocks.reset();
+                return;
+            }
+            default -> {
+            }
+        }
         if ("act:spear".equals(id)) {
             spear(mc, p);
             return;

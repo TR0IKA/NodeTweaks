@@ -658,3 +658,24 @@ AFK-действие: 	AFK action:
 Какой предмет ждать	Item to wait for
 Выбрано:	Selected:
 Зачарованные книги не различаются по зачарованию.	Enchanted books are not told apart by enchantment.
+Ставит и ломает блоки только у вас	Places and breaks blocks for you only
+Наведите прицел на блок	Aim at a block
+Гост-блоки сброшены	Ghost blocks reset
+Гост-блок: поставить	Ghost block: place
+Ставит гост-блок туда, куда смотрите.	Places a ghost block where you look.
+Гост-блок: сломать	Ghost block: break
+Убирает блок под прицелом только у вас.	Removes the targeted block for you only.
+Гост-блоки: сбросить всё	Ghost blocks: reset all
+Возвращает все изменённые блоки.	Restores all changed blocks.
+Пока включено: клик «использовать» по блоку ставит гост-блок, клик «атаковать» убирает блок. Видите это только вы, на сервер ничего не отправляется.	While enabled: “use” on a block places a ghost block, “attack” removes a block. Only you see it; nothing is sent to the server.
+Какой блок ставить	Block to place
+блок из руки	block in hand
+Выбрать блок: 	Pick block: 
+Гост-блок	Ghost block
+Брать блок из руки	Use block in hand
+Если в руке нет блока, ставится камень.	Stone is placed if you hold no block.
+Действия по прицелу	Crosshair actions
+Поставить гост-блок	Place ghost block
+Сломать только у себя	Break on client only
+Сбросить всё	Reset all
+Не вставайте на гост-блоки на сервере: он их не видит и может откинуть или кикнуть за полёт.	Don’t stand on ghost blocks on a server: it can’t see them and may pull you back or kick you for flying.

@@ -23,6 +23,7 @@ public class NodeTweaks implements ClientModInitializer {
         dev.nodevin.tweaks.util.ImageStore.init();
         dev.nodevin.tweaks.games.GameStore.load();
         ModuleManager.init();
+        dev.nodevin.tweaks.modules.GhostBlocks.register();
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             try {
                 KeybindManager.tick(client);

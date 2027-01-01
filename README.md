@@ -1,6 +1,6 @@
 # NodeTweaks
 
-**Version:** 3.4.0
+**Version:** 3.5.0
 
 [English](README.md) | [Русский](README.ru.md)
 
@@ -13,6 +13,7 @@
 - [Opening the Menu](#opening-the-menu)
 - [Modules](#modules)
 - [Module Behavior](#module-behavior)
+- [GhostBlocks](#ghostblocks)
 - [Hotkeys](#hotkeys)
 - [Quick Actions](#quick-actions)
 - [Anti-AFK Studio](#anti-afk-studio)
@@ -52,6 +53,7 @@ Press **Right Shift** to open the main menu. You can also open the mod's setting
 | **Farming** | Auto Plant, Auto Harvest, Auto Shear, Auto Mine, Auto Use, Auto Fish, Auto Vault |
 | **Movement** | Auto Jump, Auto Look, Auto Sprint, Auto Walk |
 | **Tweaks** | Auto Tool, Auto Refill, Auto Respawn, Night Vision, Info HUD, Armor HUD |
+| **GhostBlocks** | GhostBlocks |
 | **Chat** | Auto Chat, Auto Reply |
 | **Anti-AFK** | Anti-AFK Studio, Anti-AFK Quick |
 | **Games** | Minesweeper, Clicker, 2048, Reaction Test |
@@ -67,6 +69,17 @@ Press **Right Shift** to open the main menu. You can also open the mod's setting
 - **Spear Lunge** selects a spear with the Lunge enchantment. It warns when hunger is too low for the enchantment to work and performs the jab in two steps for more reliable behavior on servers.
 - Enabled modules are remembered and restored after you join a world. This can be turned off in the settings.
 - **Auto Vault** inserts a trial key when the vault under your crosshair displays the item you chose. Ominous vaults use an ominous key. In vanilla the displayed item is cosmetic and does not change the reward or your odds; this only matters on servers that hand out the displayed item.
+
+## GhostBlocks
+
+A separate **GhostBlocks** menu for blocks that exist only on your client:
+
+- place a ghost block with the normal “use” click, using the block in your hand or one picked in the menu;
+- remove a block on your side with the normal “attack” click;
+- restore everything with **Reset all**;
+- optional hotkeys to toggle the mode, place, break and reset.
+
+Nothing is sent to the server, so other players see no change. While the mode is on, block clicks are intercepted (chests and doors won’t open). Ghost blocks disappear when you change dimension or leave the world, and may be overwritten when the server updates that spot. Block entity contents, such as sign text, may not be shown again after a reset. Standing on a ghost block on a server can pull you back or get you kicked.
 
 ## Hotkeys
 

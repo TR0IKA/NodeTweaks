@@ -50,6 +50,7 @@ public final class ModuleManager {
         MODULES.add(new NightVision());
         MODULES.add(new InfoHud());
         MODULES.add(new AutoWalk());
+        MODULES.add(new GhostBlocks());
     }
 
     public static List<Module> all() {
@@ -74,6 +75,7 @@ public final class ModuleManager {
     }
 
     public static void tick(MinecraftClient mc) {
+        GhostBlocks.checkWorld(mc);
         boolean inWorld = mc.player != null && mc.world != null;
         if (!inWorld) {
             if (wasInWorld) stopAll();
@@ -112,7 +114,7 @@ public final class ModuleManager {
 
     private static String current() {
         StringBuilder sb = new StringBuilder();
-        for (Module m : MODULES) if (m.isEnabled()) sb.append(m.id).append('\n');
+        for (Module m : MODULES) if (m.isEnabled() && !GhostBlocks.ID.equals(m.id)) sb.append(m.id).append('\n');
         return sb.toString();
     }
 
@@ -122,7 +124,7 @@ public final class ModuleManager {
             if (dev.nodevin.tweaks.config.ConfigManager.get().tweaks.rememberModules && java.nio.file.Files.exists(file())) {
                 for (String id : java.nio.file.Files.readAllLines(file())) {
                     Module m = get(id.trim());
-                    if (m != null) m.setEnabled(true, false);
+                    if (m != null && !GhostBlocks.ID.equals(m.id)) m.setEnabled(true, false);
                 }
             }
         } catch (Throwable t) {

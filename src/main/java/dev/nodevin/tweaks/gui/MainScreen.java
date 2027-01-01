@@ -26,6 +26,7 @@ public class MainScreen extends Screen {
         FARM("Фарм", Items.WHEAT),
         MOVE("Движение", Items.LEATHER_BOOTS),
         TWEAKS("Твики", Items.REDSTONE),
+        GHOST("GhostBlocks", Items.GLASS),
         CHAT("Чат", Items.WRITABLE_BOOK),
         ANTIAFK("Anti-AFK", Items.CLOCK),
         GAMES("Игры", Items.JUKEBOX),
@@ -81,6 +82,7 @@ public class MainScreen extends Screen {
             case "autofood", "autorecovery", "autoarmor", "safety" -> Page.SURVIVAL;
             case "automine", "autoclick", "autofish", "autoplant", "autoharvest", "autoshear", "autovault" -> Page.FARM;
             case "armorhud", "autotool", "autorefill", "autorespawn", "nightvision", "infohud" -> Page.TWEAKS;
+            case "ghostblocks" -> Page.GHOST;
             case "autochat", "autoreply" -> Page.CHAT;
             case "antiafk", "antiidle" -> Page.ANTIAFK;
             default -> Page.MOVE;
@@ -183,6 +185,7 @@ public class MainScreen extends Screen {
             case FARM -> Pages2.farm(ui, this);
             case MOVE -> Pages2.move(ui, this);
             case TWEAKS -> Pages2.tweaks(ui, this);
+            case GHOST -> Pages2.ghost(ui, this);
             case CHAT -> Pages.chat(ui, this);
             case ANTIAFK -> Pages2.antiafk(ui, this);
             case GAMES -> PagesGames.games(ui, this);
