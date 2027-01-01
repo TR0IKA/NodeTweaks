@@ -28,16 +28,18 @@
 
 **Required:**
 
-- [Minecraft Java Edition 1.21.11](https://www.minecraft.net/)
-- [Fabric Loader 0.18.0+](https://fabricmc.net/use/installer/)
-- [Fabric API 0.139.4+1.21.11](https://modrinth.com/mod/fabric-api)
-- [Java 21+](https://adoptium.net/temurin/releases/?version=21)
+- [Minecraft Java Edition 26.2](https://www.minecraft.net/)
+- [Fabric Loader 0.19.0+](https://fabricmc.net/use/installer/)
+- [Fabric API 0.161.1+26.2](https://modrinth.com/mod/fabric-api)
+- [Java 25+](https://adoptium.net/temurin/releases/?version=25)
 
 **Optional:**
 
-- [Mod Menu 17.0.1+](https://modrinth.com/mod/modmenu) — optional integration. NodeTweaks can also open its menu with **Right Shift**.
+- [Mod Menu 20.0.3+](https://modrinth.com/mod/modmenu) — optional integration. NodeTweaks can also open its menu with **Right Shift**.
 
-Make sure you download the Fabric versions for Minecraft 1.21.11.
+Make sure you download the Fabric versions for Minecraft 26.2.
+
+This branch is the Minecraft **26.2** version. For Minecraft **1.21.11** use the `mc1.21.11` file from [Releases](https://github.com/TR0IKA/NodeTweaks/releases).
 
 ## Opening the Menu
 
